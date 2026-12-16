@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_BikeTrack
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 6
+  groundMaterial: {fileID: 2100000, guid: 96bcdb3b09e0bdf4cb83499119a7d40d, type: 2}
+  blockers:
+  - {fileID: 7385030464886062238, guid: 4d38a7634dc4b56459013c95aedca3c3, type: 3}
+  - {fileID: 127690710274209970, guid: 1d37378c7369228478795725d6e879a6, type: 3}
+  - {fileID: 7811554206612483232, guid: 8e69b5a3bfdaad14793d075730985583, type: 3}
+  - {fileID: 8282512730245165581, guid: 556ee5f54e76c6d44bafa4c685db6a1d, type: 3}
+  goalPrefab: {fileID: 4448083763239010206, guid: 9e9f6dc5490543e438bedc61b436afff, type: 3}
+  hazardPrefab: {fileID: 694060835977656952, guid: 5696154165a80f8488f5f3dce707bf12, type: 3}

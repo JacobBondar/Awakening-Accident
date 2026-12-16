@@ -1,0 +1,48 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+[CreateAssetMenu(menuName = "Awakening/Night Profile")]
+public class NightProfile : ScriptableObject
+{
+    public string yearLabel = "1977";
+    public VolumeProfile volumeProfile;
+
+    [Header("Atmosphere")]
+    public Color fogColor = new Color(0.2f, 0.15f, 0.1f);
+    [Range(0f, 0.2f)] public float fogDensity = 0.05f;
+    public Color lightColor = new Color(1f, 0.85f, 0.65f);
+    public float lightIntensity = 0.6f;
+
+    [Header("Player")]
+    public float eyeHeight = 1.4f;      // לא בשימוש מאז שלב 4 (גוף שלישי). נשאר כדי לא לשבור נכסים קיימים
+    public float moveSpeed = 4f;
+    public float sprintSpeed = 6f;
+    public float speedChangeRate = 10f; // נמוך = תאוצה איטית, תחושת תנופה
+    public float rotationSpeed = 1f;    // נמוך = סיבוב איטי, כמו כידון
+    public float jumpHeight = 1.2f;     // 0 = אין קפיצה
+
+    [Header("Character")]
+    public GameObject characterPrefab;      // מודל עם Animator ו-Avatar מסוג Humanoid
+    public float characterHeight = 1.8f;    // מטרים. קובע סקייל וגובה CharacterController
+    public GameObject vehiclePrefab;        // ריק = הולך ברגל. מוגדר = הדמות יושבת עליו (Riding)
+
+    [Header("Camera")]
+    public float cameraDistance = 3.5f;
+    public float shoulderOffset = 0.5f;
+    public float fieldOfView = 60f;
+
+    [Header("Shadow")]
+    public float shadowDistance = 20f;      // מטרים לאורך המסלול. 0 = בלי צל
+
+    [Header("Audio")]
+    public AudioClip music;                 // ריק = שקט, בלי שגיאה
+    public AudioClip ambience;
+
+    [Header("Level (replaced by the PCG generator in phase 3)")]
+    public GameObject levelPrefab;
+
+    [Header("PCG")]
+    public int seed = 42;
+    public GeneratorParams generator = new GeneratorParams();
+    public TileKit tileKit; // ריק = משתמשים ב-levelPrefab
+}

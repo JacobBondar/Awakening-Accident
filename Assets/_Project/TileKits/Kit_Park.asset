@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_Park
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 3
+  groundMaterial: {fileID: 2100000, guid: 7871d19a645fe2b418a3d5e488e48b97, type: 2}
+  blockers:
+  - {fileID: 2577361717563264549, guid: f48e644e54ac06344adfecfbad03040f, type: 3}
+  - {fileID: 5273967658735241278, guid: f75a3b8500550dd48aa16fbccaa0a27f, type: 3}
+  - {fileID: 6886808918480791513, guid: 7bee14d6767134741b7d4b7afc526f37, type: 3}
+  - {fileID: 3117928545056809643, guid: ac9ffefebb8ac2c438635cb3af3ab7e1, type: 3}
+  - {fileID: 607297469501678314, guid: 0f4cffb4b6a79684e969fe62deff3fe5, type: 3}
+  - {fileID: 2946349434759615813, guid: ae80b83afb25f5e41a9a3678d6949c23, type: 3}
+  - {fileID: 2523693449355387352, guid: 3b1007ae1d000ab4489e8f5fd72cfc12, type: 3}
+  goalPrefab: {fileID: 6063521204416315594, guid: e51bcfdace139334cbd9d670682cde37, type: 3}
+  hazardPrefab: {fileID: 4142271190806415383, guid: c719b162a3db60a44a0187861467d943, type: 3}

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_School
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 3
+  groundMaterial: {fileID: 2100000, guid: da57b6f044aa94a448d75f8e5eef934c, type: 2}
+  blockers:
+  - {fileID: 7917528619450488890, guid: ee44001b3723a7f4e881ae4d44ef7c68, type: 3}
+  - {fileID: 8964108591888236782, guid: 65dbb56d20b91104896dfefd84c84b64, type: 3}
+  - {fileID: 3374606831703412156, guid: a567f7a4345b5fe4f85b7585b18b5ea7, type: 3}
+  goalPrefab: {fileID: 6284187228920413407, guid: 1e00e4e09c4592443a92317fb7fea136, type: 3}
+  hazardPrefab: {fileID: 4752883647087901965, guid: f8947a2b98b06e847af29f8f6ea39fe8, type: 3}
+  ceilingMaterial: {fileID: 2100000, guid: aa54cf5c3e5283e4eaabda21232822fd, type: 2}
