@@ -42,7 +42,9 @@ public static class LevelBuilder
             if (!outside && lvl.grid[x, y] == Tile.Floor) continue;
             Vector3 pos = Cell(x, y, s);
             AddWall(root, pos, s);
-            Spawn(kit.blockers[rng.Next(kit.blockers.Length)], root, pos, rng.Next(4) * 90f);
+            var prefab = kit.blockers[rng.Next(kit.blockers.Length)];
+            var blocker = Spawn(prefab, root, pos, rng.Next(4) * 90f);
+            FillCell(blocker, prefab, root, pos, s, seed, x, y);
         }
 
         // נקודת התחלה, עם המבט לכיוון היעד
@@ -82,6 +84,35 @@ public static class LevelBuilder
         go.transform.localPosition = localPos;
         go.transform.localRotation = Quaternion.Euler(0f, yRot, 0f);
         return go;
+    }
+
+    // מודל קטן (שיח) תופס רק חלק מהמשבצת, אבל הקיר הבלתי נראה תופס את כולה, כך שנתקעים באוויר.
+    // ממלאים את המשבצת בכמה עותקים כדי שהחסימה תיראה בגודל האמיתי שלה. rng נפרד לכל משבצת,
+    // כדי לא לשנות את רצף ה-rng הראשי (ואיתו את בחירת המודלים בשאר השלב).
+    static void FillCell(GameObject first, GameObject prefab, Transform root, Vector3 cellPos, float s, int seed, int x, int y)
+    {
+        var rs = first.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return;
+        var b = rs[0].bounds;
+        foreach (var r in rs) b.Encapsulate(r.bounds);
+        float scale = Mathf.Max(0.0001f, root.lossyScale.x);
+        float footprint = Mathf.Max(b.size.x, b.size.z) / scale;
+        if (footprint >= s * 0.6f) return; // עצים וגדרות כבר ממלאים את המשבצת
+
+        int n = Mathf.Clamp(Mathf.CeilToInt(s / Mathf.Max(0.01f, footprint)), 2, 4);
+        float step = s / n;
+        var rng = new System.Random(seed ^ (x * 73856093) ^ (y * 19349663));
+        bool usedFirst = false;
+        for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+        {
+            Vector3 jitter = new Vector3((float)(rng.NextDouble() - 0.5), 0f, (float)(rng.NextDouble() - 0.5)) * step * 0.3f;
+            Vector3 p = cellPos + new Vector3(-s / 2f + step * (i + 0.5f), 0f, -s / 2f + step * (j + 0.5f)) + jitter;
+            float yaw = (float)rng.NextDouble() * 360f;
+            var go = usedFirst ? Spawn(prefab, root, p, yaw) : first;
+            if (!usedFirst) { go.transform.localPosition = p; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); usedFirst = true; }
+            go.transform.localScale *= 0.9f + (float)rng.NextDouble() * 0.3f;
+        }
     }
 
     // קיר בלתי נראה בגודל משבצת: הרשת קובעת, לא הצורה של המודל
