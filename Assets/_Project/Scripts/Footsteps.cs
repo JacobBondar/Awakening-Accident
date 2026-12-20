@@ -1,14 +1,14 @@
 using UnityEngine;
 
 // צעדים (שלב 9): על השחקן. מנגן קליפ אקראי מ-clips לפי המהירות של ThirdPersonController,
-// כל 0.5 / max(speed, 0.1) שנ' (stepFactor). בלי קליפים = שקט, בלי שגיאה.
+// כל 1.8 / max(speed, 0.1) שנ' (stepFactor). בלי קליפים = שקט, בלי שגיאה.
 // לא מנגן כשהבקר כבוי (פתיחה, מעבר, סוף), באוויר, או בלילה על אופניים.
 [RequireComponent(typeof(ThirdPersonController))]
 public class Footsteps : MonoBehaviour
 {
     [SerializeField] AudioClip[] clips;              // ריק = שקט. גוררים לכאן קבצים מ-Assets/_Project/Audio/SFX
     [SerializeField] AudioSource source;
-    [SerializeField] float stepFactor = 0.5f;        // המרווח בשניות = stepFactor / max(speed, 0.1)
+    [SerializeField] float stepFactor = 1.8f;        // המרווח בשניות = stepFactor / max(speed, 0.1)
     [SerializeField] float minSpeed = 0.2f;          // מתחת לזה: עומד
     [SerializeField, Range(0f, 1f)] float volume = 0.6f;
 

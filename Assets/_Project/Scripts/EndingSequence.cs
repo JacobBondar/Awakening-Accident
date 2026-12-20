@@ -167,7 +167,7 @@ public class EndingSequence : MonoBehaviour
     }
 
     // 0 = טשטוש מלא, 1 = חד. Bokeh עם עדשה של 100 מ"מ. כמות הטשטוש של התקרה נקבעת מראש
-    // (blur = 200 * (1-k)^2.5, ביחידות של אחוז מגובה החיישן), וממנה מחשבים את מרחק הפוקוס:
+    // (blur = 200 * (1-k)^1.5, ביחידות של אחוז מגובה החיישן), וממנה מחשבים את מרחק הפוקוס:
     // blur = (f^2 / N) / (P - f) * (1 - P/d)  =>  P = (c + blur*f) / (blur + c/d).
     // כך הטשטוש יורד בהדרגה לאורך כל 5 השניות, ולא נעלם בבת אחת (הקשר בין P לטשטוש הוא היפרבולי).
     // בסוף הצמצם נסגר (N עד 16), כדי שגם ההורים, שקרובים יותר מהתקרה, יהיו חדים
@@ -180,7 +180,7 @@ public class EndingSequence : MonoBehaviour
         const float f = 0.1f; // מטרים
         float n = Mathf.Lerp(1f, 16f, k * k * k * k);
         float c = f * f / n / 0.024f * 100f;
-        float blur = 200f * Mathf.Pow(1f - k, 2.5f);
+        float blur = 200f * Mathf.Pow(1f - k, 1.5f);
         float d = Mathf.Max(focusDistance, 0.5f);
         float p = (c + blur * f) / (blur + c / d);
         dof.focusDistance.Override(Mathf.Max(p, f + 0.02f));

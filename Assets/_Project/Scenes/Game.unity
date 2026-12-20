@@ -1007,7 +1007,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Footsteps
   clips: []
   source: {fileID: 49676713}
-  stepFactor: 0.5
+  stepFactor: 1.8
   minSpeed: 0.2
   volume: 0.6
 --- !u!1 &932613134
