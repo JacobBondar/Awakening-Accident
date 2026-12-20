@@ -12,6 +12,7 @@ using UnityEngine.UI;
 // ב-Game.unity: ‏EventSystem (אם אין), ‏PauseCanvas (כבוי, שחור שקוף, PAUSED ו-3 כפתורי טקסט) ו-PauseMenu שמחובר אליו.
 // אפשר להריץ שוב: PauseCanvas ו-PauseMenu נמחקים ונבנים מחדש.
 // AwakeningAccident > Build Phase 10 (Main Menu): בונה מחדש את MainMenu.unity וקובע את Build Settings: [0] MainMenu, [1] Game.
+// AwakeningAccident > Build Windows Player: בילד ל-Builds/Windows/AwakeningAccident.exe.
 public static class Phase10Builder
 {
     const string GameScene = "Assets/_Project/Scenes/Game.unity";
@@ -135,6 +136,29 @@ public static class Phase10Builder
         };
         AssetDatabase.SaveAssets();
         Debug.Log("Phase 10 built: MainMenu.unity; Build Settings = [0] MainMenu, [1] Game. Press Play.");
+    }
+
+    // ---------- Windows Player ----------
+
+    // בילד ל-Builds/Windows (בתוך .gitignore). הסצנות לפי Build Settings, בלי לשנות PlayerSettings
+    [MenuItem("AwakeningAccident/Build Windows Player", false, -8)]
+    public static void BuildWindowsPlayer()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+        var options = new BuildPlayerOptions
+        {
+            scenes = scenes,
+            locationPathName = "Builds/Windows/AwakeningAccident.exe",
+            target = BuildTarget.StandaloneWindows64,
+            options = BuildOptions.None,
+        };
+        var report = BuildPipeline.BuildPlayer(options);
+        var sum = report.summary;
+        string msg = $"Windows build {sum.result}: {sum.outputPath}, {sum.totalErrors} errors, {sum.totalWarnings} warnings, " +
+                     $"{sum.totalSize / (1024f * 1024f):0.0} MB, {sum.totalTime.TotalSeconds:0}s, scenes [{string.Join(", ", scenes)}]";
+        if (sum.result == UnityEditor.Build.Reporting.BuildResult.Succeeded) Debug.Log(msg);
+        else Debug.LogError(msg);
     }
 
     // ---------- EventSystem ----------
