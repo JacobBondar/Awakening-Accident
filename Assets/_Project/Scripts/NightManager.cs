@@ -34,7 +34,12 @@ public class NightManager : MonoBehaviour
 
     void Awake() => Instance = this;
     void OnDestroy() { if (Instance == this) Instance = null; }
-    void Start() => StartCoroutine(LoadNight(0));
+    void Start() => StartCoroutine(LoadNight(Mathf.Clamp(GameSession.StartNight, 0, nights.Length - 1)));
+
+    // בשביל תפריט ה-Pause (שלב 2)
+    public int CurrentNight => current;
+    public bool IsInputOn => fpc != null && fpc.enabled;
+    public bool Busy => busy;
 
     public void Respawn()
     {
@@ -103,6 +108,8 @@ public class NightManager : MonoBehaviour
         busy = true;
         current = index;
         NightProfile night = nights[index];
+        SaveSystem.Save(index, night.yearLabel);
+        Debug.Log($"[Save] Saved night {index} ({night.yearLabel})");
         fpc.enabled = false;
         cam.inputEnabled = false;
 

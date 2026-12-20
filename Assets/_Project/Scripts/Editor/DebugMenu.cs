@@ -91,6 +91,21 @@ static class DebugMenu
     [MenuItem("AwakeningAccident/Debug: Teleport Into Goal", true)]
     static bool CanTeleport() => EditorApplication.isPlaying && NightManager.Instance != null;
 
+    // מצב השמירה (PlayerPrefs). עובד גם מחוץ ל-Play
+    [MenuItem("AwakeningAccident/Debug: Log Save", false, 1016)]
+    static void LogSave()
+    {
+        if (SaveSystem.HasSave) Debug.Log($"[Save] Saved night {SaveSystem.SavedNight} ({SaveSystem.SavedYear})");
+        else Debug.Log("[Save] No save");
+    }
+
+    [MenuItem("AwakeningAccident/Debug: Clear Save", false, 1017)]
+    static void ClearSave()
+    {
+        SaveSystem.Clear();
+        Debug.Log("[Save] Cleared");
+    }
+
     static void Teleport(Vector3 pos)
     {
         var player = GameObject.FindWithTag("Player");
