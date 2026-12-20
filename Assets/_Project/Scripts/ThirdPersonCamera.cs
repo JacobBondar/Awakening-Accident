@@ -65,7 +65,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
         currentDistance = allowed < currentDistance ? allowed : Mathf.Lerp(currentDistance, allowed, Time.deltaTime * 4f);
         Vector3 pos = shoulder + back * currentDistance;
-        if (shake > 0f) pos += Random.insideUnitSphere * shake;
+        if (shake > 0f && Time.timeScale > 0f) pos += Random.insideUnitSphere * shake; // בלי רעידה ב-Pause
         transform.SetPositionAndRotation(pos, rot);
     }
 }

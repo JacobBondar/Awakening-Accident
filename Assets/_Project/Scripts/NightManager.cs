@@ -97,6 +97,14 @@ public class NightManager : MonoBehaviour
         cam.inputEnabled = on;
     }
 
+    // בשביל PauseMenu: שומרים את מצב התנועה והמצלמה בנפרד ומחזירים בדיוק אותו
+    public bool IsLookOn => cam != null && cam.inputEnabled;
+    public void SetPlayerInput(bool move, bool look)
+    {
+        fpc.enabled = move;
+        cam.inputEnabled = look;
+    }
+
     // עותק שחור של הדמות של הלילה, עומד במקום (בלי ShadowFigure). בליל 7 הרצף שולט בו
     public GameObject CreateShadowCopy(Transform parent)
     {

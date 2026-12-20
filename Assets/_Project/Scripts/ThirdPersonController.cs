@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// בקר גוף שלישי: WASD יחסית למצלמה, Shift ריצה, Space קפיצה, Esc משחרר עכבר.
+// בקר גוף שלישי: WASD יחסית למצלמה, Shift ריצה, Space קפיצה. (Esc פותח את PauseMenu)
 // הדמות נעה תמיד קדימה ומסתובבת לכיוון הקלט, כך ש-RotationSpeed נמוך מרגיש כמו כידון.
 [RequireComponent(typeof(CharacterController))]
 public class ThirdPersonController : MonoBehaviour
@@ -87,12 +87,6 @@ public class ThirdPersonController : MonoBehaviour
         {
             animator.SetFloat(SpeedId, speed);
             animator.SetBool(GroundedId, grounded);
-        }
-
-        if (kb.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
         }
     }
 }

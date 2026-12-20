@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// בקר גוף ראשון פשוט: WASD, עכבר, Space לקפיצה, Shift לריצה. Esc משחרר את העכבר.
+// בקר גוף ראשון פשוט: WASD, עכבר, Space לקפיצה, Shift לריצה. (Esc פותח את PauseMenu)
 // חושף את אותם מאפיינים כמו FirstPersonController של Starter Assets, כדי ש-NightManager יוכל לשנות תנועה לכל לילה.
 [RequireComponent(typeof(CharacterController))]
 public class SimpleFirstPersonController : MonoBehaviour
@@ -69,11 +69,5 @@ public class SimpleFirstPersonController : MonoBehaviour
         }
         verticalVelocity += gravity * Time.deltaTime;
         cc.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
-
-        if (kb.escapeKey.wasPressedThisFrame)
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
     }
 }
