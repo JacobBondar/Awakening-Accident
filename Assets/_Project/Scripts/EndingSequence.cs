@@ -3,14 +3,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // הסוף (שלב 8). NightManager מפעיל את Play() אחרי הקו השטוח של ליל 7 (המסך כבר שחור).
 // בונה את Level_Hospital, מכבה את השחקן, ומציב את המצלמה במבט מהמיטה אל התקרה.
 // עיניים נפתחות לאט (IntroSequence, זמנים כפולים), Depth of Field מטשטוש מלא לחד ב-5 שנ',
 // צפצוף מוניטור 880Hz כל 0.85 שנ', ושני ההורים (X Bot ו-Y Bot בגוון מבוגר) ליד המיטה.
-// אחר כך "AWAKENING ACCIDENT" על שחור, קרדיטים, וחזרה לתפריט הראשי (שלב 10, בינתיים placeholder).
+// אחר כך "AWAKENING ACCIDENT" על שחור, קרדיטים, וחזרה לתפריט הראשי (השמירה נמחקת).
 public class EndingSequence : MonoBehaviour
 {
     [Header("Room")]
@@ -163,7 +162,7 @@ public class EndingSequence : MonoBehaviour
         yield return Fade(creditsText, 1f, 0f, 1.5f);
         yield return new WaitForSeconds(1f);
 
-        ReturnToMainMenuPlaceholder();
+        ReturnToMainMenu();
     }
 
     // 0 = טשטוש מלא, 1 = חד. Bokeh עם עדשה של 100 מ"מ. כמות הטשטוש של התקרה נקבעת מראש
@@ -224,13 +223,11 @@ public class EndingSequence : MonoBehaviour
         if (MusicPlayer.Instance != null) MusicPlayer.Instance.LogState("ending");
     }
 
-    // שלב 10 (תפריט ראשי) עוד לא נבנה. בינתיים: טוענים את הסצנה מחדש, והמשחק מתחיל שוב מליל 1.
-    // בשלב 10 מחליפים את הגוף של המתודה הזו בפתיחת התפריט הראשי
-    void ReturnToMainMenuPlaceholder()
+    // אחרי הקרדיטים: המשחק נגמר, השמירה נמחקת (Continue יהיה אפור) וחוזרים לתפריט הראשי
+    void ReturnToMainMenu()
     {
-        Debug.Log("Main menu (stage 10) not built yet");
-        var scene = SceneManager.GetActiveScene();
-        if (scene.buildIndex >= 0) SceneManager.LoadScene(scene.buildIndex);
-        else SceneManager.LoadScene(scene.name);
+        SaveSystem.Clear();
+        Debug.Log("[Save] Cleared (ending finished), returning to main menu");
+        GameSession.LoadMainMenu();
     }
 }

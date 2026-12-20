@@ -27,6 +27,7 @@ public class MainMenu : MonoBehaviour
 
         bool hasSave = SaveSystem.HasSave;
         if (continueButton) continueButton.interactable = hasSave;
+        if (!hasSave) SkipContinueInNavigation();
         if (continueLabel)
         {
             // שורה שנייה קטנה ועמומה עם השנה של הלילה השמור
@@ -40,6 +41,18 @@ public class MainMenu : MonoBehaviour
                   : continueButton != null && continueButton.interactable ? continueButton : quitButton;
         if (EventSystem.current != null && first != null)
             EventSystem.current.SetSelectedGameObject(first.gameObject);
+    }
+
+    // ניווט Explicit עובר גם לכפתור אפור, לכן בלי שמירה מחברים את New Game ו-Quit ישירות
+    void SkipContinueInNavigation()
+    {
+        if (!newGameButton || !quitButton) return;
+        var n = newGameButton.navigation;
+        n.selectOnUp = quitButton; n.selectOnDown = quitButton;
+        newGameButton.navigation = n;
+        n = quitButton.navigation;
+        n.selectOnUp = newGameButton; n.selectOnDown = newGameButton;
+        quitButton.navigation = n;
     }
 
     void NewGame()
