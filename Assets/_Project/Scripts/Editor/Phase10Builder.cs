@@ -11,9 +11,11 @@ using UnityEngine.UI;
 // תפריט AwakeningAccident > Build Phase 10 (Pause)
 // ב-Game.unity: ‏EventSystem (אם אין), ‏PauseCanvas (כבוי, שחור שקוף, PAUSED ו-3 כפתורי טקסט) ו-PauseMenu שמחובר אליו.
 // אפשר להריץ שוב: PauseCanvas ו-PauseMenu נמחקים ונבנים מחדש.
+// AwakeningAccident > Build Phase 10 (Main Menu): בונה מחדש את MainMenu.unity וקובע את Build Settings: [0] MainMenu, [1] Game.
 public static class Phase10Builder
 {
     const string GameScene = "Assets/_Project/Scenes/Game.unity";
+    const string MenuScene = "Assets/_Project/Scenes/MainMenu.unity";
     const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
     [MenuItem("AwakeningAccident/Build Phase 10 (Pause)", false, -6)]
@@ -48,6 +50,91 @@ public static class Phase10Builder
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         Debug.Log("Phase 10 built: PauseCanvas + PauseMenu in Game.unity. Press Play and Esc.");
+    }
+
+    // ---------- Main Menu ----------
+
+    [MenuItem("AwakeningAccident/Build Phase 10 (Main Menu)", false, -7)]
+    public static void BuildMainMenu()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        if (font == null) Debug.LogError("Phase 10: missing " + FontPath);
+
+        // סצנה ריקה חדשה בכל הרצה, ונשמרת מעל הקובץ הקיים (ה-GUID נשמר)
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var camGo = new GameObject("Main Camera");
+        camGo.tag = "MainCamera";
+        var cam = camGo.AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = new Color32(0x0A, 0x0A, 0x0C, 0xFF);
+        camGo.AddComponent<AudioListener>();
+
+        EnsureEventSystem();
+
+        var go = new GameObject("MenuCanvas");
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+        go.AddComponent<GraphicRaycaster>();
+
+        var bg = new GameObject("Background").AddComponent<Image>();
+        bg.transform.SetParent(go.transform, false);
+        bg.color = new Color32(0x0A, 0x0A, 0x0C, 0xFF);
+        bg.raycastTarget = false;
+        Stretch(bg.rectTransform);
+
+        var title = Text(go.transform, "Title", "AWAKENING ACCIDENT", 110, FontStyles.Bold, font);
+        title.characterSpacing = 18f;
+        title.color = Color.white;
+        title.raycastTarget = false;
+        var tr = title.rectTransform;
+        tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
+        tr.sizeDelta = new Vector2(1800f, 160f);
+        tr.anchoredPosition = new Vector2(0f, 230f);
+
+        var list = new GameObject("Buttons", typeof(RectTransform));
+        list.transform.SetParent(go.transform, false);
+        var lr = (RectTransform)list.transform;
+        lr.anchorMin = lr.anchorMax = new Vector2(0.5f, 0.5f);
+        lr.sizeDelta = new Vector2(700f, 380f);
+        lr.anchoredPosition = new Vector2(0f, -120f);
+        var layout = list.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 20f;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = true; layout.childControlHeight = true;
+        layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+
+        var newGame = MakeButton(list.transform, "NewGame", "New Game", font);
+        var cont = MakeButton(list.transform, "Continue", "Continue", font);
+        cont.GetComponent<LayoutElement>().preferredHeight = 130f; // מקום לשורת השנה
+        var quit = MakeButton(list.transform, "Quit", "Quit", font);
+        Link(newGame, quit, cont);
+        Link(cont, newGame, quit);
+        Link(quit, cont, newGame);
+
+        var menu = new GameObject("MainMenu").AddComponent<MainMenu>();
+        var so = new SerializedObject(menu);
+        so.FindProperty("newGameButton").objectReferenceValue = newGame;
+        so.FindProperty("continueButton").objectReferenceValue = cont;
+        so.FindProperty("quitButton").objectReferenceValue = quit;
+        so.FindProperty("continueLabel").objectReferenceValue = cont.GetComponentInChildren<TMP_Text>();
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        EditorSceneManager.SaveScene(scene, MenuScene);
+
+        // Build Settings: ‏[0] MainMenu, ‏[1] Game. ‏SampleScene יוצא מהרשימה (הקובץ נשאר)
+        EditorBuildSettings.scenes = new[]
+        {
+            new EditorBuildSettingsScene(MenuScene, true),
+            new EditorBuildSettingsScene(GameScene, true),
+        };
+        AssetDatabase.SaveAssets();
+        Debug.Log("Phase 10 built: MainMenu.unity; Build Settings = [0] MainMenu, [1] Game. Press Play.");
     }
 
     // ---------- EventSystem ----------
