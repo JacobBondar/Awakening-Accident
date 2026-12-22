@@ -887,7 +887,7 @@ public static class Stage11Night3Builder
             r.transform.localRotation = Quaternion.Euler(0f, -90f, 0f); // אל הדלת
             queue[i] = r.GetComponent<Recruit>();
         }
-        var sergeant = Body(Soldier("Npc_SoldierM"), t, SoldierHeight, new Vector3(-1.35f, 0f, -0.65f));
+        var sergeant = Body(Soldier("Npc_SoldierM"), t, SoldierHeight, new Vector3(-2.15f, 0f, -0.7f));
         sergeant.name = "Sergeant";
         sergeant.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
         sergeant.AddComponent<StartState>().state = "Clap";
