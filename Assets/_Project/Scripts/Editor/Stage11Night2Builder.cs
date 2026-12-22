@@ -118,6 +118,8 @@ public static class Stage11Night2Builder
         return m;
     }
 
+    static Material Glow() => Phase6Builder.Emissive("Lane_LampGlow", new Color(1f, 0.8f, 0.5f), 4f);
+
     static void Array(SerializedProperty p, Object[] values)
     {
         p.arraySize = values.Length;
@@ -285,7 +287,7 @@ public static class Stage11Night2Builder
     {
         var root = new GameObject(name); // הזרוע לכיוון Z, אל הכביש
         var dark = Flat("Lane_LampPost", new Color(0.18f, 0.18f, 0.22f));
-        var glow = Load<Material>(Root + "/Materials/Streetlamp_Glow.mat");
+        var glow = Glow();
         Box(root.transform, "Post", 0f, 2.3f, 0f, 0.12f, 4.6f, 0.12f, dark);
         Box(root.transform, "Arm", 0f, 4.55f, 0.5f, 0.08f, 0.08f, 1.0f, dark);
         Box(root.transform, "Head", 0f, 4.48f, 1.05f, 0.24f, 0.1f, 0.5f, dark);
@@ -333,7 +335,7 @@ public static class Stage11Night2Builder
         foreach (float z in new[] { 4.4f, 6.6f }) Box(t, "BenchLeg", 3.3f, 0.4f, z, 0.9f, 0.8f, 0.1f, wood);
 
         // אור חם: רואים את הפתח מרחוק
-        var bulb = Phase6Builder.Prim(PrimitiveType.Sphere, t, "Bulb", Load<Material>(Root + "/Materials/Streetlamp_Glow.mat"));
+        var bulb = Phase6Builder.Prim(PrimitiveType.Sphere, t, "Bulb", Glow());
         bulb.localPosition = new Vector3(0f, 2.95f, 3.4f);
         bulb.localScale = Vector3.one * 0.2f;
         AddLight(t, "ShedLight", new Vector3(0f, 2.7f, 3.4f), new Color(1f, 0.78f, 0.48f), 9f, 11f);

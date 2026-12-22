@@ -602,7 +602,7 @@ public static class Phase6Builder
     {
         var m = Mat(name, c);
         m.EnableKeyword("_EMISSION");
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // עם None העורך מוחק את _EMISSION בשמירה הבאה
         m.SetColor("_EmissionColor", c * strength);
         EditorUtility.SetDirty(m);
         return m;
