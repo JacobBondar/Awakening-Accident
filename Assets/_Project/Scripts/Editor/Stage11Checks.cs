@@ -401,4 +401,75 @@ public static class Stage11Checks
             yawF.SetValue(Nm.PlayerCamera, Mathf.MoveTowardsAngle((float)yawF.GetValue(Nm.PlayerCamera), want, 200f * Time.deltaTime));
         };
     }
+
+    // מחפש משולשים של מודלים שונים באותו מישור, באותו כיוון, שחופפים זה את זה (z-fighting). סובלנות 2 מ"מ
+    static void Coplanar()
+    {
+        var info = Object.FindFirstObjectByType<LevelInfo>();
+        var buckets = new Dictionary<(int, int, int, int, int, int, int), List<(Vector3[] t, Vector3 n, Transform o)>>();
+        foreach (var mf in info.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null || mf.GetComponentInParent<Hazard>()) continue;
+            var v = mf.sharedMesh.vertices; var tr = mf.sharedMesh.triangles; var m = mf.transform.localToWorldMatrix;
+            bool flip = m.determinant < 0f;
+            for (int k = 0; k < tr.Length; k += 3)
+            {
+                var t = new[] { m.MultiplyPoint3x4(v[tr[k]]), m.MultiplyPoint3x4(v[tr[k + 1]]), m.MultiplyPoint3x4(v[tr[k + 2]]) };
+                Vector3 n = Vector3.Cross(t[1] - t[0], t[2] - t[0]);
+                if (n.magnitude < 1e-5f) continue;
+                n = flip ? -n.normalized : n.normalized;
+                if (n.y < -0.5f) continue; // תחתית של מודל, לא נראית
+                var b = new Bounds(t[0], Vector3.zero); b.Encapsulate(t[1]); b.Encapsulate(t[2]);
+                int d = Mathf.RoundToInt(Vector3.Dot(n, t[0]) * 500f);
+                for (int x = Mathf.FloorToInt(b.min.x); x <= Mathf.FloorToInt(b.max.x); x++)
+                for (int y = Mathf.FloorToInt(b.min.y); y <= Mathf.FloorToInt(b.max.y); y++)
+                for (int z = Mathf.FloorToInt(b.min.z); z <= Mathf.FloorToInt(b.max.z); z++)
+                {
+                    var key = (Mathf.RoundToInt(n.x * 50), Mathf.RoundToInt(n.y * 50), Mathf.RoundToInt(n.z * 50), d, x, y, z);
+                    if (!buckets.TryGetValue(key, out var l)) buckets[key] = l = new List<(Vector3[], Vector3, Transform)>();
+                    l.Add((t, n, mf.transform));
+                }
+            }
+        }
+        float area = 0f; int pairs = 0; var names = new Dictionary<string, float>(); var done = new HashSet<(Vector3[], Vector3[])>();
+        foreach (var l in buckets.Values)
+            for (int a = 0; a < l.Count; a++) for (int b = a + 1; b < l.Count; b++)
+            {
+                if (l[a].o == l[b].o || !done.Add((l[a].t, l[b].t))) continue;
+                float ov = Overlap(l[a].t, l[b].t, l[a].n);
+                if (ov < 1e-4f) continue;
+                pairs++; area += ov;
+                string nm = $"{l[a].o.name}/{l[b].o.name}"; names.TryGetValue(nm, out float w); names[nm] = w + ov;
+            }
+        Log($"coplanar night {Nm.CurrentNight + 1}: {pairs} overlapping pairs, {area:0.000} m2. " + string.Join(", ", names.OrderByDescending(x => x.Value).Take(5).Select(x => $"{x.Key} {x.Value:0.00}")));
+    }
+
+    static float Overlap(Vector3[] a, Vector3[] b, Vector3 n)
+    {
+        Vector3 u = Vector3.Cross(n, Mathf.Abs(n.y) < 0.9f ? Vector3.up : Vector3.right).normalized, w = Vector3.Cross(n, u);
+        List<Vector2> P(Vector3[] t)
+        {
+            var l = t.Select(p => new Vector2(Vector3.Dot(p - a[0], u), Vector3.Dot(p - a[0], w))).ToList();
+            if (Cross(l[1] - l[0], l[2] - l[0]) < 0f) l.Reverse();
+            return l;
+        }
+        var poly = P(a); var clip = P(b);
+        for (int i = 0; i < 3 && poly.Count > 0; i++)
+        {
+            Vector2 p = clip[i], e = clip[(i + 1) % 3] - p; var next = new List<Vector2>();
+            for (int k = 0; k < poly.Count; k++)
+            {
+                Vector2 c = poly[k], d = poly[(k + 1) % poly.Count];
+                float fc = Cross(e, c - p), fd = Cross(e, d - p);
+                if (fc >= 0f) next.Add(c);
+                if (fc * fd < 0f) next.Add(Vector2.Lerp(c, d, fc / (fc - fd)));
+            }
+            poly = next;
+        }
+        float s = 0f;
+        for (int k = 1; k + 1 < poly.Count; k++) s += Cross(poly[k] - poly[0], poly[k + 1] - poly[0]) / 2f;
+        return Mathf.Abs(s);
+    }
+
+    static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
 }

@@ -175,8 +175,10 @@ public static class LevelBuilder
         var rng = new System.Random(seed ^ (cell.x * 73856093) ^ (cell.y * 19349663) ^ (side * 83492791));
         var prefab = kit.edgePrefabs[rng.Next(kit.edgePrefabs.Length)];
         float depth = prefab.TryGetComponent(out BoxCollider box) ? box.size.z : 0f;
-        Vector3 pos = Cell(cell.x, cell.y, kit.cellSize) + new Vector3(dir.x, 0f, dir.y) * (kit.cellSize / 2f - (onLine ? 0f : depth / 2f));
-        Spawn(prefab, root, pos, Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg);
+        Vector3 pos = Cell(cell.x, cell.y, kit.cellSize) + new Vector3(dir.x, 0f, dir.y) * (kit.cellSize / 2f - (onLine ? 0f : depth / 2f + 0.01f));
+        var go = Spawn(prefab, root, pos, Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg);
+        // בפינה שני קטעים חופפים: 1 ס"מ פנימה והבדל קטן בגובה, כדי ששום פאה לא תהיה באותו מישור (z-fighting)
+        if (dir.y != 0) go.transform.localScale = new Vector3(1f, 0.985f, 1f);
     }
 
     // תיבה בגודל המשבצת ובגובה מה שעומד בה

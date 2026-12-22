@@ -10,7 +10,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | A4 | Camera zoom while jumping indoors | done | Play mode, 5 jumps on the spot in nights 2, 3, 4: camera distance change 0.000 m, 5 of 5 jumps |
 | A5 | Jump animation | done | Play mode night 3, per-frame trace: single, 10 presses in a row, walking, running. Before: 5 jumps gave 2 Jump states and 50-95 frames of Jump after landing. After: 1 entry per jump (5/5), entry on takeoff, exit 0.02-0.03 s after landing. Falling off an edge not tested (no edges in the levels yet) |
 | A6 | Run animation legs | done | Play mode, run strip from behind and side; foot yaw 179 to 22 deg, ankle offset 0.086 to 0.036 of height (night 3) |
-| A7 | Night 3 wall flicker | not done | |
+| A7 | Night 3 wall flicker | done | Play mode, search for overlapping same-facing coplanar triangles: night 3 112 m2 to 0, night 5 246 to 0, night 6 1.2 to 0, night 2 4.0 to 0 (nights 1, 4, 7 were 0). Two screenshots with a small camera turn look the same |
 | A8 | Same person at every age | not done | |
 | A9 | Bike sitting pose | not done | |
 | B1 | Death and return | not done | |

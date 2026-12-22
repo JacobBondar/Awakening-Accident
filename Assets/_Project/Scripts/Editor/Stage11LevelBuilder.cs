@@ -38,6 +38,11 @@ public static class Stage11LevelBuilder
             Set(name, TileKit.BlockStyle.ModelMesh, null);
             foreach (var b in Kit(name).blockers) MakeReadable(b); // MeshCollider שנוצר בזמן ריצה בבילד צריך Mesh קריא
         }
+        // A7: בפינות, קצה של קיר אחד ישב באותו מישור כמו הפנים של הקיר הסמוך. מקצרים שניים מארבעת הקירות
+        foreach (var w in new[] { "School_Wall", "School_Window", "School_WindowSlide", "Office_Wall", "Office_Window" }) ShortenFaces(w, 3f, 0.2f);
+        ShortenFaces("Office_Cubicle", 3f, 0.15f);
+        ShortenFaces("Suburb_FencedTree", 4f, 0.15f);
+
         AssetDatabase.SaveAssets();
         Debug.Log("Stage 11 level kits built");
     }
@@ -133,6 +138,16 @@ public static class Stage11LevelBuilder
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{Out}/{root.name}.prefab");
         Object.DestroyImmediate(root);
         return prefab;
+    }
+
+    static void ShortenFaces(string prefab, float cell, float thickness)
+    {
+        string path = $"{Out}/{prefab}.prefab";
+        var root = PrefabUtility.LoadPrefabContents(path);
+        foreach (var face in new[] { "Face1", "Face3" })
+            root.transform.Find(face).GetChild(0).localScale = new Vector3((cell - 2f * thickness) / cell, 1f, 1f);
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        PrefabUtility.UnloadPrefabContents(root);
     }
 
     static void MakeReadable(GameObject prefab)
