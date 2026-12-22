@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3baa07a552161fa4a9847198adb94289, type: 3}
+  m_Name: Kit_Wedding2002
+  m_EditorClassIdentifier: Assembly-CSharp::WeddingKit
+  floor: {fileID: 2100000, guid: 3e457e3401e306141a62b3d52e98fe50, type: 2}
+  danceA: {fileID: 2100000, guid: 624877d7bbb7b7b42b623e5489511061, type: 2}
+  danceB: {fileID: 2100000, guid: 5633b999d679a1d4c8b4ab9c97449169, type: 2}
+  carpet: {fileID: 2100000, guid: 2fe3155256c62d541b94ce860021b4ce, type: 2}
+  ceiling: {fileID: 2100000, guid: 3dc6006899172a04c81d09704b258d55, type: 2}
+  wall: {fileID: 2988550444954299121, guid: 99a89afbf3ba49747af24cdd839e033f, type: 3}
+  door: {fileID: 3852338793186892958, guid: f8d6911ef9dfdc04fa59d825d0470706, type: 3}
+  column: {fileID: 3660909841789105721, guid: caf63a7fb3f970044b2722ca594d824e, type: 3}
+  speaker: {fileID: 4934169859980687925, guid: 27950a5319e5c81419541fd5b458bc30, type: 3}
+  plant: {fileID: 4664514790051347700, guid: ad7d0457b4e283b45abc3f95e7c2af14, type: 3}
+  chandelier: {fileID: 5022913440507514925, guid: 53fa09c9d3f69ec479a6366c1d817426, type: 3}
+  table: {fileID: 7531166841436580759, guid: bf3149b635d377f4c9492f6ae2f274dc, type: 3}
+  bar: {fileID: 2013218079398997523, guid: 5f0511a5e7ece7f4e9ea262e71089442, type: 3}
+  stool: {fileID: 325515223807690742, guid: 29f80df71fecb8b45894f300692aae51, type: 3}
+  chuppah: {fileID: 8997731838394452896, guid: f967a897bf7a8b4479d384a87370fe07, type: 3}
+  ring: {fileID: 8050579315122519134, guid: 5c3c1980f0b0118449752d19d7998b18, type: 3}
+  cake: {fileID: 7368851905150636621, guid: 2cab2b3027adfef47ba9393d42348d8c, type: 3}
+  suit: {fileID: 8239484116084781819, guid: 14b3ec6444c832042860f4b3cf6540b5, type: 3}
+  guests:
+  - {fileID: 8590094002189305079, guid: 76c7a6cb50b41014db72352a806e08d1, type: 3}
+  - {fileID: 8086887075482898552, guid: 3b151e41a4521b64fa8630b44e66e228, type: 3}
+  - {fileID: 6767416180165174251, guid: bb7a08b364307c54d87d5a13c83d038e, type: 3}
+  - {fileID: 6922835841165132201, guid: aa2e086dab760114bb8c754d4dc27908, type: 3}
+  - {fileID: 8124901391826783457, guid: 3bc38d38ea628704898ddb75039e711e, type: 3}
+  - {fileID: 6745862972389838176, guid: 8eb5420178e51614d9f3e617f1637d75, type: 3}
+  - {fileID: 8177030583261463440, guid: 4a141c317ee41e645a4e23402682a1e5, type: 3}
+  - {fileID: 3185196388020377901, guid: 701ed8ec027804248935f4b87887f612, type: 3}
+  barman: {fileID: 2439758337100654194, guid: a178bcb50dfe34e468af28b49bb64575, type: 3}
+  waiter: {fileID: 5208367861575613593, guid: f87941484c7b7454f8165b327f3be04b, type: 3}
+  idle: {fileID: 9100000, guid: b920bfb5fbe3a0b46b9d933416959a7b, type: 2}
+  clap: {fileID: 9100000, guid: 85b03ca0523dcdf4ba742aeb2d426073, type: 2}
+  dance: {fileID: 9100000, guid: 0275245d86f12714ca529ebd2edd6470, type: 2}
+  sit: {fileID: 9100000, guid: 88c9808270a27444daf46bf45941bc06, type: 2}
+  seatDrop: 0

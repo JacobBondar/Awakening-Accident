@@ -32,8 +32,15 @@ public class HudUI : MonoBehaviour
     public void Items(IEnumerable<(string label, bool done)> list)
     {
         var sb = new StringBuilder();
+        int all = 0, got = 0;
         foreach (var (label, done) in list)
-            sb.AppendLine(done ? $"<color=#9FD88A><b>+</b> <s>{label}</s></color>" : $"<color=#FFFFFF99>-</color> {label}");
+        {
+            all++;
+            if (done) got++;
+            string name = char.ToUpper(label[0]) + label.Substring(1);
+            sb.AppendLine(done ? $"<color=#9FD88A><b>[x]</b> <s>{name}</s></color>" : $"<color=#FFD98A><b>[  ]</b></color> {name}");
+        }
+        if (all > 0) sb.Insert(0, $"<b>Collected {got} / {all}</b>\n");
         items.text = sb.ToString();
     }
 

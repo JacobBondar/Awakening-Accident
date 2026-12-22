@@ -134,10 +134,13 @@ public static class Stage11AutoPlayer
     static Vector3 Goal(NightManager nm) { var g = Object.FindFirstObjectByType<GoalTrigger>(); return g != null ? g.transform.position : nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position; }
     internal static List<IDanger> Dangers() => Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IDanger>().ToList();
 
+    static Vector3 aim; // הפריט שכבר הולכים אליו: בלי זה הוא מתחלף הלוך ושוב כשסכנה זזה
     static List<Vector3> Targets(NightManager nm)
     {
         var items = Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None).Select(c => c.transform.position).ToList();
-        return items.Count > 0 ? items : new List<Vector3> { Goal(nm) };
+        if (items.Count == 0) return new List<Vector3> { Goal(nm) };
+        if (!items.Contains(aim)) aim = items.OrderBy(p => Vector3.Distance(p, nm.Player.position)).First();
+        return new List<Vector3> { aim };
     }
 
     // Dijkstra על כל הרשתות (שמונה כיוונים, בלי לחתוך פינות), עם מחיר על קרבה לסכנה

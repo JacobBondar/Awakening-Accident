@@ -14,28 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 2002
   volumeProfile: {fileID: 11400000, guid: 4faffe8379860ee43bad01019b71e896, type: 2}
-  modePrefab: {fileID: 0}
-  objective: 
+  modePrefab: {fileID: 2744268159930515997, guid: 40b60b6f7b6aa31498aa6df036596846, type: 3}
+  objective: Find the ring, the cake and the suit
   fogColor: {r: 0.5, g: 0.34, b: 0.2, a: 1}
-  fogDensity: 0.02
+  fogDensity: 0.008
   lightColor: {r: 1, g: 0.82, b: 0.62, a: 1}
-  lightIntensity: 0.8
-  ambient: {r: 0, g: 0, b: 0, a: 0}
+  lightIntensity: 0.75
+  ambient: {r: 0.36, g: 0.28, b: 0.21, a: 1}
   noDeath: 0
   eyeHeight: 1.4
   moveSpeed: 4.2
-  sprintSpeed: 6.5
+  sprintSpeed: 6
   speedChangeRate: 10
   rotationSpeed: 1
-  jumpHeight: 1.1
+  jumpHeight: 0.9
   characterPrefab: {fileID: 5796861016841598583, guid: d3caf3c88085867458ed69e1195f7775, type: 3}
   characterHeight: 1.78
   shirtMaterial: {fileID: 2100000, guid: f2bbb25489220e14984d003eb01ac89f, type: 2}
   vehiclePrefab: {fileID: 0}
-  cameraDistance: 3.5
-  shoulderOffset: 0.5
+  cameraDistance: 3.2
+  shoulderOffset: 0.4
   fieldOfView: 60
-  shadowDistance: 14
+  shadowDistance: 11
   shadowClarity: 0.45
   music: {fileID: 0}
   ambience: {fileID: 0}
@@ -49,4 +49,4 @@ MonoBehaviour:
     holes: 0
     minPathLength: 15
     maxAttempts: 500
-  tileKit: {fileID: 11400000, guid: 8298aee2e58594a42a2c9a0e275e7f6c, type: 2}
+  tileKit: {fileID: 0}
