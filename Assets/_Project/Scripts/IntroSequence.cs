@@ -10,6 +10,12 @@ public class IntroSequence : MonoBehaviour
 
     public float TextSeconds => textSeconds; // מתי העיניים מתחילות להיפתח (המצלמה נסוגה במקביל)
 
+    // תפריט ה-Pause שקוף למחצה: בלי זה השנה מופיעה מאחורי הכפתורים
+    void Update()
+    {
+        if (yearText.enabled == PauseMenu.IsPaused) yearText.enabled = !PauseMenu.IsPaused;
+    }
+
     public void CloseEyes() => SetLids(1f);
 
     // פתיחת לילה: השנה על שחור, ואז העיניים נפתחות

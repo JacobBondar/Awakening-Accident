@@ -108,6 +108,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 
 - P.a Night 6: at the couch one line of the fight is left (the divorce if it was not said yet), the camera shows him and the shadow, and the head pain begins 4.0 s after the couch (couchSeconds on Mode_House), white at 4.7 s; before 25-28 s. Lines that were not heard on the way to the couch are dropped.
 
+- P.d The year text is hidden while Pause is open.
+
 ## Fallbacks used
 - N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
