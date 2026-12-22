@@ -56,4 +56,4 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Phase A.
+Phase B, starting with B0 (NightMode refactor). Test helpers: Scripts/Editor/Stage11Checks.cs (call through AutopilotBridge). Builders: menu AwakeningAccident > Stage 11. Phase 4, 6 and ArtBuilder must not be re-run, they overwrite this work.
