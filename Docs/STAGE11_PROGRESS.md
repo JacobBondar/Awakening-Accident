@@ -55,6 +55,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - N1: A dirt path and lamps show the shortest way, so the level is readable. The proof allows leaving the path anywhere.
 - N1: The clown comes to about 1.3 m beside the baby, not 4 m behind: at 4 m he was behind the camera and nobody would see him. He holds a red balloon.
 - N1: The parents are Leonard and Martha (Mixamo). The X Bot and Y Bot robots are still in Goal_Dad (night 2) and in the hospital.
+- S3: Hits on lane obstacles are computed from their size (LaneObstacle.Overlaps), not with triggers, so nothing is missed at a low frame rate and nobody gets stuck. LaneData.blackout is in seconds.
+- S3: The proof asks that every (row, lane) the player can reach has a legal way on, at the top speed. Extra rule: no lane is free for more than 3 rows, so standing still never wins.
 
 ## Fallbacks used
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
