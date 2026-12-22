@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5e77305a213ec742b31b4cf84ac88ac, type: 3}
+  m_Name: Kit_Jam2014
+  m_EditorClassIdentifier: Assembly-CSharp::JamKit
+  road: {fileID: 2100000, guid: 30d1aa516c7fe824ea4895fd64210b7a, type: 2}
+  line: {fileID: 2100000, guid: d570aed6b32c2004b8b7b69d188f0305, type: 2}
+  pavement: {fileID: 2100000, guid: cc3feaeed24017e4ab713a1f5084683b, type: 2}
+  curb: {fileID: 2100000, guid: 30d562c644253f14380e99db8c5325fd, type: 2}
+  buildings:
+  - {fileID: 3115489868341756873, guid: 3bc6961057b63da469ef6ae2a1fc488d, type: 3}
+  - {fileID: 5680375774720297444, guid: b00aa58cfa6be774c81155edde8c18da, type: 3}
+  - {fileID: 1792889601940467099, guid: b9d2fc93475cdb54fbcc6ef463522e79, type: 3}
+  - {fileID: 1052350030132523279, guid: 0217ce26b2044f34ca518759fd998f0f, type: 3}
+  - {fileID: 1607719820129590511, guid: d3b929fe696b10e469d87bc649afdb98, type: 3}
+  - {fileID: 4163568062963896627, guid: f59ea7881307fa245a962de209850a4b, type: 3}
+  - {fileID: 1334657044004015622, guid: 58f337406817bb843bcebc0b8f095ac5, type: 3}
+  - {fileID: 5348587047122478640, guid: 5d8e39e48ad40e845927fe9ffc9c28b1, type: 3}
+  - {fileID: 3909886273287370668, guid: 33b1a548f6082e246b133385a5db37ae, type: 3}
+  - {fileID: 3796604197472542380, guid: bcf8f586f4c72c54d9b26c4916cfd60a, type: 3}
+  - {fileID: 7951239644535190403, guid: e2f3b069a4cbf6f4189ef9e99a12a3ff, type: 3}
+  - {fileID: 5645968958028327085, guid: f0cef5e4892321e43bbc9599dace16da, type: 3}
+  - {fileID: 520141391595301096, guid: 2aae979a059c43c4ea41cbb112dd6d29, type: 3}
+  - {fileID: 4141430523895623382, guid: 7bfa523088d890148b7b4850b6b3863a, type: 3}
+  signs:
+  - {fileID: 2730115251483939765, guid: 0171a08ad146e3440973c552b17453fc, type: 3}
+  - {fileID: 5686023261759288165, guid: 83431591e9ce3a3408d43523019f2eb7, type: 3}
+  - {fileID: 4000317162249586136, guid: 74892c1dfcdc7b34480fcbef2e1cae1b, type: 3}
+  - {fileID: 8868917277040306435, guid: b41dca17ba72b5544878fd635850aa60, type: 3}
+  - {fileID: 2103596860449198609, guid: 477053245b214d44e9f02d6d0a34d0cc, type: 3}
+  lamp: {fileID: 3130555029877998604, guid: 9bfccaf8130a37f48b9c8e41d40dfd17, type: 3}
+  fences:
+  - {fileID: 1151294288434857861, guid: de03d544e4cfab3499f8e1196c7d3cde, type: 3}
+  - {fileID: 4151687119850735361, guid: 688c3328dac89b349afb681bbf8af1d5, type: 3}
+  - {fileID: 1078658935315130761, guid: 480baa6f8b0910544ab8b611696ddd2c, type: 3}
+  manhole: {fileID: 1311916808854654755, guid: a0f3b56369590b6469e03953dbe45632, type: 3}
+  bus: {fileID: 2219830221242146070, guid: 8debf41252025bd4d9de472b2c917cf3, type: 3}
+  truck: {fileID: 1320510016387818373, guid: 9f40331531eaa08479404af171516bf5, type: 3}
+  bikeMark: {fileID: 767300009870565162, guid: 2fe5e4f276776e747a3283bd400ebf70, type: 3}
+  cars:
+  - prefabs:
+    - {fileID: 3755713866172926799, guid: 51ac717eb1edb5e4cb2be2358c3c222b, type: 3}
+    - {fileID: 564730152063419356, guid: 43e69496ab891c748935d4819da02d3f, type: 3}
+    - {fileID: 734601136719029439, guid: b9fca67ea3ab0d744aa296bbc1fe34ad, type: 3}
+    - {fileID: 7263886179567290590, guid: 38f42fa79951a38469421234ba700458, type: 3}
+  - prefabs:
+    - {fileID: 6529896638852954425, guid: 62a1cda87f7e44f4f81e81126f29fed6, type: 3}
+  - prefabs:
+    - {fileID: 1309537822428922870, guid: d9a23454c7cc9634db93fba678628027, type: 3}
+    - {fileID: 4084236130439424925, guid: bec08d122be47cf4daa5bc11b4f8bda7, type: 3}
+    - {fileID: 7329075422248567369, guid: 2a3f620312d516f42bf464278acf846f, type: 3}
+    - {fileID: 7336286563513370150, guid: a02ceb0d9008c1e41a226014a06dd9cc, type: 3}
+  - prefabs:
+    - {fileID: 8106815884157434413, guid: 95805748870ec1b4db6b36ff87200e4c, type: 3}
+    - {fileID: 2601715025484182617, guid: 6cd79b9e1130fea4685945ddd02bc3fc, type: 3}
+    - {fileID: 5223369334592608337, guid: 6e7f1b26d5fc0134aa1c50a82fd40ed1, type: 3}
+    - {fileID: 4860373133547897431, guid: f0073155a8bed9b4c9e4a33dfd37c3bd, type: 3}
+  - prefabs:
+    - {fileID: 7877931816404426652, guid: 8a004b54371ebda4e84e813d62b77e88, type: 3}
+    - {fileID: 5389757687156369151, guid: 1fde021e1859d6c4cb32c573f0ed178a, type: 3}
+    - {fileID: 8920422921770927120, guid: a2744c4ecda676340996be1036458d49, type: 3}
+    - {fileID: 759897069010836393, guid: 87c95f4519072eb4592a247dbe94852d, type: 3}
+  - prefabs:
+    - {fileID: 3893586785779276412, guid: a230771053962804fb176b7e0eda9e40, type: 3}
+    - {fileID: 5804951814386203344, guid: 8cd08032c4fdfdf4cb2a53d2cf529778, type: 3}
+    - {fileID: 30579418095353062, guid: 01f4f20382444c2468954e5249de236f, type: 3}
+    - {fileID: 8150761157489396217, guid: b951acf8defc93345991a10f1a425fea, type: 3}
+  - prefabs:
+    - {fileID: 694837098661982125, guid: 3206a2fef1e8aad42ad8812c7d6d5e3a, type: 3}
+    - {fileID: 4445169728707830074, guid: 4375a44b7b3955f449e3b2a6bd35eb60, type: 3}
+    - {fileID: 371087774190190844, guid: 498ee2f714ffe3d4aab79b1aecbd2870, type: 3}
+    - {fileID: 2800886344983617641, guid: 17cd701d9eee1f44d848a13bee9cf27d, type: 3}
+  - prefabs:
+    - {fileID: 1320510016387818373, guid: 9f40331531eaa08479404af171516bf5, type: 3}
+    - {fileID: 4524387175133856437, guid: 7896acce900a7e54ea4850d0e3937e79, type: 3}
+    - {fileID: 4731199367995894026, guid: e063f86ccccdd904991b6fd861bf5a9d, type: 3}
+    - {fileID: 5299263690139599788, guid: de9672d2aae792e4f87e94c19432e42a, type: 3}
+  - prefabs:
+    - {fileID: 9169883081048651988, guid: c200072e52a2f804fa9794e0dd6f7918, type: 3}
+  sushiStand: {fileID: 1053117261670163691, guid: ebe9838b41017254eadd35f5e7e0a453, type: 3}
+  police: {fileID: 5518694051258304094, guid: bff76b728b7724b45b229180bc74f0c5, type: 3}
+  officer: {fileID: 4304535437248307809, guid: da46cd81bd5897540bd7628f55c480fe, type: 3}
+  barrier: {fileID: 7705992497832582058, guid: 55761cbdeb69a7d48b58876d78f3fca7, type: 3}
+  bike: {fileID: 6074988194916049438, guid: 967045371545bc840b691997517aec5e, type: 3}
+  goal: {fileID: 1669786918068154583, guid: f029ccfd3c7dc994b974a52a0a573b0f, type: 3}

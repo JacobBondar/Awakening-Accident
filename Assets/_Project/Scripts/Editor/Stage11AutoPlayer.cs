@@ -126,6 +126,7 @@ public static class Stage11AutoPlayer
     static bool Noticed(IDanger d, Vector3 me)
     {
         float r = Vector3.Distance(d.DangerPoint, me);
+        if (d is JamBike) return r < 9f; // החצים על הכביש מהבהבים 25 מ' לפניו, גם כשהוא עצמו מוסתר
         int mask = ~((1 << LayerMask.NameToLayer("Ignore Raycast")) | (1 << NightManager.Instance.Player.gameObject.layer));
         return r < 3f || r < 7f && !Physics.Linecast(me + Vector3.up * 0.7f, d.DangerPoint + Vector3.up * 0.7f, mask, QueryTriggerInteraction.Ignore);
     }
@@ -165,11 +166,10 @@ public static class Stage11AutoPlayer
         }
         var best = new Dictionary<(int, Vector2Int), float> { [start] = 0f };
         var from = new Dictionary<(int, Vector2Int), (int, Vector2Int)>();
-        var open = new List<(int g, Vector2Int c)> { start }; var done = new HashSet<(int, Vector2Int)>();
+        var open = new Heap(); open.Push(start, 0f); var done = new HashSet<(int, Vector2Int)>();
         while (open.Count > 0)
         {
-            int k = 0; for (int i = 1; i < open.Count; i++) if (best[open[i]] < best[open[k]]) k = i;
-            var n = open[k]; open.RemoveAt(k);
+            var n = open.Pop();
             if (!done.Add(n)) continue;
             if (ends.TryGetValue(n, out var target))
             {
@@ -182,7 +182,7 @@ public static class Stage11AutoPlayer
             {
                 float d = best[n] + len + Cost(m);
                 if (done.Contains(m) || (best.TryGetValue(m, out float old) && old <= d)) return;
-                best[m] = d; from[m] = n; open.Add(m);
+                best[m] = d; from[m] = n; open.Push(m, d);
             }
             var walk = grids[n.g].walk; float cell = grids[n.g].cell;
             bool Ok(Vector2Int c) => GridPath.Inside(walk, c) && walk[c.x, c.y];
@@ -202,6 +202,30 @@ public static class Stage11AutoPlayer
             }
         }
         return null;
+    }
+
+    // ערימה: הרשת של לילה 5 גדולה (כ-9,000 תאים), וחיפוש המינימום ברשימה איטי מדי
+    class Heap
+    {
+        readonly List<((int g, Vector2Int c) n, float d)> a = new();
+        public int Count => a.Count;
+        public void Push((int g, Vector2Int c) n, float d)
+        {
+            a.Add((n, d));
+            for (int i = a.Count - 1; i > 0 && a[i].d < a[(i - 1) / 2].d; i = (i - 1) / 2) (a[i], a[(i - 1) / 2]) = (a[(i - 1) / 2], a[i]);
+        }
+        public (int g, Vector2Int c) Pop()
+        {
+            var top = a[0].n; a[0] = a[^1]; a.RemoveAt(a.Count - 1);
+            for (int i = 0; ;)
+            {
+                int l = 2 * i + 1, r = l + 1, m = i;
+                if (l < a.Count && a[l].d < a[m].d) m = l;
+                if (r < a.Count && a[r].d < a[m].d) m = r;
+                if (m == i) return top;
+                (a[i], a[m]) = (a[m], a[i]); i = m;
+            }
+        }
     }
 
     // ---------- מחוץ ל-Play ----------

@@ -134,7 +134,7 @@ public static class Stage11Night4Checks
             if (Nm == null || !(Nm.Mode is WeddingMode) || Time.time > end) { Log($"camera: {n} frames, distance min {min:0.00}, biggest change in a frame {worst:0.00}, over 0.3 m {jumps}, closer than 1.2 m {close * 100 / Mathf.Max(1, n)}%"); Object.Destroy(go); return; }
             if (Nm.Busy) { last = -1f; return; }
             float d = Vector3.Distance(Nm.PlayerCamera.transform.position, Nm.Controller.CameraTarget.position); n++; min = Mathf.Min(min, d); if (d < 1.2f) close++;
-            if (last > 0f) { float c = Mathf.Abs(d - last); worst = Mathf.Max(worst, c); if (c > 0.3f) jumps++; }
+            if (last > 0f) { float c = Mathf.Abs(d - last); worst = Mathf.Max(worst, c); if (c > 0.3f) { jumps++; Log($"camera jump {last:0.00} > {d:0.00} at {Nm.Player.position} yaw {Nm.PlayerCamera.transform.eulerAngles.y:0}, dt {Time.deltaTime * 1000f:0} ms"); } }
             last = d;
         };
     }

@@ -24,7 +24,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | N2 | 1983, the bike | done | Editor: 500 of 500 seeds valid (21 rows avg, attempts avg 13.5, max 122). Play mode, real keys, no teleport, start to shed: 9 full runs on 7 seeds (1983 three times, 2001-2003, 3001-3003; the last 1983 run on the final version, 3001-3003 before the lamps were changed), no deaths, 43.8-43.9 s each including the shed, and once more after Continue with Stage11Flow.AutoWalk. No keys at all: caught after 11.7 and 12.3 s (3 hits), back at the start. Shed: door shut with the nearest bully 2.7-3.4 m outside and the player 3.3-3.7 m inside, then head grab, flash, night 3. Lane change with keys D and Left arrow, jump peak 0.98 m. Pause during the opening, the chase (z does not move), the death and the shed; Restart Night, Main Menu and Continue. Brightness 0.21. 0 errors from the game in the Console |
 | N3 | 1991, enlistment day | done | Editor: 500 of 500 seeds valid (path 54-84 cells). Play mode, auto-player with real keys, no teleport: seeds 1991 (twice), 7, 42 and 3, from the start to the bus in 26-34 s, 0 deaths; head pain, flash and Night 4 loaded 1.4 s after the goal (seen on seeds 1991, 42). Death by a soldier (4 times) and by a ditch (once), back at the start, recruits reset. Pause while running and during a death freezes the patrols and the clock; Resume, Restart Night, Main Menu and Continue work. Shadow: 4-5 different walls per run, hides at about 4 m, never within 0.4 m. Camera distance: no jump along one run. 0 Console errors |
 | N4 | 2002, the wedding | done | Editor: 500 of 500 seeds valid, checked again from outside the generator. Play mode, auto-player with real keys, no teleport: seeds 2002 (twice), 2003 (twice), 2004 (twice) and 2005, all three items and the chuppah, then the head pain, the flash and night 5, 1.4 s after the goal. The chuppah without all items is refused with 'Still missing: ...'. Death by a waiter keeps the items and the suit. Pause, Resume, Restart Night, Main Menu and Continue (both start with 0 items). 0 Console errors. Not tested: death during the bar scene, a Windows build |
-| N5 | 2014, the traffic jam | not done | |
+| N5 | 2014, the traffic jam | done | Editor: 500 of 500 seeds valid, walking only. Collider against visible height: exact on bonnets and roofs, up to 20 cm off on bumpers and spoilers, more at the ends of the trucks. Play mode, auto-player with real keys, no teleport: seeds 2014-2017, sushi, police, drive-off, flash, night 6 (5.4 s after the goal). Police without sushi: 'Still missing: the sushi'. Death by motorbike and by manhole. Jump with keys onto a boot, a roof and off again; no trap between bumpers. Pause in the drive-off (nothing moves), Restart Night, Continue. About 12 ms a frame in the editor with the auto-player, worst 174 ms. 0 Console errors. Not tested: a Windows build |
 | N6 | 2023, the house | not done | |
 | N7 | The accident | not done | |
 | F1 | Full playthrough New Game to credits | not done | |
@@ -82,11 +82,20 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - HUD: the list has a title 'Collected 1 / 3' and boxes [ ] / [x]. All nights with items use it.
 - The auto-player keeps its target item until it has it, before it could go back and forth between two.
 
+- N5: Own generator (JamGenerator, 4 lanes, 104 m, cells of 0.5 m). No tileKit: use Stage11Night5Checks.Seeds. Proof: walking only, a way out at most every 8 m along the motorbike gaps, and at least 8 m of the way has to be in them.
+- N5: Motorbikes always come from the front, in two of the three gaps. Before each run the arrows at the entrance flash for 2.8 s; on the way the arrows are lit 25 m ahead of the motorbike. The third gap has the manholes.
+- N5: JamMode kills at a manhole when the middle of the body is over it. With only the trigger below, running over it at full speed was possible.
+- N5: The shadow is JamShadow, 20 m behind (shadowDistance = 0, so no ShadowFigure). It stands between the cars, a little to the side, and goes away when looked at for 1.8 s or when the player comes closer than 14 m.
+- N5: Cars use two convex colliders made from the outline of the model. SUVs, vans and trucks are too high to jump on from the road.
+- N5: The end is a drive-off seen from the side, without the head grab, because he is in the car.
+- N4 camera: the jumps next to a wall happen when the player touches the wall and the auto-player turns the camera at 200 degrees a second. Not changed.
+
 ## Fallbacks used
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
 - B2: hand IK for the head grab on the bike.
 - N4: Ring, cake, suit, chuppah, gown, veil, bar, tables, speakers and chandeliers are built in code from simple shapes.
+- N5: Motorbike, manhole, sushi stand and tray, barriers, scaffold, dumpster, signs and lamps are built in code from simple shapes.
 
 ## Assets added
 - Mixamo clips (Art/Mixamo/Anim): Agony, FallingDown (used); Crawling, Driving, Drinking, Salute, Dancing, Clapping (imported for Phase C)
@@ -100,6 +109,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Prefabs/Lanes, Prefabs/Mode_Runner, TileKits/Lane_Suburb, Materials/Lane_*, Bully_Frame*, Shed_Slat (made in the project; the van is Kenney Cars, the houses Kenney City Suburban, the trees Kenney Nature)
 - Prefabs/Enlist, Prefabs/Mode_Enlist, Art/Generated/Night3 (baked meshes), Animation/Npc_Basic.controller, TileKits/Enlist, Kit_Army, Kit_ArmyGate, Kit_ArmyEdge, Kit_EnlistStreet, Kit_EnlistSidewalk, Kit_EnlistStreetEdge, Materials/Army_*, Bus_*, Enlist_Recruit*, Hero_Shirt_Blue (made in the project; the bus is Quaternius, the cars and cone Kenney Cars)
 - Prefabs/Wedding, Prefabs/Mode_Wedding, TileKits/Kit_Wedding2002, Materials/Wed_* and Item_*, Animation/Guest*, WaiterWalk, ShadowDrink (made in the project; chairs, stools and plants are Kenney Furniture, the people Quaternius)
+- Prefabs/Jam, Prefabs/Mode_Jam, TileKits/Kit_Jam2014, Materials/Jam_*, Animation/Police_Waving (made in the project; the cars are Kenney Cars, the houses Kenney City Commercial, the bus and the people Quaternius)
 
 ## Empty audio slots
 - Mode_Enlist prefab (EnlistMode): `soldierShout`, `busEngine` (3D loop), `busHorn`
@@ -111,6 +121,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Collectible: `pickup`
 - Mode_Runner prefab (RunnerMode): `bulliesShout`, `obstacleHit`, `bikeBell`, `laneChangeSound`, `doorSlam`
 - Mode_Wedding prefab (WeddingMode): `crowdMurmur` (loop), `glassClink`, `trayCrash`; `pickup` on Wed_Item_Ring, Wed_Item_Cake, Wed_Item_Suit
+- Mode_Jam prefab (JamMode): `carHorns` (loop), `policeTalk`, `babyCry`; Jam_Motorbike (JamBike): `horn`, `motorbikePass` (loop); Jam_Police (PoliceCar): `siren` (loop); `pickup` on Jam_SushiStand
 
 ## Assets no longer referenced
 - Art/Mixamo/Characters/YoungMan_Remy.fbx (and textures, materials)
@@ -118,10 +129,11 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
 - Night 2: TileKits/Kit_BikeTrack, Prefabs/Art/Goal_Dad (X Bot), Edge_Barrier*, Prefabs/Placeholders/Hazard_Placeholder_Fast (the red enemy), Level_Night2
 - Night 3: TileKits/Kit_School, Prefabs/Art/School_*, Goal_SchoolGate, Hazard_HallMonitor
-- Night 4: TileKits/Kit_City, Prefabs/Art/Goal_Friend, Hazard_Passerby, building-a, building-b, building-c, building-d, building-e, building-f, building-g, building-h, building-i, building-j, building-k, building-l, building-m, building-n (Kit_Office is still used by night 5)
+- Night 4: TileKits/Kit_City, Prefabs/Art/Goal_Friend, Hazard_Passerby, building-a, building-b, building-c, building-d, building-e, building-f, building-g, building-h, building-i, building-j, building-k, building-l, building-m, building-n
+- Night 5: TileKits/Kit_Office, Prefabs/Art/Goal_LitDoor, Hazard_CartWorker, Office_Cubicle, Office_Wall, Office_Window
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Night 5 (draft in /home/claude/drafts/n5; it uses Stage11Props). Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder (with Stage11Props). Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.
+Night 6. Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder and Stage11Night5Builder (both with Stage11Props). Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night5Checks (Seeds, Surface, GoTo, WalkTo, Views, Moments, Watch, PauseEnd, LookBack, Status), Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

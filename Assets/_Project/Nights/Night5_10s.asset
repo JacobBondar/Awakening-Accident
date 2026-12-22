@@ -14,28 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 2014
   volumeProfile: {fileID: 11400000, guid: 1345a129173fdc5489d9aa713412a135, type: 2}
-  modePrefab: {fileID: 0}
-  objective: 
+  modePrefab: {fileID: 6971139434466717094, guid: b7e263c42d7703c449d735564a71390a, type: 3}
+  objective: Get the sushi for her
   fogColor: {r: 0.4, g: 0.48, b: 0.6, a: 1}
-  fogDensity: 0.015
+  fogDensity: 0.008
   lightColor: {r: 0.88, g: 0.94, b: 1, a: 1}
-  lightIntensity: 0.95
+  lightIntensity: 1
   ambient: {r: 0, g: 0, b: 0, a: 0}
   noDeath: 0
   eyeHeight: 1.4
-  moveSpeed: 3.6
-  sprintSpeed: 5.5
+  moveSpeed: 3.8
+  sprintSpeed: 5.8
   speedChangeRate: 10
   rotationSpeed: 1
-  jumpHeight: 0.8
+  jumpHeight: 1
   characterPrefab: {fileID: 5004373880571859371, guid: 84937469db13c7b4abf6c4e741344929, type: 3}
   characterHeight: 1.8
   shirtMaterial: {fileID: 0}
   vehiclePrefab: {fileID: 0}
   cameraDistance: 3
-  shoulderOffset: 0.5
-  fieldOfView: 60
-  shadowDistance: 9
+  shoulderOffset: 0.3
+  fieldOfView: 62
+  shadowDistance: 0
   shadowClarity: 0.6
   music: {fileID: 0}
   ambience: {fileID: 0}
@@ -49,4 +49,4 @@ MonoBehaviour:
     holes: 0
     minPathLength: 16
     maxAttempts: 500
-  tileKit: {fileID: 11400000, guid: cc928c6c9183ed447b68e87eadce081d, type: 2}
+  tileKit: {fileID: 0}
