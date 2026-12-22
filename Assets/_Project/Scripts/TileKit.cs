@@ -17,5 +17,6 @@ public class TileKit : ScriptableObject
     public GameObject[] edgePrefabs; // TreeNiche, EdgeBarrier: קטע באורך משבצת לאורך X, עם BoxCollider משלו
     public GameObject goalPrefab;   // ההורים, או אבא בשער. חייב GoalTrigger ו-Collider מסוג Trigger
     public GameObject hazardPrefab; // חייב Hazard, ‏Collider מסוג Trigger ו-Rigidbody עם Is Kinematic
+    public Material pitMaterial;     // דפנות וקרקעית של בור. ריק = groundMaterial
     public Material ceilingMaterial; // ריק = בלי תקרה. מוגדר = תקרה בגובה 3 מ' מעל כל הרשת (מקומות סגורים)
 }

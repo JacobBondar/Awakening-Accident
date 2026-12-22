@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum Tile { Blocked, Floor }
+public enum Tile { Blocked, Floor, Hole }
 
 public class LevelData
 {
@@ -10,6 +10,7 @@ public class LevelData
     public Vector2Int start, goal;
     public List<Vector2Int> path;
     public List<List<Vector2Int>> hazards;
+    public List<Vector2Int> holes = new List<Vector2Int>();
 }
 
 public static class LevelGenerator
@@ -74,7 +75,30 @@ public static class LevelGenerator
             lvl.hazards.Add(patrol);
             taken.Add(i);
         }
-        return lvl.hazards.Count == p.hazards ? lvl : null;
+        if (lvl.hazards.Count != p.hazards) return null;
+
+        // 4) בורות: ליד המסלול ולא עליו. בלי בורות אין קריאות ל-rng, כך שה-seeds הקיימים לא משתנים
+        return p.holes <= 0 || PlaceHoles(rng, p, lvl) ? lvl : null;
+    }
+
+    static bool PlaceHoles(System.Random rng, GeneratorParams p, LevelData lvl)
+    {
+        var keep = new HashSet<Vector2Int>(lvl.path) { lvl.start, lvl.goal };
+        foreach (var h in lvl.hazards) keep.UnionWith(h);
+        foreach (var n in Neighbors(p.width, p.height, lvl.start)) keep.Add(n);
+
+        var options = new List<Vector2Int>();
+        foreach (var c in lvl.path)
+            foreach (var n in Neighbors(p.width, p.height, c))
+                if (!keep.Contains(n) && !options.Contains(n)) options.Add(n);
+        if (options.Count < p.holes) return false;
+        Shuffle(rng, options);
+        for (int i = 0; i < p.holes; i++)
+        {
+            lvl.grid[options[i].x, options[i].y] = Tile.Hole;
+            lvl.holes.Add(options[i]);
+        }
+        return true;
     }
 
     // הליכה אקראית שלא נוגעת בעצמה, עם הטיה לכיוון היעד
@@ -113,13 +137,14 @@ public static class LevelGenerator
     {
         var route = Bfs(lvl, null);
         if (route == null || route.Count - 1 < p.minPathLength) return false;
-        // כל סכנה חוסמת כל מסלול, כך שהשחקן חייב להתמודד איתה
+        // כל סכנה חוסמת כל מסלול, כך שהשחקן חייב להתמודד איתה (גם אם יעבור על שפת בור)
         foreach (var h in lvl.hazards)
-            if (Bfs(lvl, new HashSet<Vector2Int>(h)) != null) return false;
+            if (Bfs(lvl, new HashSet<Vector2Int>(h), true) != null) return false;
         return true;
     }
 
-    public static List<Vector2Int> Bfs(LevelData lvl, HashSet<Vector2Int> blocked)
+    // בור הוא לא רצפה: מסלול שנמצא כאן אפשר ללכת בלי לגעת בבור. overHoles = גם מעל בורות
+    public static List<Vector2Int> Bfs(LevelData lvl, HashSet<Vector2Int> blocked, bool overHoles = false)
     {
         var prev = new Dictionary<Vector2Int, Vector2Int> { [lvl.start] = lvl.start };
         var q = new Queue<Vector2Int>();
@@ -135,7 +160,7 @@ public static class LevelGenerator
                 return route;
             }
             foreach (var n in Neighbors(lvl.width, lvl.height, c))
-                if (!prev.ContainsKey(n) && lvl.grid[n.x, n.y] == Tile.Floor &&
+                if (!prev.ContainsKey(n) && (lvl.grid[n.x, n.y] == Tile.Floor || overHoles && lvl.grid[n.x, n.y] == Tile.Hole) &&
                     (blocked == null || !blocked.Contains(n)))
                 {
                     prev[n] = c;

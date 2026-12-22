@@ -22,4 +22,5 @@ MonoBehaviour:
   edgePrefabs: []
   goalPrefab: {fileID: 2410544511422046479, guid: 6d968a39dcf3b3f4db163df9bec4985c, type: 3}
   hazardPrefab: {fileID: 7395099247224327637, guid: 3faa1ebd8ae35b245ba049f93280497a, type: 3}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
   ceilingMaterial: {fileID: 2100000, guid: a937fb8705b213a41996a6c8992d4a02, type: 2}

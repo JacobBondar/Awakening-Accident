@@ -24,6 +24,13 @@ public class NightManager : MonoBehaviour
     [SerializeField] EndingSequence ending;                // שלב 8: אחרי הלילה האחרון
     [SerializeField] MusicPlayer music;                    // שלב 9: מוזיקה ואווירה לכל לילה
 
+    [Header("Audio (empty = silent)")]
+    [SerializeField] AudioSource sfxSource;
+    [SerializeField] AudioClip deathSound;                 // נפגע, נתפס, התנגש
+    [SerializeField] AudioClip fallSound;                  // נפל לבור
+
+    public static readonly int DeathState = Animator.StringToHash("Death"); // קליפ FallingDown ב-PlayerLocomotion
+    static readonly int LocomotionState = Animator.StringToHash("Locomotion");
     static readonly int RidingId = Animator.StringToHash("Riding");
 
     int current;
@@ -32,6 +39,7 @@ public class NightManager : MonoBehaviour
     ShadowFigure shadow;
     NightMode mode;
     bool busy;
+    float safeUntil;                        // שנייה אחרי חזרה ממוות: אי אפשר למות שוב מיד
     AmbientMode sceneAmbientMode;
     Color sceneAmbient;
 
@@ -83,12 +91,69 @@ public class NightManager : MonoBehaviour
         Cursor.visible = false;
     }
 
-    public void Respawn()
+    // המוות היחיד במשחק: סכנה, בור, רודפים, תאונה. false = כבר מת, המשחק עסוק, או שאי אפשר למות עכשיו
+    public bool Kill(DeathCause cause = DeathCause.Hit)
     {
-        if (busy) return;
+        if (busy || mode == null || spawnPoint == null) return false;
+        if (mode.NoDeath)
+        {
+            if (cause == DeathCause.Hole) PlacePlayer(); // נפל מהשלב: רק חוזר להתחלה
+            return false;
+        }
+        if (cause != DeathCause.Hole && Time.time < safeUntil) return false;
+        busy = true;
+        StartCoroutine(Die(cause));
+        return true;
+    }
+
+    const float FallLimit = 12f; // מטרים מתחת לנקודת ההתחלה. רשת ביטחון לכל שלב, גם בלי FallZone
+
+    void Update()
+    {
+        if (!busy && spawnPoint != null && player.transform.position.y < spawnPoint.position.y - FallLimit) Kill(DeathCause.Hole);
+    }
+
+    // קלט כבוי, נופל, מחשיך, מופיע בהתחלה, מתבהר, קלט דלוק. בערך 2.3 שנ', בזמן מוקטן (Pause עוצר באמצע)
+    IEnumerator Die(DeathCause cause)
+    {
+        SetPlayerInput(false);
+        var clip = cause == DeathCause.Hole ? fallSound : deathSound;
+        if (sfxSource != null && clip != null) sfxSource.PlayOneShot(clip);
+        Debug.Log($"NightManager: died ({cause})");
+
+        yield return mode.DeathPose(cause);
+        yield return transition.Fade(Color.black, 0f, 1f, 0.5f);
+
         PlacePlayer();
         mode.OnRespawn();
-        if (shadow != null) shadow.Reappear(); // הצל חוזר למרחק שלו לפני השחקן, עם Fade
+        if (shadow != null) shadow.Reappear();
+        yield return new WaitForSeconds(0.2f);
+        yield return transition.Fade(Color.black, 1f, 0f, 0.6f);
+
+        transition.Clear();
+        SetPlayerInput(true);
+        safeUntil = Time.time + 1f;
+        busy = false;
+    }
+
+    // מפיל הצידה את כל מה שמתחת ל-Visual (דמות ואופניים), סביב הרגליים. PlacePlayer מחזיר
+    public IEnumerator TipOver(float degrees, float seconds)
+    {
+        for (float t = 0; t < seconds; t += Time.deltaTime)
+        {
+            float k = t / seconds;
+            visual.localRotation = Quaternion.Euler(0f, 0f, degrees * k * k);
+            yield return null;
+        }
+        visual.localRotation = Quaternion.Euler(0f, 0f, degrees);
+    }
+
+    // מחזיר את הדמות לעמידה אחרי מוות או סוף לילה
+    void ResetPose()
+    {
+        visual.localRotation = Quaternion.identity;
+        var anim = fpc.Animator;
+        if (anim != null && anim.HasState(0, LocomotionState)) anim.Play(LocomotionState, 0, 0f);
     }
 
     // false = עסוק (פתיחה, מוות, סוף) או שהלילה עוד לא מוכן להסתיים
@@ -354,6 +419,7 @@ public class NightManager : MonoBehaviour
         player.enabled = true;
         Physics.SyncTransforms();
         fpc.ResetMotion();
+        ResetPose();
         cam.SnapBehind(player.transform);
     }
 }

@@ -17,6 +17,7 @@ public class ThirdPersonCamera : MonoBehaviour
     public float collisionRadius = 0.25f;
     public float zoom = 1f;                     // 0 = צמוד לראש, 1 = מרחק מלא (משמש את הפתיחה)
     public bool inputEnabled = true;
+    public bool watchOnly;                      // המצלמה נשארת במקום ומסתכלת על השחקן (נפילה לבור)
     public float shake;                         // מטרים. רעידה (ליל 7: הפנסים מתקרבים). 0 = בלי
 
     const float PivotSmooth = 0.12f, ReleaseDelay = 0.15f;
@@ -38,6 +39,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     public void SnapBehind(Transform player)
     {
+        watchOnly = false;
         yaw = player.eulerAngles.y;
         pitch = 12f;
         currentDistance = distance * zoom;
@@ -67,6 +69,12 @@ public class ThirdPersonCamera : MonoBehaviour
     void LateUpdate()
     {
         if (!target) return;
+        if (watchOnly)
+        {
+            var look = Quaternion.LookRotation(target.position - transform.position);
+            transform.rotation = Quaternion.Slerp(transform.rotation, look, Time.deltaTime * 6f);
+            return;
+        }
         var mouse = Mouse.current;
         bool locked = Cursor.lockState == CursorLockMode.Locked;
         // נעילת הסמן שולחת delta גדול בפריים הראשון: מתעלמים מהעכבר בפריים שבו הסמן ננעל

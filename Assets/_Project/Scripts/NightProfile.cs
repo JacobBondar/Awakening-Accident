@@ -16,6 +16,9 @@ public class NightProfile : ScriptableObject
     public float lightIntensity = 0.6f;
     public Color ambient = new Color(0f, 0f, 0f, 0f); // אור סביבה אחיד. Alpha 0 = נשאר של הסצנה
 
+    [Header("Rules")]
+    public bool noDeath;                    // לילה שקט: אין מוות. נפילה מהשלב רק מחזירה להתחלה
+
     [Header("Player")]
     public float eyeHeight = 1.4f;      // לא בשימוש מאז שלב 4 (גוף שלישי). נשאר כדי לא לשבור נכסים קיימים
     public float moveSpeed = 4f;

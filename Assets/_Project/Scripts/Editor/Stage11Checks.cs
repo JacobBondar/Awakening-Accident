@@ -554,4 +554,39 @@ public static class Stage11Checks
         float t = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude);
         return Vector3.Distance(p, a + (b - a) * t);
     }
+
+    // ClipStrip <name> <clip> <hero prefab> <t,t,t...> [yaw]: פוזות מהקליפ זו ליד זו, מחוץ ל-Play
+    static void ClipStrip(string arg)
+    {
+        var p = arg.Split(' '); var times = p[3].Split(',').Select(F).ToArray(); float yaw = p.Length > 4 ? F(p[4]) : 70f;
+        const int W = 200, H = 220;
+        var clip = Stage11AnimBuilder.Clip(p[1]);
+        var tex = new Texture2D(W * times.Length, H, TextureFormat.RGB24, false);
+        var origin = new Vector3(0, -300, 0);
+        var lightGo = new GameObject("l") { hideFlags = HideFlags.HideAndDontSave };
+        lightGo.AddComponent<Light>().type = LightType.Directional; lightGo.transform.rotation = Quaternion.Euler(35, 160, 0);
+        var camGo = new GameObject("c") { hideFlags = HideFlags.HideAndDontSave };
+        var cam = camGo.AddComponent<Camera>(); cam.enabled = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.6f, 0.65f); cam.fieldOfView = 30f;
+        bool fog = RenderSettings.fog; RenderSettings.fog = false;
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < times.Length; i++)
+        {
+            var go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Hero/{p[2]}.prefab"));
+            go.hideFlags = HideFlags.HideAndDontSave;
+            go.transform.localScale *= 1.8f / BoundsOf(go).size.y;
+            clip.SampleAnimation(go, times[i]);
+            var a = go.GetComponent<Animator>();
+            sb.Append($" {times[i]:0.0}:root{go.transform.position.y:0.00} hips{a.GetBoneTransform(HumanBodyBones.Hips).position.y:0.00} head{a.GetBoneTransform(HumanBodyBones.Head).position.y:0.00}");
+            go.transform.SetPositionAndRotation(origin, Quaternion.identity);
+            foreach (var prop in go.GetComponentsInChildren<BodyProportions>()) prop.Apply();
+            camGo.transform.position = origin + Vector3.up * 1.1f + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 4.6f;
+            camGo.transform.LookAt(origin + Vector3.up * 0.85f);
+            Render(cam, tex, W, H, i * W, 0);
+            Object.DestroyImmediate(go);
+        }
+        RenderSettings.fog = fog; tex.Apply();
+        System.IO.File.WriteAllBytes($"Logs/autopilot/{p[0]}.png", tex.EncodeToPNG());
+        Object.DestroyImmediate(tex); Object.DestroyImmediate(camGo); Object.DestroyImmediate(lightGo);
+        Log($"{p[1]} len {clip.length:0.00} human {clip.isHumanMotion}{sb}");
+    }
 }

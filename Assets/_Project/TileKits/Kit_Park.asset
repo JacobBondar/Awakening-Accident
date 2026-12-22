@@ -29,4 +29,5 @@ MonoBehaviour:
   - {fileID: 4916151146155610277, guid: f71a3d2682997b8429f40f24f9e2ba06, type: 3}
   goalPrefab: {fileID: 6063521204416315594, guid: e51bcfdace139334cbd9d670682cde37, type: 3}
   hazardPrefab: {fileID: 4142271190806415383, guid: c719b162a3db60a44a0187861467d943, type: 3}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
   ceilingMaterial: {fileID: 0}

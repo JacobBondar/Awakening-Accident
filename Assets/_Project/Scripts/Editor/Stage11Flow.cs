@@ -50,4 +50,73 @@ public static class Stage11Flow
         Log("click " + b.name);
         b.onClick.Invoke();
     }
+
+    static NightProfile[] Nights => (NightProfile[])typeof(NightManager).GetField("nights", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(NightManager.Instance);
+
+    // Holes "<לילה> <כמות>": עותק של הלילה בזיכרון עם בורות (הנכס לא משתנה). אחר כך Stage11Checks.LoadNight
+    static void Holes(string arg)
+    {
+        var p = arg.Split(' '); int i = int.Parse(p[0]);
+        var copy = Object.Instantiate(Nights[i]);
+        copy.name = Nights[i].name; copy.generator.holes = int.Parse(p[1]);
+        Nights[i] = copy;
+    }
+
+    // מציב את השחקן ליד הבור הראשון, עם הפנים אליו. אחר כך keys W
+    static void AtHole(string dist)
+    {
+        foreach (var h in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None)) h.gameObject.SetActive(false);
+        var nm = NightManager.Instance;
+        var hole = Object.FindObjectsByType<KillZone>(FindObjectsSortMode.None).First(k => k.name == "Hole").transform.position; hole.y = 0f;
+        var from = nm.Level.route.OrderBy(r => Vector3.Distance(r, hole)).First();
+        Place(hole + (from - hole).normalized * F(dist), hole - from);
+        Log($"hole {hole} from {from}");
+    }
+
+    internal static void Place(Vector3 pos, Vector3 look)
+    {
+        var nm = NightManager.Instance; var cc = nm.Player.GetComponent<CharacterController>();
+        cc.enabled = false; nm.Player.SetPositionAndRotation(pos, Quaternion.LookRotation(look)); cc.enabled = true;
+        nm.PlayerCamera.SnapBehind(nm.Player);
+    }
+
+    // שתי סכנות באותו פריים
+    static void KillTwice() => Log($"kill {NightManager.Instance.Kill(DeathCause.Hit)} {NightManager.Instance.Kill(DeathCause.Hole)} goal {NightManager.Instance.CompleteNight()}");
+
+    // Seeds <n>: כמה seeds מצליחים בכל לילה, עם 0 ועם 2 בורות. מחוץ ל-Play
+    static void Seeds(string arg)
+    {
+        int n = int.Parse(arg);
+        foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:NightProfile"))
+        {
+            var night = UnityEditor.AssetDatabase.LoadAssetAtPath<NightProfile>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+            if (night.tileKit == null) continue;
+            string line = night.name;
+            foreach (int holes in new[] { 0, 2 })
+            {
+                var g = JsonUtility.FromJson<GeneratorParams>(JsonUtility.ToJson(night.generator)); g.holes = holes;
+                int ok = 0, max = 0, bad = 0; float sum = 0f;
+                for (int s = 0; s < n; s++)
+                {
+                    var l = LevelGenerator.Generate(s, g, out int a);
+                    if (l == null) continue;
+                    ok++; sum += a; max = Mathf.Max(max, a);
+                    var route = LevelGenerator.Bfs(l, null);
+                    if (l.holes.Count != holes || route == null || route.Any(c => l.holes.Contains(c)) || l.path.Any(c => l.holes.Contains(c))) bad++;
+                }
+                line += $" | holes {holes}: valid {ok}/{n}, bad {bad}, attempts avg {sum / Mathf.Max(1, ok):0.0} max {max}";
+            }
+            Log(line);
+        }
+    }
+
+    static void Outside(string x) => Place(new Vector3(F(x), 1f, -5f), Vector3.right);
+
+    // מיד אחרי חזרה: פגיעה נחסמת, ובלילה בלי מוות גם בור רק מחזיר להתחלה
+    static void Grace() => Log($"in grace: hit {NightManager.Instance.Kill(DeathCause.Hit)}");
+    static void NoDeath()
+    {
+        var nm = NightManager.Instance; var copy = Object.Instantiate(nm.Profile); copy.noDeath = true; copy.name = nm.Profile.name;
+        Nights[nm.CurrentNight] = copy;
+    }
 }

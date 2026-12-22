@@ -28,6 +28,15 @@ public static class Stage11AnimBuilder
         Debug.Log("Stage 11 animations built");
     }
 
+    // קליפים של שלב 11, אותו שלד (Timmy) ובלי Skin
+    [MenuItem("AwakeningAccident/Stage 11/Import Phase B-C Clips")]
+    public static void ImportNew()
+    {
+        foreach (var loop in new[] { "Crawling", "Driving", "Drinking", "Dancing", "Clapping" }) ImportClip(loop, true, true);
+        foreach (var once in new[] { "Agony", "FallingDown", "Salute" }) ImportClip(once, false, true);
+        Debug.Log("Stage 11 new clips imported");
+    }
+
     public static AnimationClip ImportClip(string file, bool loop, bool bakeY, float first = -1f, float last = -1f)
     {
         string path = $"{AnimDir}/{file}.fbx";

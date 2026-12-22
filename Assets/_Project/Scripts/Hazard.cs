@@ -28,8 +28,11 @@ public class Hazard : MonoBehaviour
         if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
     }
 
-    void OnTriggerEnter(Collider other)
+    void OnTriggerEnter(Collider other) => Touch(other);
+    void OnTriggerStay(Collider other) => Touch(other); // נגעו בשנייה של החסינות אחרי מוות
+
+    static void Touch(Collider other)
     {
-        if (other.CompareTag("Player")) NightManager.Instance.Respawn();
+        if (other.CompareTag("Player") && NightManager.Instance != null) NightManager.Instance.Kill(DeathCause.Hit);
     }
 }

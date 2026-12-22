@@ -53,6 +53,29 @@ public abstract class NightMode : MonoBehaviour
 
     public virtual IEnumerator Opening() { yield break; }   // אחרי שהעיניים נפתחו, לפני הקלט
     public virtual void OnStarted() { }                     // הקלט נדלק
+    public virtual bool NoDeath => Night.noDeath;
+
+    // מה רואים ברגע המוות, לפני שהמסך מחשיך (הקלט כבר כבוי, הכבידה עובדת).
+    // ברירת מחדל: נופל אחורה. על אופניים: נופלים יחד עם האופניים. בור: הכבידה מפילה, והמצלמה מסתכלת מלמעלה
+    public virtual IEnumerator DeathPose(DeathCause cause)
+    {
+        if (cause == DeathCause.Hole)
+        {
+            Nm.PlayerCamera.watchOnly = true;
+            yield return new WaitForSeconds(0.45f);
+            yield break;
+        }
+        var anim = Nm.Controller.Animator;
+        if (Nm.Riding || anim == null || !anim.HasState(0, NightManager.DeathState))
+        {
+            yield return Nm.TipOver(80f, 0.6f);
+            yield return new WaitForSeconds(0.25f);
+            yield break;
+        }
+        anim.CrossFadeInFixedTime(NightManager.DeathState, 0.1f, 0, 0.15f);
+        yield return new WaitForSeconds(0.85f);
+    }
+
     public virtual void OnRespawn() { }                     // אחרי מוות, המסך שחור: לאפס רודפים
     public virtual bool CanComplete => true;                // false = היעד עוד לא עובד
     public virtual void OnGoalBlocked() { }                 // נגעו ביעד מוקדם מדי ("2 מתוך 3")

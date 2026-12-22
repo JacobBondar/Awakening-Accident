@@ -12,13 +12,8 @@ public static class LevelBuilder
         var rng = new System.Random(seed); // גם הקישוט דטרמיניסטי
         float s = kit.cellSize;
 
-        // קרקע: לוח אחד מתחת לכל הרשת והטבעת שמסביבה
-        var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        ground.name = "Ground";
-        ground.transform.SetParent(root, false);
-        ground.transform.localScale = new Vector3((lvl.width + 2) * s, 0.2f, (lvl.height + 2) * s);
-        ground.transform.localPosition = new Vector3((lvl.width - 1) * s / 2f, -0.1f, (lvl.height - 1) * s / 2f);
-        ground.GetComponent<Renderer>().sharedMaterial = kit.groundMaterial;
+        BuildGround(lvl, kit, root, s);
+        AddFallZone(root, new Vector3((lvl.width - 1) * s / 2f, -6f, (lvl.height - 1) * s / 2f), new Vector2((lvl.width + 6) * s, (lvl.height + 6) * s));
 
         // תקרה (רק במקומות סגורים): לוח בגובה 3 מ' מעל כל הרשת והטבעת, עם Collider בשכבת LevelWalls כדי שהמצלמה לא תיכנס אליה
         if (kit.ceilingMaterial != null)
@@ -66,6 +61,79 @@ public static class LevelBuilder
             foreach (var c in route) info.route.Add(root.TransformPoint(Cell(c.x, c.y, s)));
         return info;
     }
+
+    // ---------- קרקע ובורות ----------
+
+    const float SlabThickness = 0.2f, PitDepth = 3f, PitMargin = 0.2f;
+
+    static void BuildGround(LevelData lvl, TileKit kit, Transform root, float s)
+    {
+        if (lvl.holes.Count == 0) // לוח אחד מתחת לכל הרשת והטבעת שמסביבה
+        {
+            Slab(root, "Ground", kit.groundMaterial, new Vector3((lvl.width - 1) * s / 2f, -SlabThickness / 2f, (lvl.height - 1) * s / 2f),
+                new Vector3((lvl.width + 2) * s, SlabThickness, (lvl.height + 2) * s));
+            return;
+        }
+        // עם בורות: כל שורה היא רצועות שמדלגות על הבורות
+        for (int y = -1; y <= lvl.height; y++)
+            for (int x = -1; x <= lvl.width; x++)
+            {
+                if (lvl.holes.Contains(new Vector2Int(x, y))) { BuildPit(lvl, kit, root, Cell(x, y, s), s); continue; }
+                int from = x;
+                while (x < lvl.width && !lvl.holes.Contains(new Vector2Int(x + 1, y))) x++;
+                Slab(root, "Ground", kit.groundMaterial, new Vector3((from + x) * s / 2f, -SlabThickness / 2f, y * s), new Vector3((x - from + 1) * s, SlabThickness, s));
+            }
+    }
+
+    // בור: שוליים צרים של קרקע, שפה כהה, דפנות וקרקעית. נופלים = מוות
+    static void BuildPit(LevelData lvl, TileKit kit, Transform root, Vector3 pos, float s)
+    {
+        var pit = kit.pitMaterial != null ? kit.pitMaterial : kit.groundMaterial;
+        float open = s - 2f * PitMargin, edge = s / 2f - PitMargin / 2f;
+        Slab(root, "Ground", kit.groundMaterial, pos + new Vector3(0f, -SlabThickness / 2f, edge), new Vector3(s, SlabThickness, PitMargin));
+        Slab(root, "Ground", kit.groundMaterial, pos + new Vector3(0f, -SlabThickness / 2f, -edge), new Vector3(s, SlabThickness, PitMargin));
+        Slab(root, "Ground", kit.groundMaterial, pos + new Vector3(edge, -SlabThickness / 2f, 0f), new Vector3(PitMargin, SlabThickness, open));
+        Slab(root, "Ground", kit.groundMaterial, pos + new Vector3(-edge, -SlabThickness / 2f, 0f), new Vector3(PitMargin, SlabThickness, open));
+
+        const float rim = 0.12f;
+        foreach (var d in Dirs)
+        {
+            var dir = new Vector3(d.x, 0f, d.y);
+            bool alongX = d.y != 0;
+            // הדופן יורדת מתחת לקרקע, והשפה בולטת 3 ס"מ מעליה כדי שיראו את הבור מרחוק
+            Slab(root, "PitWall", pit, pos + dir * (open / 2f + 0.05f) + Vector3.down * (PitDepth / 2f + SlabThickness), new Vector3(alongX ? open + 0.2f : 0.1f, PitDepth, alongX ? 0.1f : open));
+            var r = Slab(root, "PitRim", pit, pos + dir * (open / 2f + rim / 2f - 0.02f) + Vector3.up * 0.005f, new Vector3(alongX ? open + 2f * rim : rim, 0.05f, alongX ? rim : open));
+            Object.Destroy(r.GetComponent<Collider>());
+        }
+        Slab(root, "PitFloor", pit, pos + Vector3.down * (PitDepth + SlabThickness + 0.05f), new Vector3(open + 0.2f, 0.1f, open + 0.2f));
+        AddKillBox(root, "Hole", pos + Vector3.down * 1.6f, new Vector3(open, 2.4f, open));
+    }
+
+    static GameObject Slab(Transform root, string name, Material mat, Vector3 pos, Vector3 size)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(root, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = size;
+        go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go;
+    }
+
+    static void AddKillBox(Transform root, string name, Vector3 pos, Vector3 size)
+    {
+        var go = new GameObject(name) { layer = LayerMask.NameToLayer("Ignore Raycast") };
+        go.transform.SetParent(root, false);
+        go.transform.localPosition = pos;
+        var box = go.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        box.size = size;
+        go.AddComponent<KillZone>().cause = DeathCause.Hole;
+    }
+
+    // רשת ביטחון מתחת לשלב: מי שנפל החוצה חוזר להתחלה במקום ליפול לנצח
+    public static void AddFallZone(Transform root, Vector3 localCenter, Vector2 size) =>
+        AddKillBox(root, "FallZone", localCenter, new Vector3(size.x, 2f, size.y));
 
     static Vector3 Cell(int x, int y, float s) => new Vector3(x * s, 0f, y * s);
 
@@ -115,6 +183,7 @@ public static class LevelBuilder
     {
         float s = kit.cellSize;
         bool IsFloor(Vector2Int c) => c.x >= 0 && c.y >= 0 && c.x < lvl.width && c.y < lvl.height && lvl.grid[c.x, c.y] == Tile.Floor;
+        bool IsOpen(Vector2Int c) => IsFloor(c) || lvl.holes.Contains(c); // גם צד של בור צריך גדר
         bool Outside(Vector2Int c) => c.x < 0 || c.y < 0 || c.x >= lvl.width || c.y >= lvl.height;
 
         // קודם מחליטים מה עומד בכל משבצת (באותו סדר rng כמו תמיד), ורק אז בונים, כי הצדדים תלויים בשכנים
@@ -123,7 +192,7 @@ public static class LevelBuilder
         for (int y = -1; y <= lvl.height; y++)
         {
             var c = new Vector2Int(x, y);
-            if (IsFloor(c)) continue;
+            if (IsOpen(c)) continue;
             var prefab = kit.blockers[rng.Next(kit.blockers.Length)];
             float yaw = rng.Next(4) * 90f;
             Vector3 pos = Cell(x, y, s);
@@ -131,7 +200,7 @@ public static class LevelBuilder
             if (kit.blockStyle == TileKit.BlockStyle.EdgeBarrier)
             {
                 foreach (var d in Dirs)
-                    if (IsFloor(c + d)) SpawnEdge(root, kit, c, d, seed, false);
+                    if (IsOpen(c + d)) SpawnEdge(root, kit, c, d, seed, false);
                 continue;
             }
 
@@ -157,7 +226,7 @@ public static class LevelBuilder
             foreach (var d in Dirs)
             {
                 Vector2Int c = kv.Key, n = c + d;
-                if (IsFloor(n)) { if (d != kv.Value) SpawnEdge(root, kit, c, d, seed, false); }
+                if (IsOpen(n)) { if (d != kv.Value) SpawnEdge(root, kit, c, d, seed, false); }
                 else if (trees.TryGetValue(n, out var other))
                 {
                     // בין שני עצים מספיק שיח אחד על הגבול, ורק אם אחד מהם פתוח לשחקן

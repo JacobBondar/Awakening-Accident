@@ -29,6 +29,17 @@ public class TransitionEffect : MonoBehaviour
         yield return new WaitForSeconds(0.5f);
     }
 
+    // מעבר חלק של כיסוי המסך (מוות: לשחור ובחזרה)
+    public IEnumerator Fade(Color color, float from, float to, float seconds)
+    {
+        for (float t = 0; t < seconds; t += Time.deltaTime)
+        {
+            flash.color = new Color(color.r, color.g, color.b, Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds)));
+            yield return null;
+        }
+        flash.color = new Color(color.r, color.g, color.b, to);
+    }
+
     // מכסה את המסך בצבע אחד מיד (הבזק לבן ברגע הפגיעה)
     public void Cover(Color color) => flash.color = color;
 
