@@ -219,6 +219,8 @@ public class NightManager : MonoBehaviour
         return b.size.y;
     }
 
+    const float SkinWidth = 0.02f;
+
     void ApplyMovement(NightProfile night)
     {
         fpc.MoveSpeed = night.moveSpeed;
@@ -230,7 +232,10 @@ public class NightManager : MonoBehaviour
         float h = night.characterHeight;
         player.height = h;
         player.radius = Mathf.Min(0.4f, h * 0.25f);
-        player.center = new Vector3(0, h / 2f, 0);
+        // ה-CharacterController נעצר skinWidth מעל הקרקע. מרימים את הקפסולה באותו מרחק, כדי שהשורש (והרגליים) ייגעו בקרקע
+        player.skinWidth = SkinWidth;
+        player.minMoveDistance = 0f;
+        player.center = new Vector3(0, h / 2f + SkinWidth, 0);
         fpc.CameraTarget.localPosition = new Vector3(0, h * 0.9f, 0);
     }
 

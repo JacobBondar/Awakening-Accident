@@ -4,7 +4,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 
 | ID | Task | Status | How it was tested |
 |---|---|---|---|
-| A1 | Feet touch the ground | not done | |
+| A1 | Feet touch the ground | done | Play mode, all 7 nights: root gap 8.0 to 0.0 cm; sole standing 6.6-9.2 to within 0.5 cm; run/walk lowest point -0.8 to 0 cm (re-check after A8) |
 | A2 | Colliders match what is visible | not done | |
 | A3 | Camera jumps near bushes and trees | not done | |
 | A4 | Camera zoom while jumping indoors | not done | |
@@ -31,6 +31,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Testing runs through `Assets/_Project/Editor/AutopilotBridge.cs` (editor only, active only if the git-ignored file `Logs/autopilot/enabled` exists). Unity is driven in the background.
 - `MainMenu` was open with unsaved changes at the start. They were only automatic layout/TMP values, so they were not saved.
 - A6: The clips had no skin, so Unity used an animation pose as T-pose. All clips now copy the avatar of Kid_Timmy (Stage11AnimBuilder.ImportClip). New clips must be downloaded for Timmy without skin.
+- A1: The gap was the 0.08 m CharacterController skin width. Skin is now 0.02 and the capsule is raised by it. With the fixed clips no per-model footOffset was needed, so that field was not added.
 
 ## Fallbacks used
 (none yet)
