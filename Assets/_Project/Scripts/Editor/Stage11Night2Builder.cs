@@ -83,9 +83,11 @@ public static class Stage11Night2Builder
         n.jumpHeight = 1f;
         n.fieldOfView = 65f;
         n.fogDensity = 0.018f;
-        n.lightColor = new Color(0.92f, 0.78f, 0.98f);
-        n.lightIntensity = 0.95f;
-        n.ambient = new Color(0.42f, 0.37f, 0.5f);
+        n.lightColor = new Color(1f, 0.86f, 0.84f);
+        n.lightIntensity = 1.1f;
+        n.ambient = new Color(0.5f, 0.47f, 0.54f);
+        n.fogColor = new Color(0.17f, 0.14f, 0.24f);
+        if (n.volumeProfile.TryGet(out ColorAdjustments look)) { look.postExposure.value = 0.15f; look.colorFilter.value = new Color(1f, 0.87f, 0.94f); }
         // במהירות הזאת חייבים לראות את השורות הבאות: פחות שוליים צבעוניים, והטשטוש מתחיל רחוק
         if (n.volumeProfile.TryGet(out ChromaticAberration ca)) ca.intensity.value = 0.2f;
         if (n.volumeProfile.TryGet(out DepthOfField dof)) { dof.gaussianStart.value = 28f; dof.gaussianEnd.value = 90f; }

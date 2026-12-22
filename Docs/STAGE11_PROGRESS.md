@@ -110,6 +110,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 
 - P.d The year text is hidden while Pause is open.
 
+- P.c Night 2: warmer and stronger light, brighter ambient, fog and exposure, weaker pink filter (Night2_80s, Night2_80s_Volume and the builder). Mean brightness 0.21 to 0.37.
+
 ## Fallbacks used
 - N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.

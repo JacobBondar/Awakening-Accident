@@ -16,11 +16,11 @@ MonoBehaviour:
   volumeProfile: {fileID: 11400000, guid: 4c737621112d4ab419e025fa8eb2dd88, type: 2}
   modePrefab: {fileID: 400370773983808552, guid: 9afddd84cd7a6f84fa1f2377c679b722, type: 3}
   objective: Get away!
-  fogColor: {r: 0.12, g: 0.08, b: 0.22, a: 1}
+  fogColor: {r: 0.17, g: 0.14, b: 0.24, a: 1}
   fogDensity: 0.018
-  lightColor: {r: 0.92, g: 0.78, b: 0.98, a: 1}
-  lightIntensity: 0.95
-  ambient: {r: 0.42, g: 0.37, b: 0.5, a: 1}
+  lightColor: {r: 1, g: 0.86, b: 0.84, a: 1}
+  lightIntensity: 1.1
+  ambient: {r: 0.5, g: 0.47, b: 0.54, a: 1}
   noDeath: 0
   eyeHeight: 1.3
   moveSpeed: 6
