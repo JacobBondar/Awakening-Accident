@@ -19,6 +19,7 @@ public class HouseMode : CollectMode
     [SerializeField] float cameraMaxPitch = 30f;
     [SerializeField] Vector3 moonAngles = new Vector3(32f, 58f, 0f); // נכנס מהחלונות המערביים
     [SerializeField] float shotDistance = 2.75f;        // המצלמה בסוף, מהספה
+    [SerializeField] float couchSeconds = 4f;           // שניות מהספה עד כאב הראש, גם אם לא הכול נאמר
     [SerializeField] float quietEvery = 16f;            // שניות של שקט עד שורה ברקע
     [SerializeField] float sitDrop = 0f;                // מטרים. כמה להוריד את הדמות כשהיא יושבת על הספה
     [SerializeField] float sonDrop = 0f;                // ואת הבן על המיטה
@@ -315,6 +316,7 @@ public class HouseMode : CollectMode
     public override IEnumerator BeforeEnd()
     {
         ended = true;
+        LastWords();
         if (lurker != null) lurker.StandBy(data.couchShadow);
 
         // מתיישב: הקפסולה כבויה (היא בתוך הספה), והגוף עובר לישיבה. NightManager מדליק אותה בלילה הבא
@@ -330,16 +332,29 @@ public class HouseMode : CollectMode
         StartCoroutine(LastShot());
         Vector3 from = player.position, to = data.couch + Quaternion.Euler(0f, data.couchYaw, 0f) * Vector3.forward * 0.12f + Vector3.down * sitDrop;
         Quaternion turn = player.rotation, face = Quaternion.Euler(0f, data.couchYaw, 0f);
-        for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+        float t = 0f;
+        for (; t < 0.7f; t += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / 0.7f);
             player.SetPositionAndRotation(Vector3.Lerp(from, to, k), Quaternion.Slerp(turn, face, k));
             yield return null;
         }
         player.SetPositionAndRotation(to, face);
-        // מה שעוד לא נאמר נאמר כשהוא כבר יושב שם, והצל לידו
-        while (Speaking) { Talk(); yield return null; }
-        yield return new WaitForSeconds(1.5f);
+        // רק רגע אחד עם הצל לידו: בלי המתנה מתה ביעד
+        for (; t < couchSeconds; t += Time.deltaTime) yield return null;
+    }
+
+    // מגיע לספה לפני שהמריבה נגמרה: נשארת שורה אחת. אם הגירושין עוד לא נאמרו הם השורה הזאת, אחרת האחרונה
+    void LastWords()
+    {
+        if (lines.last.Length == 0) return;
+        var l = queue.Contains(lines.last[0]) ? lines.last[0] : queue.Count > 0 ? lines.last[lines.last.Length - 1] : null;
+        queue.Clear();
+        speaking = 0f;
+        if (l == null) return;
+        voice.Stop();
+        queue.Enqueue(l);
+        Talk();
     }
 
     // המצלמה מתרחקת מולו: הוא על הספה, והצל עומד לידו. LoadNight מחזיר את המצלמה הרגילה

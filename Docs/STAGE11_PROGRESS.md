@@ -106,6 +106,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 
 - P.b camera: it now looks ahead (0.07-0.2 s of the turn and the walk, plus 6 degrees to each side) and closes in before a wall arrives; the hard clamp stays for the last 10 cm. Pull-in in one frame, before to after: night 4 seed 2002 0.77 to 0.13 m, night 6 seed 2023 1.30 to 0.24 m, spinning next to walls 1.01 to 0.10 m (night 6) and 0.46 to 0.18 m (night 4). Never inside or behind a wall, jump zoom unchanged. Price: in the house it is on average 0.17 m closer. Measured with Stage11Camera (Watch, Spin).
 
+- P.a Night 6: at the couch one line of the fight is left (the divorce if it was not said yet), the camera shows him and the shadow, and the head pain begins 4.0 s after the couch (couchSeconds on Mode_House), white at 4.7 s; before 25-28 s. Lines that were not heard on the way to the couch are dropped.
+
 ## Fallbacks used
 - N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
