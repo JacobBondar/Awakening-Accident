@@ -1,0 +1,50 @@
+# Stage 11 progress
+
+Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
+
+| ID | Task | Status | How it was tested |
+|---|---|---|---|
+| A1 | Feet touch the ground | not done | |
+| A2 | Colliders match what is visible | not done | |
+| A3 | Camera jumps near bushes and trees | not done | |
+| A4 | Camera zoom while jumping indoors | not done | |
+| A5 | Jump animation | not done | |
+| A6 | Run animation legs | not done | |
+| A7 | Night 3 wall flicker | not done | |
+| A8 | Same person at every age | not done | |
+| A9 | Bike sitting pose | not done | |
+| B1 | Death and return | not done | |
+| B2 | End of night | not done | |
+| B3 | The shadow | not done | |
+| N1 | 1977, the park | not done | |
+| N2 | 1983, the bike | not done | |
+| N3 | 1991, enlistment day | not done | |
+| N4 | 2002, the wedding | not done | |
+| N5 | 2014, the traffic jam | not done | |
+| N6 | 2023, the house | not done | |
+| N7 | The accident | not done | |
+| F1 | Full playthrough New Game to credits | not done | |
+| F2 | Continue from every night, several seeds | not done | |
+| F3 | Windows build | not done | |
+
+## Decisions log
+- Testing runs through `Assets/_Project/Editor/AutopilotBridge.cs` (editor only, active only if the git-ignored file `Logs/autopilot/enabled` exists). Unity is driven in the background.
+- `MainMenu` was open with unsaved changes at the start. They were only automatic layout/TMP values, so they were not saved.
+
+## Fallbacks used
+(none yet)
+
+## Assets added
+(none yet)
+
+## Empty audio slots
+(none yet)
+
+## Assets no longer referenced
+(none yet)
+
+## Notes for a resumed run
+- Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
+
+## Next step
+Phase A.
