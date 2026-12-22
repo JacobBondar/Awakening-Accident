@@ -24,8 +24,9 @@ MonoBehaviour:
   speedChangeRate: 2
   rotationSpeed: 0.6
   jumpHeight: 0.6
-  characterPrefab: {fileID: 919132149155446097, guid: 544d7f2677609d54daeea278984071a3, type: 3}
+  characterPrefab: {fileID: 819344613559414748, guid: 214100341c11a6b408174d8e8ee25e0c, type: 3}
   characterHeight: 1.3
+  shirtMaterial: {fileID: 2100000, guid: ed209b0d9ad3c514bb761b09a9499553, type: 2}
   vehiclePrefab: {fileID: 8352980300026709672, guid: 911154c1cb89da041a023d76c4c283cb, type: 3}
   cameraDistance: 4.5
   shoulderOffset: 0.4

@@ -24,6 +24,7 @@ public class NightProfile : ScriptableObject
     [Header("Character")]
     public GameObject characterPrefab;      // מודל עם Animator ו-Avatar מסוג Humanoid
     public float characterHeight = 1.8f;    // מטרים. קובע סקייל וגובה CharacterController
+    public Material shirtMaterial;          // ריק = החולצה של ה-prefab. מוחלף על Renderer ששמו מכיל Shirt
     public GameObject vehiclePrefab;        // ריק = הולך ברגל. מוגדר = הדמות יושבת עליו (Riding)
 
     [Header("Camera")]

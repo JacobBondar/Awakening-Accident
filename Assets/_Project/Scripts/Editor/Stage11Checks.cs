@@ -472,4 +472,58 @@ public static class Stage11Checks
     }
 
     static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+
+    // Lineup <name> <path:height> <path:height> ...  : כל הדמויות בשורה בגובה אמיתי, ומתחתן תקריב פנים וידיים. מחוץ ל-Play
+    static void Lineup(string arg)
+    {
+        foreach (var g in Resources.FindObjectsOfTypeAll<GameObject>()) // שאריות מהרצה שנכשלה
+            if (g != null && g.hideFlags == HideFlags.HideAndDontSave && !UnityEditor.EditorUtility.IsPersistent(g) && g.transform.parent == null
+                && (g.name == "l" || g.name == "c" || g.name.EndsWith("(Clone)"))) Object.DestroyImmediate(g);
+        var p = arg.Split(' '); int n = p.Length - 1;
+        const int W = 260; int H1 = 480, H2 = 300;
+        var tex = new Texture2D(W * n, H1 + H2 * 2, TextureFormat.RGB24, false);
+        var origin = new Vector3(0, -300, 0);
+        var lightGo = new GameObject("l") { hideFlags = HideFlags.HideAndDontSave };
+        var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 0.9f;
+        lightGo.transform.rotation = Quaternion.Euler(35, 160, 0);
+        var camGo = new GameObject("c") { hideFlags = HideFlags.HideAndDontSave };
+        var cam = camGo.AddComponent<Camera>(); cam.enabled = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.6f, 0.65f);
+        cam.nearClipPlane = 0.05f; cam.farClipPlane = 20f; bool fog = RenderSettings.fog; RenderSettings.fog = false;
+        var idle = Stage11AnimBuilder.Clip("Idle");
+        for (int i = 0; i < n; i++)
+        {
+            var q = p[i + 1].Split(':'); float h = F(q[1]);
+            var go = Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/" + q[0]));
+            go.hideFlags = HideFlags.HideAndDontSave;
+            go.transform.position = origin;
+            go.transform.localScale *= h / BoundsOf(go).size.y;
+            idle.SampleAnimation(go.GetComponentInChildren<Animator>().gameObject, 0.5f);
+            go.transform.SetPositionAndRotation(origin, Quaternion.identity);
+            foreach (var prop in go.GetComponentsInChildren<BodyProportions>()) prop.Apply();
+            var a = go.GetComponentInChildren<Animator>();
+            void Shot(Vector3 look, float dist, float fov, int hh, int y)
+            {
+                cam.fieldOfView = fov; cam.aspect = (float)W / hh;
+                camGo.transform.position = look + Quaternion.Euler(0, 15, 0) * Vector3.forward * dist;
+                camGo.transform.LookAt(look);
+                Render(cam, tex, W, hh, i * W, y);
+            }
+            Shot(origin + Vector3.up * 0.95f, 5f, 23f, H1, H2 * 2);
+            Vector3 head = a.GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * h * 0.05f;
+            Shot(head, h * 0.9f, 22f, H2, H2);
+            Shot(a.GetBoneTransform(HumanBodyBones.RightLowerArm).position, h * 0.9f, 32f, H2, 0);
+            Object.DestroyImmediate(go);
+        }
+        RenderSettings.fog = fog;
+        tex.Apply();
+        System.IO.File.WriteAllBytes($"Logs/autopilot/{p[0]}.png", tex.EncodeToPNG());
+        Object.DestroyImmediate(tex); Object.DestroyImmediate(camGo); Object.DestroyImmediate(lightGo);
+        Log("lineup " + p[0]);
+    }
+
+    static void Parts(string path)
+    {
+        var go = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/" + path);
+        Log(path + ": " + string.Join(", ", go.GetComponentsInChildren<Renderer>().Select(r => $"{r.name}[{string.Join("|", r.sharedMaterials.Select(m => m ? m.name : "none"))}]")));
+    }
 }

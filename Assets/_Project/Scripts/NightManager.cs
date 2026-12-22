@@ -188,6 +188,10 @@ public class NightManager : MonoBehaviour
         if (height > 0.001f)
             character.transform.localScale = Vector3.one * (night.characterHeight / height);
 
+        if (night.shirtMaterial != null)
+            foreach (var r in character.GetComponentsInChildren<Renderer>())
+                if (r.name.Contains("Shirt")) r.sharedMaterial = night.shirtMaterial;
+
         foreach (var c in character.GetComponentsInChildren<Collider>()) Destroy(c);
 
         if (!character.TryGetComponent(out Animator anim))

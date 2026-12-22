@@ -11,7 +11,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | A5 | Jump animation | done | Play mode night 3, per-frame trace: single, 10 presses in a row, walking, running. Before: 5 jumps gave 2 Jump states and 50-95 frames of Jump after landing. After: 1 entry per jump (5/5), entry on takeoff, exit 0.02-0.03 s after landing. Falling off an edge not tested (no edges in the levels yet) |
 | A6 | Run animation legs | done | Play mode, run strip from behind and side; foot yaw 179 to 22 deg, ankle offset 0.086 to 0.036 of height (night 3) |
 | A7 | Night 3 wall flicker | done | Play mode, search for overlapping same-facing coplanar triangles: night 3 112 m2 to 0, night 5 246 to 0, night 6 1.2 to 0, night 2 4.0 to 0 (nights 1, 4, 7 were 0). Two screenshots with a small camera turn look the same |
-| A8 | Same person at every age | not done | |
+| A8 | Same person at every age | done | Editor line-up of all ages at real height with face and hand close-ups (Docs/stage11_hero_ages.png, right: the hazard body). Feet and run checks repeated on the final models in all 7 nights: root gap 0.0 cm, sole standing -0.4 to 0.9 cm, ankle offset max 0.036 of height, foot yaw 24 deg running |
 | A9 | Bike sitting pose | not done | |
 | B1 | Death and return | not done | |
 | B2 | End of night | not done | |
@@ -36,6 +36,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - A2: Park trees have a trunk collider and stand in a niche closed by visible bushes; the bike track has barriers only along the edge; city and suburb buildings use their own mesh as collider; one tall safety wall outside the border ring. The chain-link fence was dropped from the bike track, its texture is opaque.
 - A3: Second cause found: the camera SphereCast hit the player's own capsule. Player is now on layer Ignore Raycast. Props (LevelProps) do not move the camera; props between camera and player are hidden. The shoulder offset narrows gradually before corners.
 - A4: The camera reads Airborne from ThirdPersonController itself instead of the planned SetGround call (simpler). The pivot code is in the A3 commit, same file.
+- A8: Timmy looked like a different, cartoon person, so option 2 of the plan is used for the child too: Bryce scaled down with a bigger head (Hero_Baby 1.7, Hero_Kid 1.4, BodyProportions). Bryce without tattoos and logo for 1991 and 2002, Ch33 for the adult. 2023 uses Ch33 without tie and with a brown cardigan (Hero_Home) so the adult face stays the same from 2014 on. Hazards Passerby and CartWorker use Adult_Brian.
 
 ## Fallbacks used
 (none yet)
