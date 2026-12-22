@@ -1,7 +1,10 @@
 using UnityEngine;
 
-public class Hazard : MonoBehaviour
+public class Hazard : MonoBehaviour, IDanger
 {
+    public Vector3 DangerPoint => transform.position;
+    public float DangerRadius => 1.1f;
+
     public Vector3 a, b; // נקבעים ע"י LevelBuilder
     public float speed = 1.5f;
     [SerializeField] float walkAnimSpeed = 1.4f; // מ'/שנ' שאנימציית ההליכה מציגה במהירות 1. מתאים את קצב הצעדים ל-speed

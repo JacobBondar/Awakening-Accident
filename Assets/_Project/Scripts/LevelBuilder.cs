@@ -31,7 +31,7 @@ public static class LevelBuilder
         }
 
         BuildBlocked(lvl, kit, seed, root, rng);
-        AddSafetyWalls(lvl, root, s);
+        AddSafetyWalls(lvl.width, lvl.height, root, s);
 
         // נקודת התחלה, עם המבט לכיוון היעד
         var spawn = new GameObject("SpawnPoint").transform;
@@ -61,6 +61,9 @@ public static class LevelBuilder
         if (route != null)
             foreach (var c in route) info.route.Add(root.TransformPoint(Cell(c.x, c.y, s)));
         AddCover(lvl, root, s, info);
+        var walk = new bool[lvl.width, lvl.height];
+        for (int x = 0; x < lvl.width; x++) for (int y = 0; y < lvl.height; y++) walk[x, y] = lvl.grid[x, y] == Tile.Floor;
+        info.grids.Add(new WalkGrid { walk = walk, origin = root.position, cell = s });
         return info;
     }
 
@@ -102,7 +105,8 @@ public static class LevelBuilder
 
     // ---------- קרקע ובורות ----------
 
-    const float SlabThickness = 0.2f, PitDepth = 3f, PitMargin = 0.2f;
+    internal const float SlabThickness = 0.2f;
+    const float PitDepth = 3f, PitMargin = 0.2f;
 
     static void BuildGround(LevelData lvl, TileKit kit, Transform root, float s)
     {
@@ -116,7 +120,7 @@ public static class LevelBuilder
         for (int y = -1; y <= lvl.height; y++)
             for (int x = -1; x <= lvl.width; x++)
             {
-                if (lvl.holes.Contains(new Vector2Int(x, y))) { BuildPit(lvl, kit, root, Cell(x, y, s), s); continue; }
+                if (lvl.holes.Contains(new Vector2Int(x, y))) { BuildPit(kit, root, Cell(x, y, s), s); continue; }
                 int from = x;
                 while (x < lvl.width && !lvl.holes.Contains(new Vector2Int(x + 1, y))) x++;
                 Slab(root, "Ground", kit.groundMaterial, new Vector3((from + x) * s / 2f, -SlabThickness / 2f, y * s), new Vector3((x - from + 1) * s, SlabThickness, s));
@@ -124,7 +128,7 @@ public static class LevelBuilder
     }
 
     // בור: שוליים צרים של קרקע, שפה כהה, דפנות וקרקעית. נופלים = מוות
-    static void BuildPit(LevelData lvl, TileKit kit, Transform root, Vector3 pos, float s)
+    internal static void BuildPit(TileKit kit, Transform root, Vector3 pos, float s)
     {
         var pit = kit.pitMaterial != null ? kit.pitMaterial : kit.groundMaterial;
         float open = s - 2f * PitMargin, edge = s / 2f - PitMargin / 2f;
@@ -147,7 +151,7 @@ public static class LevelBuilder
         AddKillBox(root, "Hole", pos + Vector3.down * 1.6f, new Vector3(open, 2.4f, open));
     }
 
-    static GameObject Slab(Transform root, string name, Material mat, Vector3 pos, Vector3 size)
+    internal static GameObject Slab(Transform root, string name, Material mat, Vector3 pos, Vector3 size)
     {
         var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
@@ -173,9 +177,9 @@ public static class LevelBuilder
     public static void AddFallZone(Transform root, Vector3 localCenter, Vector2 size) =>
         AddKillBox(root, "FallZone", localCenter, new Vector3(size.x, 2f, size.y));
 
-    static Vector3 Cell(int x, int y, float s) => new Vector3(x * s, 0f, y * s);
+    internal static Vector3 Cell(int x, int y, float s) => new Vector3(x * s, 0f, y * s);
 
-    static GameObject Spawn(GameObject prefab, Transform root, Vector3 localPos, float yRot)
+    internal static GameObject Spawn(GameObject prefab, Transform root, Vector3 localPos, float yRot)
     {
         var go = Object.Instantiate(prefab, root);
         go.transform.localPosition = localPos;
@@ -311,10 +315,10 @@ public static class LevelBuilder
     }
 
     // קירות בלתי נראים רק מחוץ לטבעת הגבול, במקום שהשחקן לא אמור להגיע אליו
-    static void AddSafetyWalls(LevelData lvl, Transform root, float s)
+    internal static void AddSafetyWalls(int cellsX, int cellsY, Transform root, float s)
     {
-        float w = (lvl.width + 2) * s, d = (lvl.height + 2) * s;
-        Vector3 mid = new Vector3((lvl.width - 1) * s / 2f, 3f, (lvl.height - 1) * s / 2f);
+        float w = (cellsX + 2) * s, d = (cellsY + 2) * s;
+        Vector3 mid = new Vector3((cellsX - 1) * s / 2f, 3f, (cellsY - 1) * s / 2f);
         void Wall(Vector3 pos, Vector3 size)
         {
             var go = new GameObject("SafetyWall");
@@ -329,7 +333,7 @@ public static class LevelBuilder
         Wall(mid + Vector3.back * d / 2f, new Vector3(w, 6f, 0.5f));
     }
 
-    static void SetLayer(GameObject go, string name)
+    internal static void SetLayer(GameObject go, string name)
     {
         int layer = LayerMask.NameToLayer(name); // LevelWalls חוסם גם את המצלמה, LevelProps רק את השחקן
         if (layer >= 0) go.layer = layer;

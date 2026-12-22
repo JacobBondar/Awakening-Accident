@@ -20,6 +20,9 @@ public class LevelInfo : MonoBehaviour
     public List<CoverSpot> cover = new(); // מקומות מסתור לצל
     public bool crowded;                  // מקום סגור וצפוף: הצל מציץ מקרוב יותר
 
+    // רשתות הליכה (קומה אחת או יותר) והחיבורים ביניהן (מדרגות). למסלולי סכנות ולשחקן האוטומטי
+    [System.NonSerialized] public List<WalkGrid> grids = new();
+    [System.NonSerialized] public List<(Vector3 a, Vector3 b)> links = new();
     [System.NonSerialized] public List<Bounds> crowns = new(); // צמרות: אין להן Collider, אבל הן מסתירות את הצל
 
     // ---------- מסתורים (בעולם). שלב עם מסלול ממלא גם arc ----------

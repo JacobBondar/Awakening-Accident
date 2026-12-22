@@ -55,6 +55,40 @@ public static class Stage11SystemsBuilder
         Debug.Log("Stage 11 shared systems built");
     }
 
+    // ממשק הלילות: מטרה למעלה, פריטים משמאל, כתוביות למטה. סדר 5: מתחת לעפעפיים (10), לסוף (100) ול-Pause (200)
+    [MenuItem("AwakeningAccident/Stage 11/Build HUD")]
+    public static void BuildHud()
+    {
+        var scene = EditorSceneManager.OpenScene(Root + "/Scenes/Game.unity");
+        var old = Object.FindFirstObjectByType<HudUI>(FindObjectsInactive.Include);
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+        var go = new GameObject("HudCanvas");
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 5;
+        var scaler = go.AddComponent<UnityEngine.UI.CanvasScaler>();
+        scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = 0.5f;
+        var so = new SerializedObject(go.AddComponent<HudUI>());
+        so.FindProperty("objective").objectReferenceValue = Label(go.transform, "Objective", 46, TMPro.TextAlignmentOptions.Top, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(1400, 120));
+        so.FindProperty("items").objectReferenceValue = Label(go.transform, "Items", 36, TMPro.TextAlignmentOptions.TopLeft, new Vector2(0f, 1f), new Vector2(60, -60), new Vector2(620, 400));
+        so.FindProperty("subtitle").objectReferenceValue = Label(go.transform, "Subtitle", 40, TMPro.TextAlignmentOptions.Bottom, new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(1500, 160));
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("Stage 11 HUD built");
+    }
+
+    static TMPro.TMP_Text Label(Transform parent, string name, float size, TMPro.TextAlignmentOptions align, Vector2 anchor, Vector2 pos, Vector2 box)
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var t = go.AddComponent<TMPro.TextMeshProUGUI>();
+        t.fontSize = size; t.alignment = align; t.color = new Color(1f, 0.97f, 0.9f); t.raycastTarget = false;
+        var r = t.rectTransform;
+        r.anchorMin = r.anchorMax = r.pivot = anchor; r.anchoredPosition = pos; r.sizeDelta = box;
+        return t;
+    }
+
     // הצמרת = כל מה שרחב בהרבה מהגזע
     static void Crown(GameObject tree, CapsuleCollider trunk)
     {

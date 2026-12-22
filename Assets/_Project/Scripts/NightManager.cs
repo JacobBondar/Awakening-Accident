@@ -172,6 +172,7 @@ public class NightManager : MonoBehaviour
     IEnumerator NextNight()
     {
         SetPlayerInput(false);
+        if (HudUI.Instance != null) HudUI.Instance.Clear();
         yield return mode.BeforeEnd();
         // בליל 7 המסך כבר שחור אחרי הקו השטוח: לא מהבהבים לבן מעליו
         if (!transition.Covered)
@@ -221,6 +222,7 @@ public class NightManager : MonoBehaviour
         intro.CloseEyes();   // עיניים סגורות מתחת להבזק
         transition.Clear();  // מורידים את הלבן ונשאר שחור
 
+        if (HudUI.Instance != null) HudUI.Instance.Clear();
         RemoveMode();
         ClearLevel();
         CreateMode(night);
@@ -250,6 +252,7 @@ public class NightManager : MonoBehaviour
         SetPlayerInput(true);
         if (shadow != null) shadow.Show();
         busy = false;
+        if (HudUI.Instance != null && !string.IsNullOrEmpty(night.objective)) HudUI.Instance.Objective(night.objective);
         mode.OnStarted();
     }
 

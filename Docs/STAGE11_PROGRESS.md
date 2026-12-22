@@ -19,7 +19,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | B3 | The shadow | done | Play mode nights 1-7: strip of all 7 clarities, close-ups of him peeking from trunks (night 1), corners (4, 6) and behind barriers (2); state log over walks: 1-8 peeks per walk, up to 8 different spots, hides about 1-1.5 s after the camera turns to him and when the player is near; no collider, never within 0.4 m of the player |
 | B gate | 7 nights and Windows build | done | Keys only, no teleports: an editor auto-walker played New Game state, nights 1-7, accident, hospital, credits, main menu with 0 deaths (nights 1-6 in 11-27 s each). Pause, Resume and Restart Night in all 7 nights; Pause during the intro, the fall, the fade and the head grab; Main Menu and Continue (night 5). Build succeeded: 0 errors, 214 MB, Builds/Windows. The exe was not started |
 | S1 | Shared assets and people | done | Editor: 8 of 8 Quaternius people have valid Humanoid avatars; contact sheets of all 14 Npc prefabs in a Mixamo pose, spider, bus, cars, table, tent looked at |
-| S2 | Open areas, items, HUD, auto-player | not done | |
+| S2 | Open areas, items, HUD, auto-player | done | Editor: 500 of 500 seeds valid for each of the N1, N3 and N4 sample parameters, checked again from outside the generator. Play mode: the auto-player finished night 4 with real keys (0 deaths). Collectible and CollectMode compile only, first used in night 4 |
 | N1 | 1977, the park | not done | |
 | N2 | 1983, the bike | not done | |
 | N3 | 1991, enlistment day | not done | |
@@ -48,6 +48,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - B3: Always Hero_Suit, 1.8 m. LevelInfo.cover (trunk, corner, over a low wall); the side is chosen at runtime with line-of-sight checks, tree crowns included. Low clarity = opaque black body with soft shells around it, because plain transparency looked like an x-ray. Night 7 has no route, so there he only appears in AccidentSequence.
 - B3: In closed places (LevelInfo.crowded) the shadow comes closer (hides at 2.8 m), because the corridors never show a farther corner.
 - S1: The three Quaternius women were exported again with the leg bones under Hips (Unity refuses the Humanoid otherwise); their colours are set in Stage11AssetsBuilder. The FBX of the bus has no colours and the traffic light lies on its back: the builders of nights 3 and 7 must colour and turn them.
+- S2: OpenRule.AnyOneSpotBlocked is stricter than the plan: wherever one danger stands (3x3 cells), there is a way around it, not only at points of interest.
 
 ## Fallbacks used
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.

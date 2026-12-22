@@ -19,4 +19,10 @@ public class TileKit : ScriptableObject
     public GameObject hazardPrefab; // חייב Hazard, ‏Collider מסוג Trigger ו-Rigidbody עם Is Kinematic
     public Material pitMaterial;     // דפנות וקרקעית של בור. ריק = groundMaterial
     public Material ceilingMaterial; // ריק = בלי תקרה. מוגדר = תקרה בגובה 3 מ' מעל כל הרשת (מקומות סגורים)
+
+    [Header("Open areas (OpenLevelBuilder)")]
+    public GameObject[] borderPrefabs;  // הטבעת מסביב. ריק = blockers
+    public GameObject wallPrefab;       // קטע קיר באורך משבצת לאורך X, עם Collider. לשורות קיר (wallRows)
+    public GameObject[] decor;          // עשב, פרחים: בלי Collider, מפוזר על הרצפה
+    [Range(0f, 6f)] public float decorPerCell = 1f;
 }
