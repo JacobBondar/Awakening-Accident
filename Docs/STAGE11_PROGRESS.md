@@ -15,7 +15,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | A9 | Bike sitting pose | done | Play mode night 2, almost two crank turns (688 deg): hips over the seat 0.0 cm sideways, hands to grips max 3.8 cm, ball of the foot to the pedal max 2.1 cm, knees in line; strip from the side, behind and front |
 | B0 | NightMode refactor | done | Play mode: nights 1, 2, 3, 7 load and play as before; walk, bike, run+jump, hazard respawn, goal, Pause/Resume/Restart, Night 7 accident, ending and return to the menu |
 | B1 | Death and return | done | Play mode nights 1-3: hazard touch = 1 death, input off to input on 2.2 s, second Kill and goal refused during it; Pause and Resume during the fall and during the fade continue the sequence; Restart during death works; hole, falling off the level, and noDeath checked; 200 seeds x 6 nights with 2 holes all valid, no hole on a route |
-| B2 | End of night | not done | |
+| B2 | End of night | done | Play mode nights 1, 2, 5: hands on the head 0.2 s (walking) to 0.4 s (bike) after the goal, white starts at 0.75-0.82 s, next night loads at about 1.4 s; strips and Game view shots |
 | B3 | The shadow | not done | |
 | N1 | 1977, the park | not done | |
 | N2 | 1983, the bike | not done | |
@@ -41,6 +41,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - A9: New BikeRig and HeroIK (Ride only; GrabHead comes with B2). The bike was rebuilt from tubes with the same path (Stage11BikeBuilder), with a turning crank. HeroIK corrects the hips every frame because Animator.bodyPosition is the centre of mass.
 - B0: Input off no longer switches the controller off: gravity and landing continue. TestSeed, SetBody, SetCharacter, BeforeEnd, ambient and objective are ready for Phase C (the HUD that shows objective comes with S2).
 - B1: FallingDown clip for walking, tip over together with the bike when riding, gravity plus a camera that stays at the rim for holes. noDeath nights only put the player back when he falls out. Holes are 0 in all profiles until Phase C.
+- B2: Agony clip while walking, hand IK (HeroIK.GrabHead) on the bike and for seated modes. Until a clip is given in headPainClip the old beep plays, cut to the length of the flash.
 
 ## Fallbacks used
 (none yet)

@@ -30,6 +30,7 @@ public class NightManager : MonoBehaviour
     [SerializeField] AudioClip fallSound;                  // נפל לבור
 
     public static readonly int DeathState = Animator.StringToHash("Death"); // קליפ FallingDown ב-PlayerLocomotion
+    public static readonly int AgonyState = Animator.StringToHash("Agony"); // ידיים על הראש
     static readonly int LocomotionState = Animator.StringToHash("Locomotion");
     static readonly int RidingId = Animator.StringToHash("Riding");
 
@@ -153,6 +154,7 @@ public class NightManager : MonoBehaviour
     {
         visual.localRotation = Quaternion.identity;
         var anim = fpc.Animator;
+        if (anim != null && anim.TryGetComponent(out HeroIK ik)) ik.ReleaseHead();
         if (anim != null && anim.HasState(0, LocomotionState)) anim.Play(LocomotionState, 0, 0f);
     }
 
@@ -170,7 +172,11 @@ public class NightManager : MonoBehaviour
         SetPlayerInput(false);
         yield return mode.BeforeEnd();
         // בליל 7 המסך כבר שחור אחרי הקו השטוח: לא מהבהבים לבן מעליו
-        if (!transition.Covered) yield return transition.FlashIn();
+        if (!transition.Covered)
+        {
+            StartCoroutine(mode.EndPose());
+            yield return transition.FlashIn();
+        }
 
         if (current + 1 >= nights.Length)
         {
@@ -316,7 +322,7 @@ public class NightManager : MonoBehaviour
             bike.name = night.vehiclePrefab.name;
             bike.transform.localPosition = Vector3.zero;
             bike.transform.localRotation = Quaternion.identity;
-            if (bike.TryGetComponent(out BikeRig rig)) anim.gameObject.AddComponent<HeroIK>().Ride(rig, night.characterHeight);
+            if (bike.TryGetComponent(out BikeRig rig)) anim.GetComponent<HeroIK>().Ride(rig, night.characterHeight);
         }
         anim.SetBool(RidingId, Riding);
     }
@@ -329,6 +335,7 @@ public class NightManager : MonoBehaviour
         if (shirt != null)
             foreach (var r in character.GetComponentsInChildren<Renderer>())
                 if (r.name.Contains("Shirt")) r.sharedMaterial = shirt;
+        anim.gameObject.AddComponent<HeroIK>().Init(height);
         fpc.Animator = anim;
         return anim;
     }

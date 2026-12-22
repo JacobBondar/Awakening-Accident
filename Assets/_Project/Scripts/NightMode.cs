@@ -80,4 +80,18 @@ public abstract class NightMode : MonoBehaviour
     public virtual bool CanComplete => true;                // false = היעד עוד לא עובד
     public virtual void OnGoalBlocked() { }                 // נגעו ביעד מוקדם מדי ("2 מתוך 3")
     public virtual IEnumerator BeforeEnd() { yield break; } // אחרי היעד, לפני שהוא תופס את הראש (דלת נסגרת, ניידת נוסעת)
+
+    // תופס את הראש בכאב. רץ במקביל להבזק הלבן ולא מעכב אותו
+    public virtual IEnumerator EndPose()
+    {
+        var anim = Nm.Controller.Animator;
+        if (anim == null) yield break;
+        if (Nm.Riding || !anim.HasState(0, NightManager.AgonyState))
+        {
+            if (anim.TryGetComponent(out HeroIK ik)) ik.GrabHead(0.35f);
+            yield break;
+        }
+        // הקליפ מתחיל כשהידיים כבר על הראש, ואז הגוף מתכופף
+        anim.CrossFadeInFixedTime(NightManager.AgonyState, 0.2f, 0, 1.35f);
+    }
 }

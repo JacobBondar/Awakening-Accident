@@ -15,6 +15,8 @@ public static class Stage11SystemsBuilder
         var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(Stage11AnimBuilder.ControllerPath);
         State(ctrl, "Death", "FallingDown", 1.15f, new Vector3(550, 0, 0));
 
+        State(ctrl, "Agony", "Agony", 1f, new Vector3(550, 60, 0));
+
         var pit = Phase6Builder.Mat("Pit_Dark", new Color(0.035f, 0.028f, 0.022f));
         pit.SetFloat("_Smoothness", 0f);
         EditorUtility.SetDirty(pit);

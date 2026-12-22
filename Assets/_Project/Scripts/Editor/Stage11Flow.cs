@@ -119,4 +119,23 @@ public static class Stage11Flow
         var nm = NightManager.Instance; var copy = Object.Instantiate(nm.Profile); copy.noDeath = true; copy.name = nm.Profile.name;
         Nights[nm.CurrentNight] = copy;
     }
+
+    // מודד מתי הידיים על הראש אחרי היעד: מרחק כל יד ממרכז הראש, ומתי הלבן מתחיל
+    static void EndPose()
+    {
+        var nm = NightManager.Instance; var a = nm.Controller.Animator; float t0 = Time.time, white = -1f, next = 0f; var sb = new System.Text.StringBuilder();
+        Log($"complete {nm.CompleteNight()}");
+        var go = new GameObject("Stage11End");
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            float t = Time.time - t0;
+            if (a == null || t > 1.3f) { Log($"night {nm.CurrentNight + 1} first white {white:0.00} | t:left/right hand to head centre, cm{sb}"); Object.Destroy(go); return; }
+            if (white < 0f && Flash.color.a > 0.01f) white = t;
+            if (t < next) return; next += 0.1f;
+            var head = a.GetBoneTransform(HumanBodyBones.Head);
+            Vector3 c = head.position + Vector3.up * 0.06f * nm.Profile.characterHeight * head.localScale.x;
+            float D(HumanBodyBones b) => Vector3.Distance(a.GetBoneTransform(b).position, c) * 100f;
+            sb.Append($" {t:0.0}:{D(HumanBodyBones.LeftMiddleProximal):0}/{D(HumanBodyBones.RightMiddleProximal):0}");
+        };
+    }
 }

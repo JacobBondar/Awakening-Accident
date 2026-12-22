@@ -6,27 +6,18 @@ public class TransitionEffect : MonoBehaviour
 {
     [SerializeField] Image flash;
     [SerializeField] AudioSource audioSource;
-    [SerializeField] float beepSeconds = 2.5f;
-    [SerializeField] float flashSeconds = 0.3f;
-
-    AudioClip beep;
-
-    void Awake() => beep = MakeBeep(1000f, beepSeconds);
+    [SerializeField] AudioClip headPainClip; // כאב הראש בסוף לילה. ריק = צפצוף באורך ההבזק
 
     // המסך מכוסה (לבן או שחור), למשל אחרי הקו השטוח של ליל 7
     public bool Covered => flash.color.a >= 0.99f;
 
-    public IEnumerator FlashIn()
+    // סוף לילה: הצליל מתחיל מיד, הלבן מתחיל אחרי delay (בזמן הזה רואים אותו תופס את הראש), ונשאר hold לפני השנה הבאה
+    public IEnumerator FlashIn(float delay = 0.7f, float seconds = 0.35f, float hold = 0.3f)
     {
-        audioSource.PlayOneShot(beep);
-        yield return new WaitForSeconds(beepSeconds - flashSeconds);
-        for (float t = 0; t < flashSeconds; t += Time.deltaTime)
-        {
-            flash.color = new Color(1, 1, 1, t / flashSeconds);
-            yield return null;
-        }
-        flash.color = Color.white;
-        yield return new WaitForSeconds(0.5f);
+        audioSource.PlayOneShot(headPainClip != null ? headPainClip : MakeBeep(1000f, delay + seconds + hold));
+        yield return new WaitForSeconds(delay);
+        yield return Fade(Color.white, 0f, 1f, seconds);
+        yield return new WaitForSeconds(hold);
     }
 
     // מעבר חלק של כיסוי המסך (מוות: לשחור ובחזרה)
