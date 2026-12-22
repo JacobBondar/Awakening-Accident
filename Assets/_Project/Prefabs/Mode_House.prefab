@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7649401309595944986
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4725747374128939403}
+  - component: {fileID: 8555832461251569055}
+  m_Layer: 0
+  m_Name: Mode_House
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4725747374128939403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7649401309595944986}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8555832461251569055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7649401309595944986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b147bc519cf45a40ae82937e4b62c30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HouseMode
+  open:
+    width: 12
+    length: 16
+    obstacleRate: 0.2
+    pois: 6
+    minPoiDistance: 3
+    holes: 3
+    patrols: 0
+    wallRows: 0
+    minPath: 18
+    maxAttempts: 500
+  rule: 0
+  itemSource: {fileID: 0}
+  shell: {fileID: 136249922772689021, guid: 74e79eb0dbb3ea54494636e5a9e6a3cf, type: 3}
+  pieces:
+  - {fileID: 2845883151517422863, guid: 461ce70d793dd5c4a851c00f8b7a945d, type: 3}
+  - {fileID: 5425999676450042920, guid: 3c75df4986be1484f9b3b8884f611bcf, type: 3}
+  - {fileID: 8902991903592748313, guid: 963c6c5b95be4844ca0dda8bca3513fc, type: 3}
+  - {fileID: 8901596974241045549, guid: 511361215f73fa64598c269f28c916c9, type: 3}
+  - {fileID: 6720647739246139466, guid: 3bb9ad721696cc047931154bdb81f63a, type: 3}
+  - {fileID: 6860405833016220483, guid: 36ae413dd7b0b9443aec3ae739e4fc19, type: 3}
+  - {fileID: 215054365457202478, guid: 1cfd9e8320d45c94988b0c22fcaf2779, type: 3}
+  - {fileID: 4592435357334614777, guid: 5e50e2957c0703f42855690310d2b1e0, type: 3}
+  - {fileID: 1166061841369090448, guid: ba6cbf092c91d49428ac2d91f771d0cf, type: 3}
+  - {fileID: 7863076856271077503, guid: acc18bfdb63380e42958c5075f3bd93c, type: 3}
+  - {fileID: 583779323678476746, guid: aa47ced03558c4440b32d0990cb3bc5d, type: 3}
+  - {fileID: 4751849185592776200, guid: c2c1746e88555394880508e8cabcd55f, type: 3}
+  - {fileID: 3071729545721335763, guid: 3877d0131e76d8541925234856fc3bfd, type: 3}
+  - {fileID: 2632611339581665962, guid: bb05188ea01ea7f4fbc56961574a9f37, type: 3}
+  - {fileID: 5146452000092107084, guid: 3fa47d1140558f74ebdcb49c82a672a8, type: 3}
+  - {fileID: 1932965164464947228, guid: 54f82205bf5f762459053a2cc1a349f5, type: 3}
+  - {fileID: 1502185174550900450, guid: a786c87a967e2074b9573d88e144be3a, type: 3}
+  - {fileID: 7427815529719010360, guid: ca09c9526c0ee6d48b21c2a55a0deb35, type: 3}
+  - {fileID: 8278384166900855987, guid: 2591ac3e487c3c94a94a179ce074d20f, type: 3}
+  - {fileID: 110435707899479230, guid: b2231f8bca66ecc4bb8838e07150672d, type: 3}
+  - {fileID: 6986593460147846696, guid: ca442228cc1ebdc45bf747637f2d591f, type: 3}
+  - {fileID: 416686954017878105, guid: 6f12252859a89bc458646e0bdce242e0, type: 3}
+  - {fileID: 4163286781150746646, guid: e40432e494da0c740a365b4efc00fc7d, type: 3}
+  - {fileID: 4810743104450702220, guid: c8f4f2074e47efc4298d5b7e780f5578, type: 3}
+  - {fileID: 7782923901123596134, guid: fe039520b114b324fa8232161bdd6563, type: 3}
+  - {fileID: 3742192288947967961, guid: aaa8f498e91f78a4fa614b422b7caed9, type: 3}
+  - {fileID: 1224230101453440094, guid: c3ba4d0981070af4ebc336c850c99e77, type: 3}
+  - {fileID: 3810627302045942517, guid: db52ab8388528a0469084678d5c598ca, type: 3}
+  - {fileID: 7179667567176552843, guid: b7c465e7888f3f54facc9d4eb8707b7d, type: 3}
+  - {fileID: 1388845768214313990, guid: af3475570c620284fb8d26fa9378abb2, type: 3}
+  - {fileID: 8447936657791544837, guid: 637a4ab95322bcb4eb8b2b0cdf47eb4e, type: 3}
+  - {fileID: 4500381419174439959, guid: e5078b433a41c174699f8f7cbab31ff6, type: 3}
+  - {fileID: 6217248935655765453, guid: 99638269a1fe36a488822ab33622ed43, type: 3}
+  - {fileID: 6987769096533573043, guid: 6952de06d007d43458c9925b927b4739, type: 3}
+  - {fileID: 8769052069517086869, guid: 53b73a50f569ba94c80a32ddd8651bd4, type: 3}
+  - {fileID: 4121108213847503787, guid: ef3c5b96467b9fc44a06f9f0bbabb6bd, type: 3}
+  - {fileID: 4530108659332758408, guid: 21a608a8f1ee30b428238031f7361947, type: 3}
+  - {fileID: 2844676686907727098, guid: 10183335ad5b5d346a7706ed268c0e50, type: 3}
+  - {fileID: 8188867869024669696, guid: 58aee4649b00b5a49887f276e57c059e, type: 3}
+  - {fileID: 3345180610149658794, guid: 5c99ed6b947bf1b4f8aea8d1df7f0170, type: 3}
+  - {fileID: 5390773509961539386, guid: 845931e01b63d7f4caafe09fdc218098, type: 3}
+  - {fileID: 2720962346288107161, guid: c04312629cdaefd4bb40c9bef98fb1c3, type: 3}
+  - {fileID: 4410498752657210157, guid: f77261877cb1b5f4fb73a867f8fce6a9, type: 3}
+  - {fileID: 6626795394203232195, guid: 396d7f2729549434dac4b66839158071, type: 3}
+  - {fileID: 7353313252806398231, guid: 893e84eb7c7f1ec4bad911585b67a788, type: 3}
+  - {fileID: 1197143226340097822, guid: 47b9ce3cb396a9744b9fe88219f737c9, type: 3}
+  - {fileID: 7815385738602089388, guid: 2085db5414f689644baa57e929d01415, type: 3}
+  - {fileID: 6822988499682365510, guid: 90311a23f58767240941ac0faca2ab95, type: 3}
+  - {fileID: 7437819506513902398, guid: bf16e7e1af680074488b02492b5104e8, type: 3}
+  - {fileID: 3834798714943672956, guid: f0fc53b3e0b03844d8dcdbea5bf4a2bf, type: 3}
+  - {fileID: 4688052004775394157, guid: 8b001c6a2787cec48bd0c5bdf00ddcfa, type: 3}
+  memoryPrefabs:
+  - {fileID: 2047015166967979118, guid: 8a1dfdac55128784ca93a220857445f2, type: 3}
+  - {fileID: 8936070878476090473, guid: 6dd99fa56dba5e74daac7ed242c2a4d6, type: 3}
+  - {fileID: 6022114966555776280, guid: 581a4b3dbbb8776449f0314f9db5f2b8, type: 3}
+  sonPrefab: {fileID: 2632970533253168035, guid: 7cb245687d709244b879a7038be2b8f4, type: 3}
+  sonController: {fileID: 9100000, guid: 1e4e579984f9e9d478d5734a6033a9e6, type: 2}
+  sonHeight: 1.62
+  bodyRadius: 0.32
+  cameraMaxPitch: 30
+  moonAngles: {x: 32, y: 58, z: 0}
+  shotDistance: 2.75
+  quietEvery: 16
+  sitDrop: 0
+  sonDrop: 0
+  lines:
+    opening:
+    - speaker: Her
+      text: Keep your voice down. He's asleep.
+      seconds: 3
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I'm not shouting.
+      seconds: 2.2
+      clip: {fileID: 0}
+    glove:
+    - speaker: Her
+      text: He waited on that field until they turned off the lights.
+      seconds: 3.6
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I had a meeting. I told you both.
+      seconds: 2.6
+      clip: {fileID: 0}
+    - speaker: Her
+      text: You told him you'd be there. He saved you a seat.
+      seconds: 3.3
+      clip: {fileID: 0}
+    - speaker: Her
+      text: That was his last game. He quit the team.
+      seconds: 3.4
+      clip: {fileID: 0}
+    photo:
+    - speaker: Her
+      text: Do you know when this was taken?
+      seconds: 2.4
+      clip: {fileID: 0}
+    - speaker: Him
+      text: Last summer. At the lake.
+      seconds: 2.2
+      clip: {fileID: 0}
+    - speaker: Her
+      text: Four years ago. It's the last one with you in it.
+      seconds: 3.4
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I work so you can have all of this.
+      seconds: 2.6
+      clip: {fileID: 0}
+    - speaker: Her
+      text: We never asked for all of this. We asked for you.
+      seconds: 3.4
+      clip: {fileID: 0}
+    bottle:
+    - speaker: Her
+      text: I found another one. You said there were none left.
+      seconds: 3.4
+      clip: {fileID: 0}
+    - speaker: Him
+      text: It's one drink. It helps me sleep.
+      seconds: 2.6
+      clip: {fileID: 0}
+    - speaker: Her
+      text: You drove him home after one drink.
+      seconds: 2.8
+      clip: {fileID: 0}
+    - speaker: Him
+      text: Nothing happened.
+      seconds: 2
+      clip: {fileID: 0}
+    - speaker: Her
+      text: Not yet.
+      seconds: 2
+      clip: {fileID: 0}
+    last:
+    - speaker: Her
+      text: I can't do this anymore. I want a divorce.
+      seconds: 3.8
+      clip: {fileID: 0}
+    - speaker: Him
+      text: Not tonight. Please.
+      seconds: 2.8
+      clip: {fileID: 0}
+    - speaker: Her
+      text: It's never tonight.
+      seconds: 2.8
+      clip: {fileID: 0}
+    - speaker: Her
+      text: Sleep on the couch.
+      seconds: 3
+      clip: {fileID: 0}
+    quiet:
+    - speaker: Her
+      text: Your dinner is still in the oven.
+      seconds: 2.8
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I was going to call.
+      seconds: 2.4
+      clip: {fileID: 0}
+    - speaker: Her
+      text: I don't even know when you come home.
+      seconds: 3
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I'm here now.
+      seconds: 2.2
+      clip: {fileID: 0}
+    - speaker: Her
+      text: Are you?
+      seconds: 2
+      clip: {fileID: 0}
+    sonDoor:
+    - speaker: 
+      text: His light is still on. He heard everything.
+      seconds: 3.6
+      clip: {fileID: 0}
+    sonRoom:
+    - speaker: Son
+      text: I wasn't asleep.
+      seconds: 2.6
+      clip: {fileID: 0}
+    - speaker: Him
+      text: I know.
+      seconds: 2
+      clip: {fileID: 0}
+  memoryPickup: {fileID: 0}
+  floorCreak: {fileID: 0}
+  clockTick: {fileID: 0}

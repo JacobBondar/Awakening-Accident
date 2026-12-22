@@ -14,28 +14,28 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 2023
   volumeProfile: {fileID: 11400000, guid: c78203270cc8a0b45b585ff97a82e04b, type: 2}
-  modePrefab: {fileID: 0}
-  objective: 
-  fogColor: {r: 0.72, g: 0.72, b: 0.74, a: 1}
-  fogDensity: 0.01
-  lightColor: {r: 1, g: 0.98, b: 0.94, a: 1}
+  modePrefab: {fileID: 8555832461251569055, guid: 0ea2c7ee68d28f8469b3265e92a560a2, type: 3}
+  objective: Find the three memories
+  fogColor: {r: 0.03, g: 0.04, b: 0.07, a: 1}
+  fogDensity: 0
+  lightColor: {r: 0.55, g: 0.68, b: 1, a: 1}
   lightIntensity: 1.1
-  ambient: {r: 0, g: 0, b: 0, a: 0}
-  noDeath: 0
+  ambient: {r: 0.19, g: 0.2, b: 0.25, a: 1}
+  noDeath: 1
   eyeHeight: 1.4
-  moveSpeed: 3.4
-  sprintSpeed: 5
+  moveSpeed: 2.8
+  sprintSpeed: 3.8
   speedChangeRate: 10
   rotationSpeed: 1
-  jumpHeight: 0.6
+  jumpHeight: 0
   characterPrefab: {fileID: 6758938440323734978, guid: ce85cd0c46ab9e242acffec6da223fe2, type: 3}
   characterHeight: 1.8
   shirtMaterial: {fileID: 0}
   vehiclePrefab: {fileID: 0}
-  cameraDistance: 3.5
-  shoulderOffset: 0.5
-  fieldOfView: 60
-  shadowDistance: 5
+  cameraDistance: 2.2
+  shoulderOffset: 0.3
+  fieldOfView: 65
+  shadowDistance: 4
   shadowClarity: 0.8
   music: {fileID: 0}
   ambience: {fileID: 0}
@@ -49,4 +49,4 @@ MonoBehaviour:
     holes: 0
     minPathLength: 18
     maxAttempts: 500
-  tileKit: {fileID: 11400000, guid: 4c233716259bd7646bbf4c7464a726a2, type: 2}
+  tileKit: {fileID: 0}
