@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// מצלמה מאחורי הכתף. מתקרבת מיד כשיש קיר, ומתרחקת באיטיות אחרי שהוא נעלם.
+// מצלמה מאחורי הכתף. מתקרבת בהדרגה לפני שקיר נכנס מאחוריה (מסתכלת קדימה לפי הסיבוב וההליכה), ומתרחקת לאט אחרי שהוא נעלם.
+// רק אם המצלמה עצמה כבר הייתה נכנסת לקיר או מאחוריו היא מתקרבת מיד.
 // גובה הציר הוא הקרקע האחרונה של השחקן, לא הדמות: בקפיצה המצלמה לא עולה, ולכן לא נתקעת בתקרה ולא עושה Zoom.
 // שיחים, גזעים ומחסומים (LevelProps) לא מזיזים את המצלמה. מה שעומד ממש ביניהם מוסתר.
 public class ThirdPersonCamera : MonoBehaviour
@@ -21,9 +22,15 @@ public class ThirdPersonCamera : MonoBehaviour
     public float shake;                         // מטרים. רעידה (ליל 7: הפנסים מתקרבים). 0 = בלי
 
     const float PivotSmooth = 0.12f, ReleaseDelay = 0.15f;
+    const float PullIn = 0.08f;                                     // שניות. קיר שכבר נוגע בשוליים של המצלמה
+    static readonly float[] Ahead = { 0.07f, 0.13f, 0.2f };        // שניות קדימה: איפה היא תהיה אם הסיבוב וההליכה יימשכו
+    const float Whisker = 6f, WhiskerTime = 0.25f;                  // מעלות לכל צד, גם כשלא מסתובבים
+    const float HardRadius = 0.1f;                                  // מטרים. כאן נגמר המרווח: אף פעם לא עוברים קיר
 
     float yaw, pitch = 12f, currentDistance;
     float pivotY, pivotVelocity, clearFor, shoulderNow;
+    float lastYaw, yawRate;
+    Vector3 lastTarget, velocity;
     ThirdPersonController controller;
     int propsMask;
     readonly RaycastHit[] hits = new RaycastHit[16];
@@ -46,6 +53,9 @@ public class ThirdPersonCamera : MonoBehaviour
         if (target) pivotY = target.position.y;
         pivotVelocity = 0f;
         shoulderNow = shoulderOffset;
+        lastYaw = yaw; yawRate = 0f;
+        if (target) lastTarget = target.position;
+        velocity = Vector3.zero;
     }
 
     void UpdatePivot()
@@ -95,21 +105,54 @@ public class ThirdPersonCamera : MonoBehaviour
                 (shoulder - origin).magnitude, collisionMask, QueryTriggerInteraction.Ignore))
             shoulder = origin + (shoulder - origin).normalized * Mathf.Max(0f, sh.distance - 0.02f);
 
-        float want = distance * zoom;
+        float want = distance * zoom, dt = Time.deltaTime;
         Vector3 back = rot * Vector3.back;
-        float allowed = want;
         // רדיוס קטן יותר מהבדיקה של הכתף: אחרת הכתף שכבר נוגעת בקיר נתקעת בו, והמצלמה קופצת לראש או חודרת לקיר
-        if (Physics.SphereCast(shoulder, collisionRadius * 0.8f, back, out RaycastHit hit, want, collisionMask, QueryTriggerInteraction.Ignore))
-            allowed = Mathf.Max(0.2f, hit.distance);
+        float allowed = Room(shoulder, back, collisionRadius * 0.8f, want);
+        float hard = allowed < want ? Room(shoulder, back, HardRadius, want) : want;
 
-        clearFor = allowed < want ? 0f : clearFor + Time.deltaTime;
-        if (allowed < currentDistance) currentDistance = allowed;
+        // כמה מהר להתקרב: כל בדיקה קדימה אומרת כמה מקום יהיה, ותוך כמה זמן צריך להגיע לשם
+        TrackMotion(dt);
+        float room = allowed, rate = (currentDistance - allowed) / PullIn;
+        foreach (float t in Ahead) Look(origin + velocity * t, yaw + yawRate * t, t, want, ref room, ref rate);
+        Look(origin, yaw - Whisker, WhiskerTime, want, ref room, ref rate);
+        Look(origin, yaw + Whisker, WhiskerTime, want, ref room, ref rate);
+
+        clearFor = room < want ? 0f : clearFor + dt;
+        if (room < currentDistance) currentDistance = Mathf.Max(room, currentDistance - Mathf.Max(0f, rate) * dt);
         else if (clearFor == 0f || clearFor > ReleaseDelay || zoom < 1f)
-            currentDistance = Mathf.Lerp(currentDistance, allowed, Time.deltaTime * 4f);
+            currentDistance = Mathf.Lerp(currentDistance, room, Mathf.Min(dt, 0.04f) * 4f);
+        currentDistance = Mathf.Min(currentDistance, hard);
         Vector3 pos = shoulder + back * currentDistance;
         if (shake > 0f && Time.timeScale > 0f) pos += Random.insideUnitSphere * shake; // בלי רעידה ב-Pause
         transform.SetPositionAndRotation(pos, rot);
         HideProps(pos, origin);
+    }
+
+    float Room(Vector3 from, Vector3 back, float radius, float want) =>
+        Physics.SphereCast(from, radius, back, out RaycastHit hit, want, collisionMask, QueryTriggerInteraction.Ignore) ? Mathf.Max(0.2f, hit.distance) : want;
+
+    void Look(Vector3 origin, float toYaw, float seconds, float want, ref float room, ref float rate)
+    {
+        Quaternion rot = Quaternion.Euler(pitch, toYaw, 0f);
+        Vector3 side = rot * Vector3.right * shoulderNow * zoom;
+        if (Physics.Raycast(origin, side, side.magnitude + 0.05f, collisionMask, QueryTriggerInteraction.Ignore)) side = Vector3.zero;
+        float free = Room(origin + side, rot * Vector3.back, collisionRadius * 0.8f, want);
+        room = Mathf.Min(room, free);
+        rate = Mathf.Max(rate, (currentDistance - free) / seconds);
+    }
+
+    // מהירות הסיבוב וההליכה, מוחלקות
+    void TrackMotion(float dt)
+    {
+        if (dt <= 0f) return;
+        float k = 1f - Mathf.Exp(-dt / 0.04f);
+        yawRate = Mathf.Lerp(yawRate, Mathf.Clamp((yaw - lastYaw) / dt, -500f, 500f), k);
+        Vector3 v = (target.position - lastTarget) / dt;
+        v.y = 0f;
+        velocity = Vector3.Lerp(velocity, Vector3.ClampMagnitude(v, 8f), k);
+        lastYaw = yaw;
+        lastTarget = target.position;
     }
 
     // כמה מקום יש לכתף לאורך כל הקו שהמצלמה עוברת בו, ועוד קצת לפני השחקן. מצמצמים את הכתף בהדרגה
