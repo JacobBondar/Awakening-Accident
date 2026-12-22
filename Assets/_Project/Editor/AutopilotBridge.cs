@@ -34,6 +34,12 @@ public static class AutopilotBridge
         EditorApplication.playModeStateChanged += s =>
         {
             Write("PLAYMODE " + s);
+            // leaving Play drops the log hook: subscribe again, never twice
+            if (s == PlayModeStateChange.EnteredEditMode || s == PlayModeStateChange.EnteredPlayMode)
+            {
+                Application.logMessageReceived -= OnLog;
+                Application.logMessageReceived += OnLog;
+            }
             if (s == PlayModeStateChange.EnteredPlayMode)
             {
                 Application.runInBackground = true;
