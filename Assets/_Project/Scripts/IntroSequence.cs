@@ -46,6 +46,9 @@ public class IntroSequence : MonoBehaviour
         SetLids(to);
     }
 
+    // 0 = פקוחות, 1 = עצומות. עצימות קצרות בזמן נהיגה (ליל 7)
+    public void SetEyes(float closed) => SetLids(Mathf.Clamp01(closed));
+
     void SetLids(float closed)
     {
         topLid.localScale = new Vector3(1, closed, 1);

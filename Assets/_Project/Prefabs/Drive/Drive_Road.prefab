@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3281682938499744909
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2841507212099598019}
+  - component: {fileID: 6454116289542197122}
+  m_Layer: 0
+  m_Name: Drive_Road
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2841507212099598019
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3281682938499744909}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6454116289542197122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3281682938499744909}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52f05afda4fdf954ca0f9a19c6a7ea07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriveRoad
+  segments:
+  - {fileID: 1393760818580633131, guid: 4ceb5186ad765244094563cba1d184b2, type: 3}
+  - {fileID: 101611705242844557, guid: f011e5793a585304682c1e519e6faed4, type: 3}
+  - {fileID: 1964576530493229647, guid: 62f9b54e89e1aa9448b0b8dd92d61c3b, type: 3}
+  - {fileID: 1204910352069302056, guid: 8f2616bd6bc08484cbf8b49523e8f539, type: 3}
+  crossing: {fileID: 7959454424694661147, guid: 317d59b8e44f7884a983d521507832a4, type: 3}
+  cars:
+  - {fileID: 5034684019732891481, guid: 15d1286c1f307f04d833beb88175bd0a, type: 3}
+  - {fileID: 1478462195789620243, guid: c008f48cd07c7134abd7083d728fefdf, type: 3}
+  - {fileID: 6713596980060412463, guid: 99c87ed9d945ad54ebc4af820ff60d67, type: 3}
+  - {fileID: 3387177391091042192, guid: 2eae3748ef02a1f48b079303d59d8572, type: 3}
+  - {fileID: 7932313180347802036, guid: fa63b0edd1700a84986a9e12084625ae, type: 3}
+  - {fileID: 6812772192382927588, guid: 989c204aadc8a9f42bd30c05719a06e3, type: 3}
+  oncoming:
+  - {fileID: 2969615763152333969, guid: a486587b0ac37284287d26406603ef92, type: 3}
+  - {fileID: 8185629450241492901, guid: 57c0b09ec1ea73c4a8bb6f59d3848c6f, type: 3}
+  lampLight: {fileID: 4375725774593930833, guid: 7b351fc041437534d9a65ebe0397c20e, type: 3}
+  carSize: {x: 1.9, y: 1.6, z: 4.5}
+  segmentLength: 50
+  lampGap: 12.5
+  lampX: 4.3
+  lampHeight: 7.4
+  oncomingX: -10.4
+  lampLights: 9
+  oncomingGap: 85
+  oncomingSpeed: 0.9

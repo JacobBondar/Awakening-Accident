@@ -26,7 +26,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | N4 | 2002, the wedding | done | Editor: 500 of 500 seeds valid, checked again from outside the generator. Play mode, auto-player with real keys, no teleport: seeds 2002 (twice), 2003 (twice), 2004 (twice) and 2005, all three items and the chuppah, then the head pain, the flash and night 5, 1.4 s after the goal. The chuppah without all items is refused with 'Still missing: ...'. Death by a waiter keeps the items and the suit. Pause, Resume, Restart Night, Main Menu and Continue (both start with 0 items). 0 Console errors. Not tested: death during the bar scene, a Windows build |
 | N5 | 2014, the traffic jam | done | Editor: 500 of 500 seeds valid, walking only. Collider against visible height: exact on bonnets and roofs, up to 20 cm off on bumpers and spoilers, more at the ends of the trucks. Play mode, auto-player with real keys, no teleport: seeds 2014-2017, sushi, police, drive-off, flash, night 6 (5.4 s after the goal). Police without sushi: 'Still missing: the sushi'. Death by motorbike and by manhole. Jump with keys onto a boot, a roof and off again; no trap between bumpers. Pause in the drive-off (nothing moves), Restart Night, Continue. About 12 ms a frame in the editor with the auto-player, worst 174 ms. 0 Console errors. Not tested: a Windows build |
 | N6 | 2023, the house | done | Editor: 500 of 500 seeds valid (max 9 attempts). Play mode, auto-player with real keys, no teleport: seeds 2023, 7, 101, 102, 103, three memories, both floors by the stairs, couch, head pain, flash, night 7; 49-53 s each. Stairs 5 times up and down: body never goes back or leaves the ground, no camera pull-in over 0.4 m on the steps. Camera inside a wall in 0 frames. Couch refused with a hint before the memories. Kill returns false. Pause while playing and on the couch, Restart Night, Main Menu and Continue. About 13 ms per frame in the editor. 0 errors |
-| N7 | The accident | not done | |
+| N7 | The accident | done | Outside Play: 500/500 traffic seeds valid, simulated drive with frozen hands in blackouts 0 crashes, idle always crashes. Play mode, real key events, no teleport: seeds 7, 11, 2024 to the red light; A, D or nothing held in the finale, the hit always comes; whole chain unskipped to credits and main menu; crash returns to the start of the drive; Pause in all 3 scenes, drive, blackout, crash, asleep, face; Restart; Continue. About 11 ms a frame in the drive while filming |
 | F1 | Full playthrough New Game to credits | not done | |
 | F2 | Continue from every night, several seeds | not done | |
 | F3 | Windows build | not done | |
@@ -96,7 +96,16 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - N6: The shadow waits in the living room whenever he is near it (HouseShadow), fades when he is closer than 2 m and comes back in another corner. Elsewhere it peeks past the door frames.
 - N6: Memories stand still on furniture with a small warm light instead of spinning. Only the lamps of his floor are on.
 
+- N7: The level is one straight road with a crossing. Traffic positions are computed from the distance driven (TrafficRun), so they reset and pause by themselves.
+- N7: Traffic is one group, 12 m/s slower than us. The proof counts two car lengths, reaction and the whole blackout. No steering is needed while the eyes are shut.
+- N7: The finale runs in BeforeEnd (busy, input off), so it cannot be avoided. He wakes too late and stops in the middle of the crossing, where the other car hits.
+- N7: The shadow in the crossing turns into the real hero at the same pose: the darkness lifts from him. It also stands at the roadside three times, and in front of the car in the car park.
+- N7: Getting into the car is a cut (he reaches the door, then the headlights go on), because the car model has no doors.
+- N7: Vignettes are skipped one by one with Space, Enter or E. Restart and Continue start from the vignettes.
+- N7: Wet road reflections are additive light streaks on the asphalt. Only the 9 nearest street lamps are real lights.
+
 ## Fallbacks used
+- N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
 - B2: hand IK for the head grab on the bike.
@@ -118,8 +127,10 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Prefabs/Wedding, Prefabs/Mode_Wedding, TileKits/Kit_Wedding2002, Materials/Wed_* and Item_*, Animation/Guest*, WaiterWalk, ShadowDrink (made in the project; chairs, stools and plants are Kenney Furniture, the people Quaternius)
 - Prefabs/Jam, Prefabs/Mode_Jam, TileKits/Kit_Jam2014, Materials/Jam_*, Animation/Police_Waving (made in the project; the cars are Kenney Cars, the houses Kenney City Commercial, the bus and the people Quaternius)
 - Prefabs/Night6, Prefabs/Mode_House, Materials/House_*, Animation/SitIdle (made in the project; the furniture is Kenney Furniture, repainted)
+- Prefabs/Drive, Prefabs/Mode_Drive, Materials/Night_* and Vig_*, Settings/Night7_Drive_Volume (made in the project; the cars are Kenney Cars, the furniture Kenney Furniture, the rail Kenney Racing, the people Quaternius)
 
 ## Empty audio slots
+- Mode_Drive prefab (DriveMode): `carEngine` (loop), `blackoutBreath`, `trafficHorn`, `carHit`; Road_Crossing prefab (RedLight): `brakeScreech`, `horn` (empty = the generated horn), `crashHit`; `sound` on Vignette_Office, Vignette_Bar, Vignette_CarPark. Build Night 7 clears them: assign after the last build
 - Mode_Enlist prefab (EnlistMode): `soldierShout`, `busEngine` (3D loop), `busHorn`
 - NightManager: `deathSound`, `fallSound`
 - TransitionEffect: `headPainClip` (empty = the generated beep)
@@ -141,9 +152,10 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Night 4: TileKits/Kit_City, Prefabs/Art/Goal_Friend, Hazard_Passerby, building-a, building-b, building-c, building-d, building-e, building-f, building-g, building-h, building-i, building-j, building-k, building-l, building-m, building-n
 - Night 5: TileKits/Kit_Office, Prefabs/Art/Goal_LitDoor, Hazard_CartWorker, Office_Cubicle, Office_Wall, Office_Window
 - Night 6: TileKits/Kit_Suburb, Prefabs/Art/Goal_Car, Hazard_Scooter, Suburb_FencedTree, building-type-i to building-type-o
+- Night 7: Prefabs/Level_Accident, AccidentSequence (only its MakeHorn is used), Settings/Night7_Accident_Volume, clips Driving and Drinking
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Night 7. Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder and Stage11Night5Builder (both with Stage11Props), Stage11Night6Builder. Test helpers: Stage11Night6Checks (Seeds, Info, Stairs, Tour, GoTo, GoCouch, Moments, PauseEnd, Views, Shadow, Status), Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night5Checks (Seeds, Surface, GoTo, WalkTo, Views, Moments, Watch, PauseEnd, LookBack, Status), Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.
+Finish (spec section 9). Night 7: Stage11Night7Builder (scene layout in Stage11Night7Sets), checks in Stage11Drive (Seeds, Seed, Play, Pauses, Film, Frames, Now, Skip). Earlier builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder and Stage11Night5Builder (both with Stage11Props), Stage11Night6Builder. Test helpers: Stage11Night6Checks (Seeds, Info, Stairs, Tour, GoTo, GoCouch, Moments, PauseEnd, Views, Shadow, Status), Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night5Checks (Seeds, Surface, GoTo, WalkTo, Views, Moments, Watch, PauseEnd, LookBack, Status), Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

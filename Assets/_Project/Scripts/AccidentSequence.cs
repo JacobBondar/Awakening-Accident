@@ -119,7 +119,7 @@ public class AccidentSequence : MonoBehaviour
     }
 
     // צופר של מכונית: שני טונים (בערך 400 ו-500Hz) עם עיוות קל. נוצר בקוד, בלי קובץ
-    static AudioClip MakeHorn(float seconds)
+    public static AudioClip MakeHorn(float seconds)
     {
         int rate = 44100;
         var data = new float[(int)(rate * seconds)];
