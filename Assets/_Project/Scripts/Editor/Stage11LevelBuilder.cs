@@ -42,6 +42,20 @@ public static class Stage11LevelBuilder
         Debug.Log("Stage 11 level kits built");
     }
 
+    // השחקן בשכבה Ignore Raycast: אחרת ה-SphereCast של המצלמה פוגע בקפסולה של השחקן עצמו והמצלמה קופצת פנימה
+    [MenuItem("AwakeningAccident/Stage 11/Build Scene Layers")]
+    public static void BuildScene()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Root + "/Scenes/Game.unity");
+        var player = GameObject.FindWithTag("Player");
+        player.layer = LayerMask.NameToLayer("Ignore Raycast");
+        var so = new SerializedObject(Object.FindFirstObjectByType<ThirdPersonCamera>());
+        so.FindProperty("collisionMask").intValue = 1 | (1 << LayerMask.NameToLayer("LevelWalls"));
+        so.ApplyModifiedPropertiesWithoutUndo();
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        Debug.Log("Stage 11 scene layers built");
+    }
+
     static TileKit Kit(string name) => AssetDatabase.LoadAssetAtPath<TileKit>($"{Root}/TileKits/{name}.asset");
 
     static void Set(string name, TileKit.BlockStyle style, GameObject[] edges)

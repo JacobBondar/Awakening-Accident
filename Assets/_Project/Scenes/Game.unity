@@ -1323,7 +1323,7 @@ GameObject:
   - component: {fileID: 724959026}
   - component: {fileID: 724959027}
   - component: {fileID: 724959028}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: PlayerCapsule
   m_TagString: Player
   m_Icon: {fileID: 0}

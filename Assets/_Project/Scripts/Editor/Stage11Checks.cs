@@ -147,11 +147,12 @@ public static class Stage11Checks
                 }
 
             float dist = (float)distField.GetValue(cam);
+            if (Mathf.Abs(dist - lastDist) > 0.3f && label == "hug") evt.Add($"{lastDist:0.0}>{dist:0.0}@{Player.position.x:0.0},{Player.position.z:0.0}y{cam.transform.eulerAngles.y:0}");
             maxD = Mathf.Max(maxD, Mathf.Abs(dist - lastDist)); lastDist = dist;
             minDist = Mathf.Min(minDist, dist); maxDist = Mathf.Max(maxDist, dist);
             maxCam = Mathf.Max(maxCam, ((cam.transform.position - lastCam) - (Player.position - lastPl)).magnitude);
             lastCam = cam.transform.position; lastPl = Player.position;
-            if (Physics.CheckSphere(cam.transform.position, 0.05f, ~(1 << 2), QueryTriggerInteraction.Ignore)) inside++;
+            if (Physics.CheckSphere(cam.transform.position, 0.05f, ~((1 << 2) | (1 << LayerMask.NameToLayer("LevelProps"))), QueryTriggerInteraction.Ignore)) inside++;
 
             var st = anim.GetCurrentAnimatorStateInfo(0);
             bool inTr = anim.IsInTransition(0);
@@ -365,5 +366,39 @@ public static class Stage11Checks
         int bypass = lvl.hazards.Count(hz => Run(new HashSet<Vector2Int>(hz)).goal);
         float a = R * R;
         Log($"flood night {Nm.CurrentNight + 1}: floor {all.floor * a:0} m2, niches {all.niche * a:0} m2, outside grid {all.outside * a:0.0} m2, goal reachable {all.goal}, hazards that can be bypassed {bypass}/{lvl.hazards.Count}");
+    }
+
+    // Hug <seconds>: מסובב את המצלמה כך ש-W מוביל לאורך המסלול, צמוד לצד (0.8 מ' מהדופן). להריץ עם keys W
+    static void Hug(string arg)
+    {
+        float end = Time.time + F(arg);
+        foreach (var hz in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None)) hz.gameObject.SetActive(false);
+        var info = Object.FindFirstObjectByType<LevelInfo>();
+        foreach (var g in Object.FindObjectsByType<GoalTrigger>(FindObjectsSortMode.None)) g.GetComponent<Collider>().enabled = false;
+        float s = Night.tileKit.cellSize;
+        var pts = new List<Vector3>();
+        // הלוך בצד ימין וחזור
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var r = info.route.ToList(); if (pass == 1) r.Reverse();
+            for (int i = 0; i < r.Count - 1; i++)
+            {
+                Vector3 d = (r[i + 1] - r[i]).normalized;
+                pts.Add(Vector3.Lerp(r[i], r[i + 1], 0.5f) + Vector3.Cross(Vector3.up, d) * (s / 2f - 0.5f));
+            }
+        }
+        Teleport(pts[0], pts[1] - pts[0]);
+        int k = 1; float stuck = 0f; Vector3 last = Player.position;
+        var yawF = typeof(ThirdPersonCamera).GetField("yaw", BindingFlags.Instance | BindingFlags.NonPublic);
+        var go = new GameObject("Stage11Hug");
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            if (Time.time >= end) { Log($"hug reached {k} of {pts.Count}"); Object.Destroy(go); return; }
+            Vector3 d = pts[k % pts.Count] - Player.position; d.y = 0f;
+            stuck = (Player.position - last).magnitude < 0.3f * Time.deltaTime ? stuck + Time.deltaTime : 0f; last = Player.position;
+            if (d.magnitude < 0.6f || stuck > 1f) { k++; stuck = 0f; return; }
+            float want = Quaternion.LookRotation(d).eulerAngles.y;
+            yawF.SetValue(Nm.PlayerCamera, Mathf.MoveTowardsAngle((float)yawF.GetValue(Nm.PlayerCamera), want, 200f * Time.deltaTime));
+        };
     }
 }
