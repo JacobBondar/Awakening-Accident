@@ -9,7 +9,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | A3 | Camera jumps near bushes and trees | not done | |
 | A4 | Camera zoom while jumping indoors | not done | |
 | A5 | Jump animation | not done | |
-| A6 | Run animation legs | not done | |
+| A6 | Run animation legs | done | Play mode, run strip from behind and side; foot yaw 179 to 22 deg, ankle offset 0.086 to 0.036 of height (night 3) |
 | A7 | Night 3 wall flicker | not done | |
 | A8 | Same person at every age | not done | |
 | A9 | Bike sitting pose | not done | |
@@ -30,6 +30,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 ## Decisions log
 - Testing runs through `Assets/_Project/Editor/AutopilotBridge.cs` (editor only, active only if the git-ignored file `Logs/autopilot/enabled` exists). Unity is driven in the background.
 - `MainMenu` was open with unsaved changes at the start. They were only automatic layout/TMP values, so they were not saved.
+- A6: The clips had no skin, so Unity used an animation pose as T-pose. All clips now copy the avatar of Kid_Timmy (Stage11AnimBuilder.ImportClip). New clips must be downloaded for Timmy without skin.
 
 ## Fallbacks used
 (none yet)
