@@ -57,12 +57,15 @@ public static class Stage11AutoPlayer
             night = nm.CurrentNight;
             if (nm.Busy || nm.Level == null || !nm.IsInputOn || Time.timeScale == 0f)
             {
+                Stage11Lanes.Release();
                 if (!wasBusy && nm.Busy && Vector3.Distance(nm.Player.position, Goal(nm)) > 4f) { deaths++; if (bait != null) { Finish("DIED as asked at " + nm.Player.position); return; } Log($"died at {nm.Player.position}, {Time.time - t0:0.0}s"); }
                 wasBusy = true; Keys(); path = null; return;
             }
             Vector3 me = nm.Player.position;
             if (wasBusy) { wasBusy = false; last = mark = me; progress = Time.time; if (t0 < 0f) { t0 = Time.time; seed = nm.Seed; } }
             Vector3 step = me - last; step.y = 0f; dist += step.magnitude; last = me;
+
+            if (nm.Mode is ILaneRun run) { Stage11Lanes.Step(run); return; } // לילה של נתיבים: מקשים משלו
 
             var dangers = Dangers();
             foreach (var d in dangers) minDanger = Mathf.Min(minDanger, Flat(d.DangerPoint - me).magnitude);

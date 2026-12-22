@@ -1,0 +1,268 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6648088854421170529
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 501442982240213254}
+  - component: {fileID: 400370773983808552}
+  - component: {fileID: 3190095788233081296}
+  - component: {fileID: 5177536783104899866}
+  - component: {fileID: 5136101272473093404}
+  - component: {fileID: 3570527367120684601}
+  m_Layer: 0
+  m_Name: Mode_Runner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &501442982240213254
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &400370773983808552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99ce4d588b368824f8189f40ae20ce42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RunnerMode
+  lanes:
+    lanes: 3
+    length: 400
+    startClear: 32
+    endClear: 26
+    minGap: 13
+    maxGap: 20
+    depth: 1.2
+    speed: 11
+    laneChange: 0.28
+    reaction: 0.45
+    airTime: 0.62
+    allowLow: 1
+    lowRate: 0.35
+    gateRate: 0.12
+    warmup: 0.15
+    blackoutRate: 0
+    blackoutMin: 0.4
+    blackoutMax: 0.7
+    maxStraight: 3
+    maxAttempts: 500
+  kit: {fileID: 11400000, guid: 8f8498556d48a5f47bc231fb4fe316a5, type: 2}
+  mover: {fileID: 3190095788233081296}
+  follow: {fileID: 5177536783104899866}
+  pack: {fileID: 5136101272473093404}
+  chase:
+    start: 6
+    max: 9
+    hitLoss: 3.5
+    recover: 0.45
+    recoverDelay: 2.5
+    caught: 1.2
+  startSpeed: 9
+  hitSlow: 0.55
+  hitSeconds: 0.8
+  halfWidth: 0.22
+  halfLength: 0.45
+  leanPerSpeed: 3.4
+  maxLean: 24
+  threatPullBack: 2.4
+  hitSurge: 2.2
+  controls: A / D - change lane     Space - jump
+  goalText: Get to the shed!
+  openingShout: Hey! Get back here!
+  closeShouts:
+  - We almost got him!
+  - Grab him!
+  doorShout: Open the door!
+  source: {fileID: 3570527367120684601}
+  bulliesShout: {fileID: 0}
+  obstacleHit: {fileID: 0}
+  bikeBell: {fileID: 0}
+  laneChangeSound: {fileID: 0}
+  doorSlam: {fileID: 0}
+--- !u!114 &3190095788233081296
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01628a49719275e47b305851228a29a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaneMover
+  steering: 0
+  motion:
+    lanes: 3
+    laneWidth: 2.3
+    laneChange: 0.28
+    jumpHeight: 1
+    airTime: 0.62
+    steerSpeed: 5
+  acceleration: 9
+  brake: 16
+  drift: 0
+--- !u!114 &5177536783104899866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7f26d8b52fd14243a519ee2c76934e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FollowCam
+  offset: {x: 0, y: 2.6, z: -4.9}
+  lookAt: {x: 0, y: 1.05, z: 6.5}
+  xFollow: 0.85
+  xSmooth: 0.09
+  jumpFollow: 0.25
+  rollPerSpeed: 0.35
+  baseFov: 65
+  speedFov: 9
+--- !u!114 &5136101272473093404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ce4f7f77ab016447b847251be4fa291, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BullyPack
+  prefabs:
+  - {fileID: 2908717000576201971, guid: c29771f72e11a044481f708db6b00b23, type: 3}
+  - {fileID: 2459494784430800267, guid: ecf151984d3a5854eb368894550d541f, type: 3}
+  - {fileID: 4266904976517816013, guid: fed809212b042234ba750ffcd0ceb89f, type: 3}
+  bikePrefab: {fileID: 8352980300026709672, guid: 911154c1cb89da041a023d76c4c283cb, type: 3}
+  frames:
+  - {fileID: 2100000, guid: bf36c996a43afab4c9ac1ddb62a98066, type: 2}
+  - {fileID: 2100000, guid: a1c5279e80703dc45b5575f9d02eb738, type: 2}
+  - {fileID: 2100000, guid: 762dd8f347553044ea77f211a2c44e23, type: 2}
+  locomotion: {fileID: 9100000, guid: ec6359c82af1cb8469a248722abe19a9, type: 2}
+  height: 1.62
+  bikeFor: 1.35
+--- !u!82 &3570527367120684601
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6648088854421170529}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

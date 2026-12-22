@@ -21,7 +21,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | S1 | Shared assets and people | done | Editor: 8 of 8 Quaternius people have valid Humanoid avatars; contact sheets of all 14 Npc prefabs in a Mixamo pose, spider, bus, cars, table, tent looked at |
 | S2 | Open areas, items, HUD, auto-player | done | Editor: 500 of 500 seeds valid for each of the N1, N3 and N4 sample parameters, checked again from outside the generator. Play mode: the auto-player finished night 4 with real keys (0 deaths). Collectible and CollectMode compile only, first used in night 4 |
 | N1 | 1977, the park | done | Editor: 500 of 500 seeds valid (25-33 steps, attempts avg 5, max 30). Play mode, real keys, no teleport, start to goal: 23 full runs over the work, 17 seeds, 0 deaths; final version 7 of 7 (seeds 31-35 and 1977 twice, 33-54 s). Walked into the spider on purpose = death, into a hole = death, back at the start. Spider: longest chase 5.0 s, then searches 2.5 s and gives up. Clown: gap 9 m moving, comes to 1.2-1.4 m when he stands, 0 colliders. Crawling: lowest point of hands 0.4-0.5 cm and knees -0.4 cm. Pause, Pause during death, Restart Night, Main Menu and Continue checked. Goal leads to night 2. 0 errors in the Console |
-| N2 | 1983, the bike | not done | |
+| N2 | 1983, the bike | done | Editor: 500 of 500 seeds valid (21 rows avg, attempts avg 13.5, max 122). Play mode, real keys, no teleport, start to shed: 8 full runs on 7 seeds (1983 twice, 2001-2003, 3001-3003; the last 3 on the final version), no deaths, 43.8-43.9 s each including the shed, and once more after Continue with Stage11Flow.AutoWalk. No keys at all: caught after 11.7 and 12.3 s (3 hits), back at the start. Shed: door shut with the nearest bully 2.7-3.4 m outside and the player 3.3-3.7 m inside, then head grab, flash, night 3. Lane change with keys D and Left arrow, jump peak 0.98 m. Pause during the opening, the chase (z does not move), the death and the shed; Restart Night, Main Menu and Continue. Brightness 0.21. 0 errors from the game in the Console |
 | N3 | 1991, enlistment day | not done | |
 | N4 | 2002, the wedding | not done | |
 | N5 | 2014, the traffic jam | not done | |
@@ -57,6 +57,11 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - N1: The parents are Leonard and Martha (Mixamo). The X Bot and Y Bot robots are still in Goal_Dad (night 2) and in the hospital.
 - S3: Hits on lane obstacles are computed from their size (LaneObstacle.Overlaps), not with triggers, so nothing is missed at a low frame rate and nobody gets stuck. LaneData.blackout is in seconds.
 - S3: The proof asks that every (row, lane) the player can reach has a legal way on, at the top speed. Extra rule: no lane is free for more than 3 rows, so standing still never wins.
+- N2: The bullies are on bikes, not on foot (9-11 m/s is too fast for running). Their distance is a number (ChaseGap), not physics: start 6 m, best 9 m, each hit costs 3.5 m, clean riding for 2.5 s starts to win it back, caught at 1.2 m. Three hits in a short time = caught.
+- N2: After a hit the bullies jump forward for a moment on screen, the camera moves back and the edges turn red, so the player sees why he is in danger.
+- N2: Yellow = jump, red and white or tall = go around.
+- N2: Seen from inside the shed: he rides in, the roller door drops, the bullies are left outside.
+- N2: Chromatic aberration 0.6 to 0.2 and the blur starts farther (28 m), because at this speed the next rows must be readable.
 
 ## Fallbacks used
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
@@ -71,6 +76,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Art/Baby: made in the project (License.txt next to it)
 - Art/Mixamo/Anim/Waving.fbx: copy of YBot_Waving.fbx imported as Humanoid
 - Prefabs/Park, Materials/Park_*, Spider_*, Baby_*, TileKits/Kit_Park1977, Prefabs/Mode_Crawl
+- Prefabs/Lanes, Prefabs/Mode_Runner, TileKits/Lane_Suburb, Materials/Lane_*, Bully_Frame*, Shed_Slat (made in the project; the van is Kenney Cars, the houses Kenney City Suburban, the trees Kenney Nature)
 
 ## Empty audio slots
 - NightManager: `deathSound`, `fallSound`
@@ -79,14 +85,16 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Spider prefab (SpiderBrain): `steps` (loop), `spotted`, `attack`
 - Goal_Parents1977 prefab: AudioSource clip (parents calling, 3D loop)
 - Collectible: `pickup`
+- Mode_Runner prefab (RunnerMode): `bulliesShout`, `obstacleHit`, `bikeBell`, `laneChangeSound`, `doorSlam`
 
 ## Assets no longer referenced
 - Art/Mixamo/Characters/YoungMan_Remy.fbx (and textures, materials)
 - Art/Mixamo/Characters/Kid_Timmy.fbx as a character (still needed: its avatar is the source for all animation clips)
 - Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
+- Night 2: TileKits/Kit_BikeTrack, Prefabs/Art/Goal_Dad (X Bot), Edge_Barrier*, Prefabs/Placeholders/Hazard_Placeholder_Fast (the red enemy), Level_Night2
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Night 2 (with S3: LaneGenerator, LaneMover, FollowCam). Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder. Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness), Stage11Night1Checks, Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.
+Night 3. Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder. Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

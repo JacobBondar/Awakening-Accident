@@ -257,6 +257,7 @@ public static class Stage11Flow
                 wasBusy = true; Keys(); return;
             }
             if (wasBusy) { wasBusy = false; k = 0; t0 = Time.time; still = 0f; last = nm.Player.position; }
+            if (nm.Mode is ILaneRun lane) { Stage11Lanes.Step(lane); return; }
             var r = SafeRoute(nm.Level.route); Vector3 me = nm.Player.position;
             if (r.Count < 2) { Keys(Key.W, Key.LeftShift); return; }
             Vector3 d = r[Mathf.Min(k, r.Count - 1)] - me; d.y = 0f;

@@ -14,32 +14,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 1983
   volumeProfile: {fileID: 11400000, guid: 4c737621112d4ab419e025fa8eb2dd88, type: 2}
-  modePrefab: {fileID: 0}
-  objective: 
+  modePrefab: {fileID: 400370773983808552, guid: 9afddd84cd7a6f84fa1f2377c679b722, type: 3}
+  objective: Get away!
   fogColor: {r: 0.12, g: 0.08, b: 0.22, a: 1}
-  fogDensity: 0.03
-  lightColor: {r: 0.75, g: 0.6, b: 1, a: 1}
-  lightIntensity: 0.55
-  ambient: {r: 0, g: 0, b: 0, a: 0}
+  fogDensity: 0.018
+  lightColor: {r: 0.92, g: 0.78, b: 0.98, a: 1}
+  lightIntensity: 0.95
+  ambient: {r: 0.42, g: 0.37, b: 0.5, a: 1}
   noDeath: 0
   eyeHeight: 1.3
   moveSpeed: 6
   sprintSpeed: 9
   speedChangeRate: 2
   rotationSpeed: 0.6
-  jumpHeight: 0.6
+  jumpHeight: 1
   characterPrefab: {fileID: 819344613559414748, guid: 214100341c11a6b408174d8e8ee25e0c, type: 3}
-  characterHeight: 1.3
+  characterHeight: 1.35
   shirtMaterial: {fileID: 2100000, guid: ed209b0d9ad3c514bb761b09a9499553, type: 2}
   vehiclePrefab: {fileID: 8352980300026709672, guid: 911154c1cb89da041a023d76c4c283cb, type: 3}
   cameraDistance: 4.5
   shoulderOffset: 0.4
   fieldOfView: 65
-  shadowDistance: 26
+  shadowDistance: 35
   shadowClarity: 0.15
   music: {fileID: 0}
   ambience: {fileID: 0}
-  levelPrefab: {fileID: 991446523690542485, guid: bf59f4cac663afe49ac4d833eadbdf43, type: 3}
+  levelPrefab: {fileID: 0}
   seed: 1983
   generator:
     width: 16
@@ -49,4 +49,4 @@ MonoBehaviour:
     holes: 0
     minPathLength: 18
     maxAttempts: 500
-  tileKit: {fileID: 11400000, guid: 4f2631b9c78354b48b516c701d3f6d01, type: 2}
+  tileKit: {fileID: 0}
