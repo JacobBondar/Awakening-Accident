@@ -59,7 +59,44 @@ public static class LevelBuilder
         var route = LevelGenerator.Bfs(lvl, null);
         if (route != null)
             foreach (var c in route) info.route.Add(root.TransformPoint(Cell(c.x, c.y, s)));
+        AddCover(lvl, root, s, info);
         return info;
+    }
+
+    // מסתורים לצל: גזעים, פינות של בלוקים גבוהים, ומעל גדרות נמוכות. רק ליד המסלול
+    static void AddCover(LevelData lvl, Transform root, float s, LevelInfo info)
+    {
+        bool Near(Vector3 p) => Vector3.Distance(info.PointAt(info.ArcAt(p)), new Vector3(p.x, info.route[0].y, p.z)) < s * 1.6f;
+        if (info.route.Count < 2) return;
+        Physics.SyncTransforms(); // בשביל bounds של קוליידרים שנוצרו עכשיו
+        foreach (var crown in root.GetComponentsInChildren<TreeCrown>()) info.crowns.Add(crown.World);
+        foreach (var col in root.GetComponentsInChildren<CapsuleCollider>())
+            if (!col.isTrigger && !col.GetComponentInParent<Hazard>() && Near(col.transform.position))
+                info.AddTrunk(new Vector3(col.bounds.center.x, root.position.y, col.bounds.center.z), col.bounds.extents.x);
+
+        bool Free(int x, int y) => x >= 0 && y >= 0 && x < lvl.width && y < lvl.height && lvl.grid[x, y] != Tile.Blocked;
+        foreach (Transform holder in root)
+        {
+            if (holder.name != "Block") continue;
+            var rs = holder.GetComponentsInChildren<Renderer>();
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            if (b.size.y < 1.7f || !Near(b.center)) continue;
+            Vector3 local = root.InverseTransformPoint(b.center);
+            int cx = Mathf.RoundToInt(local.x / s), cy = Mathf.RoundToInt(local.z / s);
+            for (int dx = -1; dx <= 1; dx += 2)
+                for (int dy = -1; dy <= 1; dy += 2)
+                    if (Free(cx + dx, cy) && Free(cx, cy + dy)) // פינה בולטת, פתוחה משני הצדדים
+                        info.AddCorner(new Vector3(b.center.x + b.extents.x * dx, root.position.y, b.center.z + b.extents.z * dy), Vector3.right * dx, Vector3.forward * dy);
+        }
+
+        foreach (Transform edge in root)
+        {
+            if (!edge.TryGetComponent(out BoxCollider box) || !edge.name.Contains("Edge") && !edge.name.Contains("Barrier")) continue;
+            float h = box.bounds.size.y;
+            if (h < 0.6f || h > 1.7f || !Near(edge.position)) continue;
+            info.AddOver(new Vector3(edge.position.x, root.position.y, edge.position.z), edge.forward, h); // forward = אל הרצפה
+        }
     }
 
     // ---------- קרקע ובורות ----------

@@ -39,7 +39,8 @@ public class NightProfile : ScriptableObject
     public float fieldOfView = 60f;
 
     [Header("Shadow")]
-    public float shadowDistance = 20f;      // מטרים לאורך המסלול. 0 = בלי צל
+    public float shadowDistance = 20f;      // מטרים מהשחקן: כמה רחוק הוא מעדיף להציץ. 0 = בלי צל
+    [Range(0f, 1f)] public float shadowClarity = 0.5f; // 0 = כתם מטושטש, 1 = פנים חדות
 
     [Header("Audio")]
     public AudioClip music;                 // ריק = שקט, בלי שגיאה

@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 2002
   volumeProfile: {fileID: 11400000, guid: 4faffe8379860ee43bad01019b71e896, type: 2}
+  modePrefab: {fileID: 0}
+  objective: 
   fogColor: {r: 0.5, g: 0.34, b: 0.2, a: 1}
   fogDensity: 0.02
   lightColor: {r: 1, g: 0.82, b: 0.62, a: 1}
   lightIntensity: 0.8
+  ambient: {r: 0, g: 0, b: 0, a: 0}
+  noDeath: 0
   eyeHeight: 1.4
   moveSpeed: 4.2
   sprintSpeed: 6.5
@@ -32,6 +36,7 @@ MonoBehaviour:
   shoulderOffset: 0.5
   fieldOfView: 60
   shadowDistance: 14
+  shadowClarity: 0.45
   music: {fileID: 0}
   ambience: {fileID: 0}
   levelPrefab: {fileID: 0}
@@ -41,6 +46,7 @@ MonoBehaviour:
     height: 7
     hazards: 2
     openRate: 0.1
+    holes: 0
     minPathLength: 15
     maxAttempts: 500
   tileKit: {fileID: 11400000, guid: 8298aee2e58594a42a2c9a0e275e7f6c, type: 2}

@@ -25,6 +25,18 @@ public static class Stage11SystemsBuilder
             var kit = AssetDatabase.LoadAssetAtPath<TileKit>(AssetDatabase.GUIDToAssetPath(guid));
             if (kit.pitMaterial == null) { kit.pitMaterial = pit; EditorUtility.SetDirty(kit); }
         }
+        foreach (var guid in AssetDatabase.FindAssets("t:TileKit"))
+            foreach (var tree in AssetDatabase.LoadAssetAtPath<TileKit>(AssetDatabase.GUIDToAssetPath(guid)).blockers)
+                if (tree.TryGetComponent(out CapsuleCollider trunk)) Crown(tree, trunk);
+
+        string[] nights = { "Night1_70s", "Night2_80s", "Night3_90s", "Night4_00s", "Night5_10s", "Night6_20s", "Night7_Accident" };
+        float[] clarity = { 0f, 0.15f, 0.3f, 0.45f, 0.6f, 0.8f, 1f };
+        for (int i = 0; i < nights.Length; i++)
+        {
+            var n = AssetDatabase.LoadAssetAtPath<NightProfile>($"{Root}/Nights/{nights[i]}.asset");
+            n.shadowClarity = clarity[i];
+            EditorUtility.SetDirty(n);
+        }
         AssetDatabase.SaveAssets();
 
         EditorSceneManager.OpenScene(Root + "/Scenes/Game.unity");
@@ -36,10 +48,35 @@ public static class Stage11SystemsBuilder
         if (!holder.TryGetComponent(out AudioSource src)) src = holder.gameObject.AddComponent<AudioSource>();
         src.playOnAwake = false;
         so.FindProperty("sfxSource").objectReferenceValue = src;
+        so.FindProperty("shadowPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Hero/Hero_Suit.prefab");
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorSceneManager.MarkSceneDirty(nm.gameObject.scene);
         EditorSceneManager.SaveScene(nm.gameObject.scene);
         Debug.Log("Stage 11 shared systems built");
+    }
+
+    // הצמרת = כל מה שרחב בהרבה מהגזע
+    static void Crown(GameObject tree, CapsuleCollider trunk)
+    {
+        var b = new Bounds(); bool any = false; float min = trunk.radius * 2.2f;
+        foreach (var mf in tree.GetComponentsInChildren<MeshFilter>())
+        {
+            var m = tree.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var v = mf.sharedMesh.vertices.Select(p => m.MultiplyPoint3x4(p)).ToArray(); var tr = mf.sharedMesh.triangles;
+            float top = v.Max(p => p.y);
+            foreach (int i in tr)
+            {
+                Vector3 p = v[i];
+                if (p.y < top * 0.12f || new Vector2(p.x - trunk.center.x, p.z - trunk.center.z).magnitude < min) continue; // לא שורשים ולא גזע
+                if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+            }
+        }
+        if (!any) return;
+        if (!tree.TryGetComponent(out TreeCrown c)) c = tree.AddComponent<TreeCrown>();
+        c.local = b;
+        EditorUtility.SetDirty(tree);
+        PrefabUtility.SavePrefabAsset(tree);
+        Debug.Log($"crown {tree.name}: y {b.min.y * tree.transform.localScale.y:0.0}-{b.max.y * tree.transform.localScale.y:0.0} width {b.size.x * tree.transform.localScale.x:0.0}");
     }
 
     // מצב בלי מעברים: נכנסים מהקוד (CrossFade) ויוצאים ב-PlacePlayer

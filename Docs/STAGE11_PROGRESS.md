@@ -16,7 +16,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | B0 | NightMode refactor | done | Play mode: nights 1, 2, 3, 7 load and play as before; walk, bike, run+jump, hazard respawn, goal, Pause/Resume/Restart, Night 7 accident, ending and return to the menu |
 | B1 | Death and return | done | Play mode nights 1-3: hazard touch = 1 death, input off to input on 2.2 s, second Kill and goal refused during it; Pause and Resume during the fall and during the fade continue the sequence; Restart during death works; hole, falling off the level, and noDeath checked; 200 seeds x 6 nights with 2 holes all valid, no hole on a route |
 | B2 | End of night | done | Play mode nights 1, 2, 5: hands on the head 0.2 s (walking) to 0.4 s (bike) after the goal, white starts at 0.75-0.82 s, next night loads at about 1.4 s; strips and Game view shots |
-| B3 | The shadow | not done | |
+| B3 | The shadow | done | Play mode nights 1-7: strip of all 7 clarities, close-ups of him peeking from trunks (night 1), corners (4, 6) and behind barriers (2); state log over walks: 1-8 peeks per walk, up to 8 different spots, hides about 1-1.5 s after the camera turns to him and when the player is near; no collider, never within 0.4 m of the player |
 | N1 | 1977, the park | not done | |
 | N2 | 1983, the bike | not done | |
 | N3 | 1991, enlistment day | not done | |
@@ -42,6 +42,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - B0: Input off no longer switches the controller off: gravity and landing continue. TestSeed, SetBody, SetCharacter, BeforeEnd, ambient and objective are ready for Phase C (the HUD that shows objective comes with S2).
 - B1: FallingDown clip for walking, tip over together with the bike when riding, gravity plus a camera that stays at the rim for holes. noDeath nights only put the player back when he falls out. Holes are 0 in all profiles until Phase C.
 - B2: Agony clip while walking, hand IK (HeroIK.GrabHead) on the bike and for seated modes. Until a clip is given in headPainClip the old beep plays, cut to the length of the flash.
+- B3: Always Hero_Suit, 1.8 m. LevelInfo.cover (trunk, corner, over a low wall); the side is chosen at runtime with line-of-sight checks, tree crowns included. Low clarity = opaque black body with soft shells around it, because plain transparency looked like an x-ray. Night 7 has no route, so there he only appears in AccidentSequence.
 
 ## Fallbacks used
 (none yet)

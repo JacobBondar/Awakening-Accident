@@ -814,6 +814,7 @@ MonoBehaviour:
   cam: {fileID: 448397802}
   visual: {fileID: 68985412}
   locomotion: {fileID: 9100000, guid: ec6359c82af1cb8469a248722abe19a9, type: 2}
+  shadowPrefab: {fileID: 5004373880571859371, guid: 84937469db13c7b4abf6c4e741344929, type: 3}
   shadowMaterial: {fileID: 2100000, guid: 75c582b3b63817e468e0997b48d1eb5c, type: 2}
   intro: {fileID: 936058076}
   transition: {fileID: 2025847814}

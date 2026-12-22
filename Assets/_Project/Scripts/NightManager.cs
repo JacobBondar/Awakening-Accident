@@ -18,7 +18,8 @@ public class NightManager : MonoBehaviour
     [SerializeField] ThirdPersonCamera cam;
     [SerializeField] Transform visual;                     // הילד Visual של השחקן: כאן נטענת הדמות של הלילה
     [SerializeField] RuntimeAnimatorController locomotion; // PlayerLocomotion
-    [SerializeField] Material shadowMaterial;              // Shadow_Self: URP Unlit, שחור, Transparent
+    [SerializeField] GameObject shadowPrefab;              // Hero_Suit: תמיד המבוגר מליל התאונה, בכל הלילות
+    [SerializeField] Material shadowMaterial;              // Shadow_Self (Awakening/ShadowSelf)
     [SerializeField] IntroSequence intro;
     [SerializeField] TransitionEffect transition;
     [SerializeField] EndingSequence ending;                // שלב 8: אחרי הלילה האחרון
@@ -71,6 +72,7 @@ public class NightManager : MonoBehaviour
     public int Seed => TestSeed ?? nights[current].seed;
     public NightMode Mode => mode;
     public LevelInfo Level => currentLevel;
+    public ShadowFigure Shadow => shadow;   // null כש-shadowDistance = 0
     public ThirdPersonController Controller => fpc;
     public float PlayerSpeed => mode != null ? mode.Speed : 0f;
     public bool Busy => busy;
@@ -127,7 +129,7 @@ public class NightManager : MonoBehaviour
 
         PlacePlayer();
         mode.OnRespawn();
-        if (shadow != null) shadow.Reappear();
+        if (shadow != null) shadow.ResetTo();
         yield return new WaitForSeconds(0.2f);
         yield return transition.Fade(Color.black, 1f, 0f, 0.6f);
 
@@ -207,12 +209,6 @@ public class NightManager : MonoBehaviour
     public Light Sun => sun;
     public IntroSequence Intro => intro;
     public bool Riding { get; private set; } // הלילה הנוכחי על אופניים: אין צעדים
-
-    // עותק שחור של הדמות של הלילה, עומד במקום (בלי ShadowFigure). בליל 7 הרצף שולט בו
-    public GameObject CreateShadowCopy(Transform parent)
-    {
-        return ShadowCopy(nights[current], parent, out _, out _);
-    }
 
     IEnumerator LoadNight(int index)
     {
@@ -390,34 +386,26 @@ public class NightManager : MonoBehaviour
 
     const float OutdoorMaxPitch = 60f, IndoorMaxPitch = 35f;
 
-    // הצל: עותק שחור של הדמות של הלילה, ילד של שורש השלב (נמחק יחד איתו)
+    // הצל: ילד של שורש השלב, נמחק יחד איתו. בלי מסתורים בשלב הוא פשוט לא מופיע (אפשר עדיין HoldAt)
     void SpawnShadow(NightProfile night)
     {
-        shadow = null;
-        if (night.shadowDistance <= 0f || night.characterPrefab == null || currentLevel == null) return;
-        if (currentLevel.route == null || currentLevel.route.Count < 2) return; // שלב ידני (בלי מסלול): אין צל אוטומטי
-
-        var go = ShadowCopy(night, currentLevel.transform, out Animator anim, out Material mat);
+        if (night.shadowDistance <= 0f) return;
+        var go = CreateShadowCopy(currentLevel.transform);
+        go.GetComponent<ShadowSkin>().Alpha = 0f;
         shadow = go.AddComponent<ShadowFigure>();
-        shadow.Init(currentLevel.route, player.transform, night.shadowDistance, anim, mat);
+        shadow.Init(currentLevel, player.transform, cam.GetComponent<Camera>(), night.shadowDistance, Seed);
     }
 
-    GameObject ShadowCopy(NightProfile night, Transform parent, out Animator anim, out Material mat)
+    // הצל עומד במקום (בלי ShadowFigure), גלוי, בבהירות של הלילה. בליל 7 AccidentSequence שולט בו
+    public GameObject CreateShadowCopy(Transform parent)
     {
-        var go = CharacterFactory.Spawn(night.characterPrefab, parent, night.characterHeight, locomotion, out anim);
-        go.name = "Shadow_" + night.characterPrefab.name;
-
-        mat = new Material(shadowMaterial); // עותק לכל צל, כדי לעשות לו Fade
-        foreach (var r in go.GetComponentsInChildren<Renderer>())
-        {
-            var mats = new Material[r.sharedMaterials.Length];
-            for (int i = 0; i < mats.Length; i++) mats[i] = mat;
-            r.sharedMaterials = mats;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
-
+        var go = CharacterFactory.Spawn(shadowPrefab, parent, ShadowHeight, locomotion, out _);
+        go.name = "Shadow";
+        go.AddComponent<ShadowSkin>().Dress(shadowMaterial, nights[current].shadowClarity);
         return go;
     }
+
+    const float ShadowHeight = 1.8f;
 
     void PlacePlayer()
     {

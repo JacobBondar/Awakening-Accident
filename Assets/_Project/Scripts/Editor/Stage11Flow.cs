@@ -1,5 +1,7 @@
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.UI;
 
 // בדיקות של מהלך המשחק (מוות, סוף לילה, Pause, מעבר בין סצנות). נקרא דרך AutopilotBridge. עורך בלבד.
@@ -136,6 +138,142 @@ public static class Stage11Flow
             Vector3 c = head.position + Vector3.up * 0.06f * nm.Profile.characterHeight * head.localScale.x;
             float D(HumanBodyBones b) => Vector3.Distance(a.GetBoneTransform(b).position, c) * 100f;
             sb.Append($" {t:0.0}:{D(HumanBodyBones.LeftMiddleProximal):0}/{D(HumanBodyBones.RightMiddleProximal):0}");
+        };
+    }
+
+    // Shadow <שניות> [שם תמונה]: כל שינוי מצב של הצל. צילום מלא ותקריב בפעם הראשונה שהוא מציץ מול המצלמה
+    static void Shadow(string arg)
+    {
+        var p = arg.Split(' '); float end = Time.time + F(p[0]);
+        var nm = NightManager.Instance; var sh = nm.Shadow; var last = sh.Now; float since = Time.time; int inside = 0; float minRoute = 99f;
+        Log($"night {nm.CurrentNight + 1} cover {nm.Level.cover.Count} ({string.Join(", ", nm.Level.cover.GroupBy(c => c.kind).Select(g => g.Key + " " + g.Count()))}) colliders {sh.GetComponentsInChildren<Collider>().Length}");
+        var spots = new System.Collections.Generic.HashSet<string>(); int shots = 0; bool pending = false;
+        var go = new GameObject("Stage11Shadow");
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            if (sh == null || Time.time > end) { Log($"shadow peeks {(sh ? sh.Peeks : -1)}, different spots {spots.Count}, frames within 0.4 m of the player {inside}"); Object.Destroy(go); return; }
+            Vector3 v = sh.transform.position - nm.Player.position; v.y = 0f;
+            if (sh.Now != ShadowFigure.State.Waiting && v.magnitude < 0.4f) inside++;
+            float ang = Vector3.Angle(nm.PlayerCamera.transform.forward, sh.transform.position + Vector3.up * 1.4f - nm.PlayerCamera.transform.position);
+            if (sh.Now != last)
+            {
+                Log($"t={Time.time:0.0} {last}>{sh.Now} after {Time.time - since:0.00}s at {sh.transform.position.x:0.0},{sh.transform.position.z:0.0} dist {v.magnitude:0.0} angle {ang:0}");
+                last = sh.Now; since = Time.time;
+                if (last == ShadowFigure.State.Watching) { spots.Add($"{sh.transform.position.x:0}/{sh.transform.position.z:0}"); pending = true; }
+            }
+            if (p.Length > 1 && pending && last == ShadowFigure.State.Watching && ang < 28f && shots < 3 && Time.time - since > 0.15f)
+            {
+                pending = false; shots++;
+                ScreenCapture.CaptureScreenshot($"Logs/autopilot/{p[1]}{shots}.png");
+            }
+        };
+    }
+
+    // מפנה את המצלמה אל הצל, כדי לבדוק שהוא מתחבא אחרי שמסתכלים עליו
+    static void LookAtShadow()
+    {
+        var nm = NightManager.Instance; Vector3 d = nm.Shadow.transform.position - nm.PlayerCamera.transform.position;
+        typeof(ThirdPersonCamera).GetField("yaw", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(nm.PlayerCamera, Quaternion.LookRotation(d).eulerAngles.y);
+    }
+
+    // Clarity <שם>: הצל בכל 7 הבהירויות, גוף ופנים, לפני המצלמה של הלילה הנוכחי
+    static void Clarity(string name)
+    {
+        var nm = NightManager.Instance; var f = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var prefab = (GameObject)typeof(NightManager).GetField("shadowPrefab", f).GetValue(nm); var mat = (Material)typeof(NightManager).GetField("shadowMaterial", f).GetValue(nm);
+        var ctrl = (RuntimeAnimatorController)typeof(NightManager).GetField("locomotion", f).GetValue(nm);
+        const int W = 200; int H1 = 380, H2 = 200; var tex = new Texture2D(W * 7, H1 + H2, TextureFormat.RGB24, false);
+        var go = new GameObject("c"); var cam = go.AddComponent<Camera>(); cam.enabled = false; cam.nearClipPlane = 0.1f; cam.backgroundColor = RenderSettings.fogColor;
+        var clones = new GameObject[7]; Vector3 at = nm.Player.position; Quaternion q = nm.Player.rotation;
+        for (int i = 0; i < 7; i++)
+        {
+            clones[i] = CharacterFactory.Spawn(prefab, nm.LevelRoot, 1.8f, ctrl, out _);
+            clones[i].transform.SetPositionAndRotation(at + q * new Vector3(0, 0, 3.4f), q * Quaternion.Euler(0, 180, 0));
+            clones[i].AddComponent<ShadowSkin>().Dress(mat, Nights[i].shadowClarity);
+            clones[i].GetComponent<ShadowSkin>().Alpha = 0f;
+        }
+        int frame = 0;
+        var s = new GameObject("Stage11Clarity");
+        s.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            if (++frame < 5) return;
+            for (int i = 0; i < 7; i++)
+            {
+                clones[i].GetComponent<ShadowSkin>().Alpha = 1f;
+                Vector3 foot = clones[i].transform.position;
+                cam.fieldOfView = 38f; go.transform.position = foot - q * Vector3.forward * 3f + Vector3.up * 1.2f; go.transform.LookAt(foot + Vector3.up * 0.92f);
+                Stage11Checks.Render(cam, tex, W, H1, i * W, H2);
+                cam.fieldOfView = 26f; go.transform.position = foot - q * Vector3.forward * 1f + Vector3.up * 1.7f; go.transform.LookAt(foot + Vector3.up * 1.7f);
+                Stage11Checks.Render(cam, tex, W, H2, i * W, 0);
+                Object.Destroy(clones[i]); clones[i].SetActive(false);
+            }
+            tex.Apply(); System.IO.File.WriteAllBytes($"Logs/autopilot/{name}.png", tex.EncodeToPNG());
+            Object.Destroy(tex); Object.Destroy(go); Object.Destroy(s); Log("clarity " + name);
+        };
+    }
+
+    // ShadowZoom <שם>: כשהצל מציץ, תקריב מהמקום של המצלמה (עם אפקטים, בלי ממשק)
+    static void ShadowZoom(string name)
+    {
+        var nm = NightManager.Instance; float since = 0f;
+        var go = new GameObject("Stage11Zoom");
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            if (nm.Shadow == null) { Object.Destroy(go); return; }
+            since = nm.Shadow.Now == ShadowFigure.State.Watching ? since + Time.deltaTime : 0f;
+            if (since < 0.2f) return;
+            var main = nm.PlayerCamera.GetComponent<Camera>(); float fov = main.fieldOfView; Quaternion rot = main.transform.rotation;
+            Vector3 at = nm.Shadow.transform.position + Vector3.up * 1.1f;
+            main.transform.LookAt(at); main.fieldOfView = 2f * Mathf.Atan(1.5f / Vector3.Distance(main.transform.position, at)) * Mathf.Rad2Deg;
+            var tex = new Texture2D(480, 360, TextureFormat.RGB24, false);
+            Stage11Checks.Render(main, tex, 480, 360, 0, 0); tex.Apply();
+            System.IO.File.WriteAllBytes($"Logs/autopilot/{name}.png", tex.EncodeToPNG());
+            main.fieldOfView = fov; main.transform.rotation = rot; Object.Destroy(tex); Object.Destroy(go);
+            Log("zoom " + name);
+        };
+    }
+
+    // AutoWalk <שניות אמיתיות>: משחק באמת, עם מקשים, בלי Teleport: הולך לפי המסלול, מחכה שהסכנה תעבור, וממשיך מלילה ללילה עד התפריט
+    static void AutoWalk(string arg)
+    {
+        float end = Time.realtimeSinceStartup + F(arg); int night = -1, k = 0, deaths = 0; float t0 = 0f, still = 0f; Vector3 last = Vector3.zero; bool wasBusy = true; var held = new System.Collections.Generic.List<Key>();
+        var yaw = typeof(ThirdPersonCamera).GetField("yaw", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var go = new GameObject("Stage11AutoWalk"); Object.DontDestroyOnLoad(go);
+        void Keys(params Key[] keys)
+        {
+            if (keys.SequenceEqual(held)) return;
+            held = keys.ToList(); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys));
+        }
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            var nm = NightManager.Instance;
+            if (Time.realtimeSinceStartup > end) { Keys(); Log($"autowalk ended at night {night + 1}"); Object.Destroy(go); return; }
+            if (nm == null) { Keys(); if (night >= 0) { Log($"AUTO back in {Describe()} save {SaveSystem.HasSave}"); Object.Destroy(go); } return; }
+            if (nm.Level == null) { Keys(); return; }
+            if (nm.CurrentNight != night) { night = nm.CurrentNight; k = 0; deaths = 0; wasBusy = true; }
+            if (nm.Busy || !nm.IsInputOn)
+            {
+                if (!wasBusy) Log($"AUTO night {night + 1} {(Vector3.Distance(nm.Player.position, nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position) < 3f ? "GOAL" : "stopped (death or sequence)")} after {Time.time - t0:0.0}s, shadow peeks {(nm.Shadow ? nm.Shadow.Peeks : 0)}");
+                wasBusy = true; Keys(); return;
+            }
+            if (wasBusy) { wasBusy = false; k = 0; t0 = Time.time; still = 0f; last = nm.Player.position; }
+            var r = nm.Level.route; Vector3 me = nm.Player.position;
+            if (r.Count < 2) { Keys(Key.W, Key.LeftShift); return; }
+            Vector3 d = r[Mathf.Min(k, r.Count - 1)] - me; d.y = 0f;
+            if (d.magnitude < 0.5f && k < r.Count - 1) { k++; return; }
+            yaw.SetValue(nm.PlayerCamera, Mathf.MoveTowardsAngle((float)yaw.GetValue(nm.PlayerCamera), Quaternion.LookRotation(d).eulerAngles.y, 360f * Time.deltaTime));
+            foreach (var h in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None))
+            {
+                Vector3 c = r.OrderBy(x => Vector3.Distance(x, (h.a + h.b) / 2f)).First(); int ci = r.IndexOf(c);
+                float gap = Vector3.Distance(me, c);
+                if (ci < k - 1 || gap < 1.3f || gap > 2.4f) continue;
+                Vector3 off = h.transform.position - c; off.y = 0f;
+                if (Vector3.Dot(off, h.transform.forward) > 0f && off.magnitude > 1f) continue; // כבר עבר ומתרחק
+                Keys(); still = 0f; return;
+            }
+            still = (me - last).magnitude < 0.2f * Time.deltaTime ? still + Time.deltaTime : 0f; last = me;
+            if (still > 4f) { Log($"AUTO STUCK night {night + 1} at {me} waypoint {k}"); still = 0f; k = Mathf.Max(0, k - 1); }
+            if (nm.Riding) Keys(Key.W); else Keys(Key.W, Key.LeftShift);
         };
     }
 }
