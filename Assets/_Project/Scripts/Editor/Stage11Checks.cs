@@ -225,4 +225,145 @@ public static class Stage11Checks
         Object.DestroyImmediate(go);
         Log(sb.ToString());
     }
+
+    static Bounds BoundsOf(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>();
+        var b = rs[0].bounds;
+        foreach (var r in rs) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+    static void Kits()
+    {
+        foreach (var guid in UnityEditor.AssetDatabase.FindAssets("t:TileKit"))
+        {
+            var kit = UnityEditor.AssetDatabase.LoadAssetAtPath<TileKit>(UnityEditor.AssetDatabase.GUIDToAssetPath(guid));
+            Log($"{kit.name} cell {kit.cellSize}: " + string.Join(", ", kit.blockers.Select(b =>
+            {
+                var go = Object.Instantiate(b); var s = BoundsOf(go);
+                string t = $"{b.name} {s.size.x:0.0}x{s.size.y:0.0}x{s.size.z:0.0} c({s.center.x:0.0},{s.center.z:0.0}) col{go.GetComponentsInChildren<Collider>().Length}";
+                Object.DestroyImmediate(go); return t;
+            })));
+        }
+    }
+
+    const int VisLayer = 31;
+
+    // מוסיף זמנית MeshCollider לכל מה שנראה בשלב (שכבה 31), כדי למדוד מרחק מהמשטח הנראה
+    static List<GameObject> VisibleColliders(Transform level)
+    {
+        var list = new List<GameObject>();
+        foreach (var mf in level.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null || mf.name == "Ground" || mf.name == "Ceiling" || mf.GetComponentInParent<Hazard>() || mf.GetComponentInParent<GoalTrigger>()) continue;
+            var go = new GameObject("vis") { layer = VisLayer };
+            go.transform.SetParent(mf.transform, false);
+            go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            list.Add(go);
+        }
+        for (int l = 0; l < 31; l++) Physics.IgnoreLayerCollision(VisLayer, l, true);
+        Physics.SyncTransforms();
+        return list;
+    }
+
+    // הולך עם הקפסולה האמיתית אל כל דופן של משבצת רצפה, ומודד כמה אוויר נשאר עד המשטח הנראה
+    static void Approach(string arg)
+    {
+        var night = Night; var info = Object.FindFirstObjectByType<LevelInfo>();
+        var lvl = LevelGenerator.Generate(night.seed, night.generator, out _);
+        float s = night.tileKit.cellSize;
+        var cc = Player.GetComponent<CharacterController>();
+        foreach (var hz in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None)) hz.gameObject.SetActive(false);
+        var vis = VisibleColliders(info.transform);
+        var gaps = new List<float>(); int open = 0; string worst = "";
+        Vector3 home = Player.position; Quaternion homeRot = Player.rotation;
+        for (int x = 0; x < lvl.width; x++)
+        for (int y = 0; y < lvl.height; y++)
+        {
+            if (lvl.grid[x, y] != Tile.Floor) continue;
+            foreach (var d in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+            {
+                int nx = x + d.x, ny = y + d.y;
+                bool inside = nx >= 0 && ny >= 0 && nx < lvl.width && ny < lvl.height;
+                if (inside && lvl.grid[nx, ny] == Tile.Floor) continue;
+                Vector3 dir = new Vector3(d.x, 0, d.y), side = new Vector3(d.y, 0, d.x);
+                foreach (float o in new[] { -0.25f, 0f, 0.25f })
+                {
+                    cc.enabled = false;
+                    Player.position = info.transform.TransformPoint(new Vector3(x * s, 0, y * s)) + side * o * s;
+                    cc.enabled = true;
+                    Vector3 last = Player.position;
+                    for (int k = 0; k < 400; k++)
+                    {
+                        cc.Move(dir * 0.05f + Vector3.down * 0.02f);
+                        if (Vector3.Dot(Player.position - last, dir) < 0.002f) break;
+                        last = Player.position;
+                    }
+                    float gap = 9f;
+                    for (float hy = 0.1f; hy < 1f; hy += 0.1f)
+                        foreach (float w in new[] { -0.8f, -0.4f, 0f, 0.4f, 0.8f })
+                        {
+                            Vector3 from = Player.position + Vector3.up * hy * cc.height + side * w * cc.radius;
+                            float reach = cc.radius * Mathf.Sqrt(1f - w * w);
+                            if (Physics.Raycast(from, dir, out var hit, 9f, 1 << VisLayer)) gap = Mathf.Min(gap, hit.distance - reach);
+                        }
+                    if (gap > 8.9f) open++;
+                    gaps.Add(gap);
+                    if (gap > 0.35f && gap < 8.9f) { worst += $" {gap:0.00}@{nx},{ny}<{x},{y}:{o * s:0.0} at {Player.position.x:0.0},{Player.position.z:0.0} by " +
+                        string.Join("+", Physics.OverlapCapsule(Player.position + Vector3.up * (cc.radius + 0.05f) + dir * 0.1f, Player.position + Vector3.up * cc.height + dir * 0.1f, cc.radius, ~((1 << VisLayer) | (1 << Player.gameObject.layer)) | 1).Where(k => k != cc).Select(k => k.name)); }
+                }
+            }
+        }
+        foreach (var v in vis) Object.DestroyImmediate(v);
+        cc.enabled = false; Player.SetPositionAndRotation(home, homeRot); cc.enabled = true;
+        gaps.Sort();
+        Log($"approach night {Nm.CurrentNight + 1}: {gaps.Count} walks, air gap median {gaps[gaps.Count / 2]:0.00} p90 {gaps[gaps.Count * 9 / 10]:0.00} max {gaps.Last():0.00} m, >0.1: {gaps.Count(g => g > 0.1f)}, >0.5: {gaps.Count(g => g > 0.5f)}, nothing visible: {open}, worst {worst}");
+    }
+
+    // מילוי שטח עם הקפסולה האמיתית: לאן אפשר להגיע, והאם אפשר לעקוף סכנה
+    static void Flood()
+    {
+        var night = Night; var info = Object.FindFirstObjectByType<LevelInfo>();
+        var lvl = LevelGenerator.Generate(night.seed, night.generator, out _);
+        float s = night.tileKit.cellSize; const float R = 0.2f;
+        var cc = Player.GetComponent<CharacterController>();
+        int mask = ~((1 << 2) | (1 << Player.gameObject.layer) | (1 << VisLayer)) | 1;
+        int W = Mathf.CeilToInt((lvl.width + 4) * s / R), H = Mathf.CeilToInt((lvl.height + 4) * s / R);
+        cc.enabled = false;
+        var free = new bool[W, H];
+        Vector3 P(int i, int j) => new Vector3(i * R - 2.5f * s, 0, j * R - 2.5f * s);
+        Vector2Int CellOf(Vector3 v) => new Vector2Int(Mathf.RoundToInt(v.x / s), Mathf.RoundToInt(v.z / s));
+        for (int i = 0; i < W; i++) for (int j = 0; j < H; j++)
+        {
+            Vector3 w = info.transform.TransformPoint(P(i, j));
+            free[i, j] = !Physics.CheckCapsule(w + Vector3.up * (cc.radius + 0.06f), w + Vector3.up * (cc.height - cc.radius), cc.radius, mask, QueryTriggerInteraction.Ignore);
+        }
+        cc.enabled = true;
+        (int floor, int niche, int outside, bool goal) Run(HashSet<Vector2Int> blocked)
+        {
+            var seen = new bool[W, H]; var q = new Queue<Vector2Int>();
+            var st = new Vector2Int(Mathf.RoundToInt((lvl.start.x + 2.5f) * s / R), Mathf.RoundToInt((lvl.start.y + 2.5f) * s / R));
+            q.Enqueue(st); seen[st.x, st.y] = true; int f = 0, n = 0, o = 0; bool g = false;
+            while (q.Count > 0)
+            {
+                var c = q.Dequeue(); var cell = CellOf(P(c.x, c.y));
+                bool inside = cell.x >= 0 && cell.y >= 0 && cell.x < lvl.width && cell.y < lvl.height;
+                if (!inside) o++; else if (lvl.grid[cell.x, cell.y] == Tile.Floor) f++; else n++;
+                if (cell == lvl.goal) g = true;
+                foreach (var d in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+                {
+                    var m = c + d;
+                    if (m.x < 0 || m.y < 0 || m.x >= W || m.y >= H || seen[m.x, m.y] || !free[m.x, m.y]) continue;
+                    if (blocked != null && blocked.Contains(CellOf(P(m.x, m.y)))) continue;
+                    seen[m.x, m.y] = true; q.Enqueue(m);
+                }
+            }
+            return (f, n, o, g);
+        }
+        var all = Run(null);
+        int bypass = lvl.hazards.Count(hz => Run(new HashSet<Vector2Int>(hz)).goal);
+        float a = R * R;
+        Log($"flood night {Nm.CurrentNight + 1}: floor {all.floor * a:0} m2, niches {all.niche * a:0} m2, outside grid {all.outside * a:0.0} m2, goal reachable {all.goal}, hazards that can be bypassed {bypass}/{lvl.hazards.Count}");
+    }
 }

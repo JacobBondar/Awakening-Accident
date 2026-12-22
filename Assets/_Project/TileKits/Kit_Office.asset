@@ -18,6 +18,8 @@ MonoBehaviour:
   - {fileID: 3476302119292258846, guid: 4dbe2e200324cbb4ea1b86b439d34bcc, type: 3}
   - {fileID: 6551888437008222757, guid: e323fe426b4ba4648a846a20300c54f1, type: 3}
   - {fileID: 5142043272270208238, guid: 14826898e165b8345ba2c9b60e5bfe2c, type: 3}
+  blockStyle: 0
+  edgePrefabs: []
   goalPrefab: {fileID: 2410544511422046479, guid: 6d968a39dcf3b3f4db163df9bec4985c, type: 3}
   hazardPrefab: {fileID: 7395099247224327637, guid: 3faa1ebd8ae35b245ba049f93280497a, type: 3}
   ceilingMaterial: {fileID: 2100000, guid: a937fb8705b213a41996a6c8992d4a02, type: 2}

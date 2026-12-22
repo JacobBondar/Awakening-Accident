@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class LevelBuilder
@@ -34,18 +35,8 @@ public static class LevelBuilder
             if (layer >= 0) ceiling.layer = layer;
         }
 
-        // משבצות חסומות וטבעת גבול
-        for (int x = -1; x <= lvl.width; x++)
-        for (int y = -1; y <= lvl.height; y++)
-        {
-            bool outside = x < 0 || y < 0 || x >= lvl.width || y >= lvl.height;
-            if (!outside && lvl.grid[x, y] == Tile.Floor) continue;
-            Vector3 pos = Cell(x, y, s);
-            AddWall(root, pos, s);
-            var prefab = kit.blockers[rng.Next(kit.blockers.Length)];
-            var blocker = Spawn(prefab, root, pos, rng.Next(4) * 90f);
-            FillCell(blocker, prefab, root, pos, s, seed, x, y);
-        }
+        BuildBlocked(lvl, kit, seed, root, rng);
+        AddSafetyWalls(lvl, root, s);
 
         // נקודת התחלה, עם המבט לכיוון היעד
         var spawn = new GameObject("SpawnPoint").transform;
@@ -106,23 +97,132 @@ public static class LevelBuilder
         for (int i = 0; i < n; i++)
         for (int j = 0; j < n; j++)
         {
-            Vector3 jitter = new Vector3((float)(rng.NextDouble() - 0.5), 0f, (float)(rng.NextDouble() - 0.5)) * step * 0.3f;
+            Vector3 jitter = new Vector3((float)(rng.NextDouble() - 0.5), 0f, (float)(rng.NextDouble() - 0.5)) * step * 0.12f;
             Vector3 p = cellPos + new Vector3(-s / 2f + step * (i + 0.5f), 0f, -s / 2f + step * (j + 0.5f)) + jitter;
             float yaw = (float)rng.NextDouble() * 360f;
             var go = usedFirst ? Spawn(prefab, root, p, yaw) : first;
             if (!usedFirst) { go.transform.localPosition = p; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); usedFirst = true; }
-            go.transform.localScale *= 0.9f + (float)rng.NextDouble() * 0.3f;
+            go.transform.localScale *= 1.1f + (float)rng.NextDouble() * 0.25f;
         }
     }
 
-    // קיר בלתי נראה בגודל משבצת: הרשת קובעת, לא הצורה של המודל
-    static void AddWall(Transform root, Vector3 localPos, float s)
+    // ---------- משבצות חסומות וטבעת הגבול. כלל: ה-Collider הוא תמיד מה שרואים ----------
+
+    static readonly Vector2Int[] Dirs = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
+    const float MinBlockHeight = 1.4f; // חסימה מלאה גבוהה מכל קפיצה
+
+    static void BuildBlocked(LevelData lvl, TileKit kit, int seed, Transform root, System.Random rng)
     {
-        var wall = new GameObject("Wall");
-        wall.transform.SetParent(root, false);
-        wall.transform.localPosition = localPos + Vector3.up * 1.5f;
-        wall.AddComponent<BoxCollider>().size = new Vector3(s, 3f, s);
-        int layer = LayerMask.NameToLayer("LevelWalls"); // המצלמה בודקת התנגשויות מול השכבה הזו
-        if (layer >= 0) wall.layer = layer;
+        float s = kit.cellSize;
+        bool IsFloor(Vector2Int c) => c.x >= 0 && c.y >= 0 && c.x < lvl.width && c.y < lvl.height && lvl.grid[c.x, c.y] == Tile.Floor;
+        bool Outside(Vector2Int c) => c.x < 0 || c.y < 0 || c.x >= lvl.width || c.y >= lvl.height;
+
+        // קודם מחליטים מה עומד בכל משבצת (באותו סדר rng כמו תמיד), ורק אז בונים, כי הצדדים תלויים בשכנים
+        var trees = new Dictionary<Vector2Int, Vector2Int>(); // עץ -> הכיוון הפתוח שלו (zero = סגור)
+        for (int x = -1; x <= lvl.width; x++)
+        for (int y = -1; y <= lvl.height; y++)
+        {
+            var c = new Vector2Int(x, y);
+            if (IsFloor(c)) continue;
+            var prefab = kit.blockers[rng.Next(kit.blockers.Length)];
+            float yaw = rng.Next(4) * 90f;
+            Vector3 pos = Cell(x, y, s);
+
+            if (kit.blockStyle == TileKit.BlockStyle.EdgeBarrier)
+            {
+                foreach (var d in Dirs)
+                    if (IsFloor(c + d)) SpawnEdge(root, kit, c, d, seed, false);
+                continue;
+            }
+
+            var blocker = Spawn(prefab, root, pos, yaw);
+            if (kit.blockStyle == TileKit.BlockStyle.TreeNiche && prefab.GetComponentInChildren<Collider>() != null)
+            {
+                var open = Vector2Int.zero;
+                if (!Outside(c))
+                    foreach (var d in Dirs) if (IsFloor(c + d)) { open = d; break; }
+                trees[c] = open;
+                continue;
+            }
+
+            var holder = new GameObject("Block").transform;
+            holder.SetParent(root, false);
+            blocker.transform.SetParent(holder, true);
+            FillCell(blocker, prefab, holder, pos, s, seed, x, y);
+            if (kit.blockStyle == TileKit.BlockStyle.ModelMesh) AddMeshColliders(holder);
+            else AddBlock(holder, pos, s, kit.blockStyle == TileKit.BlockStyle.Solid ? MinBlockHeight : 0f);
+        }
+
+        foreach (var kv in trees)
+            foreach (var d in Dirs)
+            {
+                Vector2Int c = kv.Key, n = c + d;
+                if (IsFloor(n)) { if (d != kv.Value) SpawnEdge(root, kit, c, d, seed, false); }
+                else if (trees.TryGetValue(n, out var other))
+                {
+                    // בין שני עצים מספיק שיח אחד על הגבול, ורק אם אחד מהם פתוח לשחקן
+                    bool first = d == Vector2Int.right || d == Vector2Int.up;
+                    if (first && (kv.Value != Vector2Int.zero || other != Vector2Int.zero)) SpawnEdge(root, kit, c, d, seed, true);
+                }
+            }
+    }
+
+    // קטע גדר או שיחים לאורך צד של משבצת. onLine = על קו הגבול, אחרת צמוד לגבול מבפנים
+    static void SpawnEdge(Transform root, TileKit kit, Vector2Int cell, Vector2Int dir, int seed, bool onLine)
+    {
+        if (kit.edgePrefabs == null || kit.edgePrefabs.Length == 0) return;
+        int side = System.Array.IndexOf(Dirs, dir);
+        var rng = new System.Random(seed ^ (cell.x * 73856093) ^ (cell.y * 19349663) ^ (side * 83492791));
+        var prefab = kit.edgePrefabs[rng.Next(kit.edgePrefabs.Length)];
+        float depth = prefab.TryGetComponent(out BoxCollider box) ? box.size.z : 0f;
+        Vector3 pos = Cell(cell.x, cell.y, kit.cellSize) + new Vector3(dir.x, 0f, dir.y) * (kit.cellSize / 2f - (onLine ? 0f : depth / 2f));
+        Spawn(prefab, root, pos, Mathf.Atan2(dir.x, dir.y) * Mathf.Rad2Deg);
+    }
+
+    // תיבה בגודל המשבצת ובגובה מה שעומד בה
+    static void AddBlock(Transform holder, Vector3 cellPos, float s, float minHeight)
+    {
+        float top = 0f;
+        foreach (var r in holder.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y - holder.position.y);
+        float h = Mathf.Max(minHeight, top);
+        var box = holder.gameObject.AddComponent<BoxCollider>();
+        box.center = cellPos + Vector3.up * h / 2f;
+        float inset = minHeight > 0f ? 0f : 0.2f; // שיחים: הקצוות דלילים, אז התיבה מעט קטנה מהמשבצת
+        box.size = new Vector3(s - inset, h, s - inset);
+        SetLayer(holder.gameObject, minHeight > 0f ? "LevelWalls" : "LevelProps");
+    }
+
+    static void AddMeshColliders(Transform holder)
+    {
+        foreach (var mf in holder.GetComponentsInChildren<MeshFilter>())
+        {
+            mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            SetLayer(mf.gameObject, "LevelWalls");
+        }
+    }
+
+    // קירות בלתי נראים רק מחוץ לטבעת הגבול, במקום שהשחקן לא אמור להגיע אליו
+    static void AddSafetyWalls(LevelData lvl, Transform root, float s)
+    {
+        float w = (lvl.width + 2) * s, d = (lvl.height + 2) * s;
+        Vector3 mid = new Vector3((lvl.width - 1) * s / 2f, 3f, (lvl.height - 1) * s / 2f);
+        void Wall(Vector3 pos, Vector3 size)
+        {
+            var go = new GameObject("SafetyWall");
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = pos;
+            go.AddComponent<BoxCollider>().size = size;
+            SetLayer(go, "LevelWalls");
+        }
+        Wall(mid + Vector3.right * w / 2f, new Vector3(0.5f, 6f, d));
+        Wall(mid + Vector3.left * w / 2f, new Vector3(0.5f, 6f, d));
+        Wall(mid + Vector3.forward * d / 2f, new Vector3(w, 6f, 0.5f));
+        Wall(mid + Vector3.back * d / 2f, new Vector3(w, 6f, 0.5f));
+    }
+
+    static void SetLayer(GameObject go, string name)
+    {
+        int layer = LayerMask.NameToLayer(name); // LevelWalls חוסם גם את המצלמה, LevelProps רק את השחקן
+        if (layer >= 0) go.layer = layer;
     }
 }

@@ -5,7 +5,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | ID | Task | Status | How it was tested |
 |---|---|---|---|
 | A1 | Feet touch the ground | done | Play mode, all 7 nights: root gap 8.0 to 0.0 cm; sole standing 6.6-9.2 to within 0.5 cm; run/walk lowest point -0.8 to 0 cm (re-check after A8) |
-| A2 | Colliders match what is visible | not done | |
+| A2 | Colliders match what is visible | done | Play mode: walks with the real capsule at every blocked cell side (150-216 per night), gap to the visible surface. Night 1 median 1.04 to 0.04 m, max 0.43; night 2 0.62 to 0.02, max 0.02; nights 3 and 5 max 0.05; night 6 1.56 to 0.14 max; night 4 0.97 to 0.56 max (3 of 156 above 0.5). Flood fill in nights 1, 2, 4, 6: goal reachable, no hazard can be bypassed |
 | A3 | Camera jumps near bushes and trees | not done | |
 | A4 | Camera zoom while jumping indoors | not done | |
 | A5 | Jump animation | done | Play mode night 3, per-frame trace: single, 10 presses in a row, walking, running. Before: 5 jumps gave 2 Jump states and 50-95 frames of Jump after landing. After: 1 entry per jump (5/5), entry on takeoff, exit 0.02-0.03 s after landing. Falling off an edge not tested (no edges in the levels yet) |
@@ -33,6 +33,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - A6: The clips had no skin, so Unity used an animation pose as T-pose. All clips now copy the avatar of Kid_Timmy (Stage11AnimBuilder.ImportClip). New clips must be downloaded for Timmy without skin.
 - A1: The gap was the 0.08 m CharacterController skin width. Skin is now 0.02 and the capsule is raised by it. With the fixed clips no per-model footOffset was needed, so that field was not added.
 - A5: Trigger replaced by Airborne + JumpTime (state motion time follows the physics). Clip trimmed to frames 24-40 (air part), height not baked.
+- A2: Park trees have a trunk collider and stand in a niche closed by visible bushes; the bike track has barriers only along the edge; city and suburb buildings use their own mesh as collider; one tall safety wall outside the border ring. The chain-link fence was dropped from the bike track, its texture is opaque.
 
 ## Fallbacks used
 (none yet)
