@@ -118,7 +118,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
 - Night 2: TileKits/Kit_BikeTrack, Prefabs/Art/Goal_Dad (X Bot), Edge_Barrier*, Prefabs/Placeholders/Hazard_Placeholder_Fast (the red enemy), Level_Night2
 - Night 3: TileKits/Kit_School, Prefabs/Art/School_*, Goal_SchoolGate, Hazard_HallMonitor
-- Night 4: TileKits/Kit_Office, Prefabs/Art/Office_*, Goal_LitDoor, Hazard_CartWorker
+- Night 4: TileKits/Kit_City, Prefabs/Art/Goal_Friend, Hazard_Passerby, building-a, building-b, building-c, building-d, building-e, building-f, building-g, building-h, building-i, building-j, building-k, building-l, building-m, building-n (Kit_Office is still used by night 5)
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
