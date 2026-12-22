@@ -287,4 +287,39 @@ public static class Stage11Night6Checks
             if (!done && Time.realtimeSinceStartup - paused > 2.5f) { Log($"paused on the couch: timeScale {Time.timeScale}, camera moved {Vector3.Distance(cam, now):0.0000} m, same line {line == Mode.LastLine}"); done = true; Esc(); }
         };
     }
+
+    // Map <חצי רוחב בתאים>: סביב השחקן. # חסום, . מגיעים מההתחלה, o פנוי אבל כיס סגור לפי הרשת, P השחקן, G הזיכרונות. למעלה = צפון
+    static void Map(string arg)
+    {
+        int r = int.Parse(arg); Vector3 me = NightManager.Instance.Player.position; int f = HouseLayout.FloorOf(me.y); var g = Mode.House.grids[f];
+        var reach = GridPath.Reachable(g.walk, g.Cell(f == 0 ? HouseLayout.Spawn : HouseLayout.StairHigh)); var c = g.Cell(me); var items = Mode.House.memories.Select(m => g.Cell(m.stand)).ToList();
+        for (int y = c.y + r; y >= c.y - r; y--)
+        {
+            string line = "";
+            for (int x = c.x - r; x <= c.x + r; x++) { var p = new Vector2Int(x, y); line += p == c ? 'P' : !GridPath.Inside(g.walk, p) ? ' ' : items.Contains(p) ? 'G' : !g.walk[x, y] ? '#' : reach.Contains(p) ? '.' : 'o'; }
+            Log("MAP " + line);
+        }
+        Log($"MAP centre {me}, cell {g.cell} m");
+    }
+
+    // Pockets <n>: מחוץ ל-Play. בכמה בתים יש כיס סגור (לפי הרשת) גדול מ-6 תאים, שנוגע ב-3 תאים במקום שאפשר להגיע אליו
+    static void Pockets(string arg)
+    {
+        int n = int.Parse(arg), houses = 0; string first = "";
+        for (int s = 0; s < n; s++)
+        {
+            var d = HouseGenerator.Generate(s, out _); if (d == null) continue; int worst = 0;
+            for (int f = 0; f < 2; f++)
+            {
+                var g = d.grids[f]; var seen = new HashSet<Vector2Int>(GridPath.Reachable(g.walk, g.Cell(f == 0 ? HouseLayout.Spawn : HouseLayout.StairHigh)));
+                for (int x = 0; x < g.walk.GetLength(0); x++) for (int y = 0; y < g.walk.GetLength(1); y++)
+                {
+                    var p = new Vector2Int(x, y); if (!g.walk[x, y] || seen.Contains(p)) continue;
+                    var pocket = GridPath.Reachable(g.walk, p); worst = Mathf.Max(worst, pocket.Count()); foreach (var q in pocket) seen.Add(q);
+                }
+            }
+            if (worst > 6) { houses++; if (first.Length < 200) first += $" {s}:{worst}"; }
+        }
+        Log($"POCKETS in {houses}/{n} houses, seed:cells{first}");
+    }
 }

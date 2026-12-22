@@ -73,7 +73,7 @@ public static class Stage11AutoPlayer
             if (path == null || Time.time > repath)
             {
                 repath = Time.time + 0.25f;
-                path = bait != null ? Path(nm.Level, me, new List<Vector3> { bait() }, new List<IDanger>()) : Path(nm.Level, me, Targets(nm), dangers.Where(d => Noticed(d, me)).ToList());
+                path = bait != null ? Path(nm.Level, me, new List<Vector3> { bait() }, new List<IDanger>()) : Time.time - t0 > 30f && Around(nm, me) is { } safe ? safe : Path(nm.Level, me, Targets(nm), dangers.Where(d => Noticed(d, me)).ToList());
             }
             if (path == null) { waits++; repath = Time.time + 0.3f; Keys(); if (Time.time - progress > 20f) { Finish("FAIL no way at " + me); } return; }
             while (path.Count > 1 && Flat(path[0] - me).magnitude < 0.45f) path.RemoveAt(0);
@@ -132,13 +132,27 @@ public static class Stage11AutoPlayer
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
-    static Vector3 Goal(NightManager nm) { var g = Object.FindFirstObjectByType<GoalTrigger>(); return g != null ? g.transform.position : nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position; }
+    static Vector3 Goal(NightManager nm) { if (nm.Mode is HouseMode h) return h.House.couchStand; var g = Object.FindFirstObjectByType<GoalTrigger>(); return g != null ? g.transform.position : nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position; }
     internal static List<IDanger> Dangers() => Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<IDanger>().ToList();
+
+    // בבית הזיכרון על רהיט, והמשבצת הקרובה אליו יכולה להיות כיס סגור מאחוריו: הולכים לנקודה שהמחולל הוכיח
+    static Vector3 Stand(NightManager nm, Vector3 item) => nm.Mode is HouseMode h ? h.House.memories.OrderBy(m => Vector3.Distance(m.pos, item)).First().stand : item;
+
+    // ליל 3: אם הוא מתרוצץ מול סיור יותר מ-30 שניות, עובר לדרך שהמחולל הוכיח: לא חוצה אף קו סיור
+    static List<Vector3> Around(NightManager nm, Vector3 me)
+    {
+        if (nm.Mode is not EnlistMode m) return null; var data = (OpenData)typeof(OpenMode).GetProperty("Data", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(m);
+        var g = nm.Level.grids[0];
+        var cells = GridPath.Bfs(data.walk, g.Nearest(me), data.goal, new HashSet<Vector2Int>(data.patrols.SelectMany(p => p)));
+        if (cells == null || cells.Count == 0) return null;
+        var path = cells.Skip(1).Select(g.World).ToList(); path.Add(Goal(nm));
+        return path;
+    }
 
     static Vector3 aim; // הפריט שכבר הולכים אליו: בלי זה הוא מתחלף הלוך ושוב כשסכנה זזה
     static List<Vector3> Targets(NightManager nm)
     {
-        var items = Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None).Select(c => c.transform.position).ToList();
+        var items = Object.FindObjectsByType<Collectible>(FindObjectsSortMode.None).Select(c => Stand(nm, c.transform.position)).ToList();
         if (items.Count == 0) return new List<Vector3> { Goal(nm) };
         if (!items.Contains(aim)) aim = items.OrderBy(p => Vector3.Distance(p, nm.Player.position)).First();
         return new List<Vector3> { aim };
@@ -152,6 +166,13 @@ public static class Stage11AutoPlayer
         int GridOf(Vector3 p) => Enumerable.Range(0, grids.Count).OrderBy(i => Mathf.Abs(grids[i].origin.y - p.y)).First();
         (int g, Vector2Int c) Node(Vector3 p) { int g = GridOf(p); return (g, grids[g].Nearest(p)); }
         var start = Node(me);
+        if (NightManager.Instance.Mode is HouseMode)
+        {
+            // החליק לפינה שהרשת (עם שוליים) חושבת לסגורה: יוצאים אל המשבצת הקרובה שמגיעים אליה מההתחלה
+            var g = grids[start.g]; Vector3 root = start.g == GridOf(level.spawnPoint.position) ? level.spawnPoint.position : level.links[0].b;
+            var reach = new HashSet<Vector2Int>(GridPath.Reachable(g.walk, g.Nearest(root)));
+            if (!reach.Contains(start.c)) { start.c = reach.OrderBy(c => Flat(g.World(c) - me).magnitude).First(); if (Flat(g.World(start.c) - me).magnitude > 0.12f) return new List<Vector3> { g.World(start.c) }; }
+        }
         var ends = targets.ToDictionary(t => Node(t), t => t);
         float Cost((int g, Vector2Int c) n)
         {
