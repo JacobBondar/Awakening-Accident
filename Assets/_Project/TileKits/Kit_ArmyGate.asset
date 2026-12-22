@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_ArmyGate
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 2
+  groundMaterial: {fileID: 2100000, guid: 70ae21ee66fd8ed40ba211350f489473, type: 2}
+  blockers:
+  - {fileID: 2408757638812954776, guid: eb6e95257c919344ba96381b5b7a1ed2, type: 3}
+  - {fileID: 6621941687209936021, guid: 7f30430fea3b4e74dba2c9881bdbad3d, type: 3}
+  - {fileID: 8664784882615560004, guid: 27641149477cbf5428deb7c20b50e592, type: 3}
+  blockStyle: 0
+  edgePrefabs: []
+  goalPrefab: {fileID: 0}
+  hazardPrefab: {fileID: 0}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
+  ceilingMaterial: {fileID: 0}
+  borderPrefabs: []
+  wallPrefab: {fileID: 8287944445174295973, guid: 0dfe5a75a1420894fac0d4ca32f3bd3d, type: 3}
+  decor: []
+  decorPerCell: 1

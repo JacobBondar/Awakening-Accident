@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_Army
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 2
+  groundMaterial: {fileID: 2100000, guid: d299019493a1fed4591915ca796f202d, type: 2}
+  blockers:
+  - {fileID: 2408757638812954776, guid: eb6e95257c919344ba96381b5b7a1ed2, type: 3}
+  - {fileID: 7783497701619695852, guid: 71aab394c9cb29249b4382043f13e6e3, type: 3}
+  - {fileID: 8664784882615560004, guid: 27641149477cbf5428deb7c20b50e592, type: 3}
+  - {fileID: 6621941687209936021, guid: 7f30430fea3b4e74dba2c9881bdbad3d, type: 3}
+  - {fileID: 2678219957953130332, guid: df377dfa15194d04bb2c5e4fb2337154, type: 3}
+  - {fileID: 2408757638812954776, guid: eb6e95257c919344ba96381b5b7a1ed2, type: 3}
+  - {fileID: 7783497701619695852, guid: 71aab394c9cb29249b4382043f13e6e3, type: 3}
+  - {fileID: 8664784882615560004, guid: 27641149477cbf5428deb7c20b50e592, type: 3}
+  - {fileID: 6621941687209936021, guid: 7f30430fea3b4e74dba2c9881bdbad3d, type: 3}
+  - {fileID: 2678219957953130332, guid: df377dfa15194d04bb2c5e4fb2337154, type: 3}
+  - {fileID: 4045576332860016128, guid: 063a2467ef0e4bc49b8c51a88c13ab6e, type: 3}
+  - {fileID: 8925836623646189607, guid: f4bb6ecb960dfa2469375f6c7b220b6c, type: 3}
+  blockStyle: 0
+  edgePrefabs: []
+  goalPrefab: {fileID: 7696227161690370339, guid: 7e36f17b30adc534faa971dc1665d646, type: 3}
+  hazardPrefab: {fileID: 0}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
+  ceilingMaterial: {fileID: 0}
+  borderPrefabs: []
+  wallPrefab: {fileID: 1904405487339064948, guid: e358a68d9e7b45b47ae24f130bba32fc, type: 3}
+  decor:
+  - {fileID: 2367530919377222530, guid: 8cf9e01b747c44348b3b0692f601f6d1, type: 3}
+  - {fileID: 2367530919377222530, guid: 8cf9e01b747c44348b3b0692f601f6d1, type: 3}
+  - {fileID: 7298832717392869514, guid: a1d61d28092f283458d15236a33b1c66, type: 3}
+  decorPerCell: 0.6

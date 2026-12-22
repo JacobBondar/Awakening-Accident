@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb7ca59894a28d143b3c51dc48292a20, type: 3}
+  m_Name: Enlist
+  m_EditorClassIdentifier: Assembly-CSharp::EnlistKit
+  street: {fileID: 11400000, guid: 21e11089866686740a903eeb4a157785, type: 2}
+  sidewalk: {fileID: 11400000, guid: 2017569495f8444499acf3e679e9cacc, type: 2}
+  gate: {fileID: 11400000, guid: 443e7395a9e9bc7469b806e8695c01a4, type: 2}
+  streetEdge: {fileID: 11400000, guid: 6bb9b65fda458ce47aa88d2d0d89c5b3, type: 2}
+  baseEdge: {fileID: 11400000, guid: 4a22a1a161885cd48ab04c158cb2cb25, type: 2}
+  patrols:
+  - {fileID: 8559681383012609698, guid: 7e80bf14bcee6df43a20cefb9e9e4053, type: 3}
+  - {fileID: 3146727906587545112, guid: 1f2f0bb41c793124ea1c17c4c0a6065c, type: 3}
+  guard: {fileID: 4045576332860016128, guid: 063a2467ef0e4bc49b8c51a88c13ab6e, type: 3}
+  recruits:
+  - {fileID: 1654410458424782126, guid: 552d2e0a8ac1608439b8f257bfe2f7eb, type: 3}
+  - {fileID: 7300382891569117015, guid: 2b72e8eb27a6dc748a69550a494eaf66, type: 3}
+  - {fileID: 5064951898217786301, guid: f8aa5f59d47a92747bc25ab3e8076e88, type: 3}
+  streetFence: {fileID: 3691634773953756320, guid: 230766b8b119b2344b70ffcad539c4fc, type: 3}
+  cars:
+  - {fileID: 1361190651487151812, guid: a38e3ad08310a1a4c8e505e32c98fcbd, type: 3}
+  - {fileID: 5336819297533240477, guid: 31700b9d8c9b45942b1594ff8e1e5937, type: 3}
+  - {fileID: 4813239581031538540, guid: 04eda58bd888a8f43890075a9e613996, type: 3}
+  - {fileID: 4511779887828229767, guid: 7ba3d413030877c40bbd936e6f8c2dc2, type: 3}
+  streetProps:
+  - {fileID: 6326769952897137605, guid: b44addd38741ead47863a377b97d81b8, type: 3}
+  - {fileID: 4443914945916871025, guid: cdc82d902dc5b784fb030a4a96e21739, type: 3}
+  - {fileID: 4443914945916871025, guid: cdc82d902dc5b784fb030a4a96e21739, type: 3}
+  - {fileID: 8585304496162566263, guid: 3f72244fe7870ff4b9285f145a388af4, type: 3}
+  houses:
+  - {fileID: 2099606653135065776, guid: 242c85805264b2d4ea2f8a3346729038, type: 3}
+  - {fileID: 1960872514336411692, guid: 924d620802eceb14494d513c384f5e6d, type: 3}
+  - {fileID: 1840151681671512494, guid: 94c10fdf825a935479ded64220e4d9b6, type: 3}
+  - {fileID: 5527915331407840316, guid: 9aba9948ddc5ca94f904c98e6c9cdb6c, type: 3}
+  - {fileID: 8633573306699919089, guid: 9dc522e370d55ec4d831a2719983fafd, type: 3}
+  - {fileID: 1405985981554712131, guid: 01c912f87308f99419c519e8dcd06151, type: 3}
+  - {fileID: 3306079031026179304, guid: 5b45439888512864bac54947fa29f548, type: 3}
+  - {fileID: 7782806669717403025, guid: 70f4ad5736b374b41be07eeec9ab0fec, type: 3}
+  houseScale: 1.8
+  roadLine: {fileID: 2100000, guid: 00d24fff024a58741b766fc9f93d8121, type: 2}
+  streetOutside: {fileID: 2100000, guid: c0307ae3888d7044b80c7db996b7ef64, type: 2}
+  baseFence: {fileID: 7293665794453245673, guid: dd986920be273d74aad6ccdd626dfe49, type: 3}
+  yardProps:
+  - {fileID: 2408757638812954776, guid: eb6e95257c919344ba96381b5b7a1ed2, type: 3}
+  - {fileID: 7783497701619695852, guid: 71aab394c9cb29249b4382043f13e6e3, type: 3}
+  - {fileID: 7783497701619695852, guid: 71aab394c9cb29249b4382043f13e6e3, type: 3}
+  - {fileID: 8664784882615560004, guid: 27641149477cbf5428deb7c20b50e592, type: 3}
+  - {fileID: 6621941687209936021, guid: 7f30430fea3b4e74dba2c9881bdbad3d, type: 3}
+  - {fileID: 4045576332860016128, guid: 063a2467ef0e4bc49b8c51a88c13ab6e, type: 3}
+  - {fileID: 8925836623646189607, guid: f4bb6ecb960dfa2469375f6c7b220b6c, type: 3}
+  tents:
+  - {fileID: 3980138044208057127, guid: 25057cf1c779c6f4a841e3d6af73981a, type: 3}
+  - {fileID: 8941472647884840466, guid: 0854e5c4e80ca6e4aa4c1ab2cc7ed971, type: 3}
+  truck: {fileID: 4127638991046747049, guid: 12ebfd856f323fe47b3fc2023db2ce38, type: 3}
+  flag: {fileID: 3218764828244092075, guid: 7bb113b8d19464d47aac086b365498ad, type: 3}
+  trees:
+  - {fileID: 7923437778028692522, guid: 3b79362bf3e9b8d45bc1f491247c67ce, type: 3}
+  - {fileID: 8899076656410286359, guid: 4862f84c9d931bd44930efd844e4d4c5, type: 3}
+  - {fileID: 3350831115548326009, guid: 19729476272212e42aa9447761301aae, type: 3}
+  - {fileID: 1816353465152884716, guid: 91ccbf8de2f421d47a570e9b2e547c44, type: 3}
+  baseOutside: {fileID: 2100000, guid: d299019493a1fed4591915ca796f202d, type: 2}
+  gatePost: {fileID: 485776131277264976, guid: 6ba731f6861848042863c6d93ea5d37a, type: 3}
+  gateBeam: {fileID: 2022096984079874959, guid: e56c2f1f127909b47806bfc4bd6268a9, type: 3}
+  gateSign: {fileID: 8250047527967594195, guid: 70de769362ca80343925c3fc3c7a83dc, type: 3}

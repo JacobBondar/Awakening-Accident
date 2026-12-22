@@ -22,7 +22,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | S2 | Open areas, items, HUD, auto-player | done | Editor: 500 of 500 seeds valid for each of the N1, N3 and N4 sample parameters, checked again from outside the generator. Play mode: the auto-player finished night 4 with real keys (0 deaths). Collectible and CollectMode compile only, first used in night 4 |
 | N1 | 1977, the park | done | Editor: 500 of 500 seeds valid (25-33 steps, attempts avg 5, max 30). Play mode, real keys, no teleport, start to goal: 23 full runs over the work, 17 seeds, 0 deaths; final version 7 of 7 (seeds 31-35 and 1977 twice, 33-54 s). Walked into the spider on purpose = death, into a hole = death, back at the start. Spider: longest chase 5.0 s, then searches 2.5 s and gives up. Clown: gap 9 m moving, comes to 1.2-1.4 m when he stands, 0 colliders. Crawling: lowest point of hands 0.4-0.5 cm and knees -0.4 cm. Pause, Pause during death, Restart Night, Main Menu and Continue checked. Goal leads to night 2. 0 errors in the Console |
 | N2 | 1983, the bike | done | Editor: 500 of 500 seeds valid (21 rows avg, attempts avg 13.5, max 122). Play mode, real keys, no teleport, start to shed: 9 full runs on 7 seeds (1983 three times, 2001-2003, 3001-3003; the last 1983 run on the final version, 3001-3003 before the lamps were changed), no deaths, 43.8-43.9 s each including the shed, and once more after Continue with Stage11Flow.AutoWalk. No keys at all: caught after 11.7 and 12.3 s (3 hits), back at the start. Shed: door shut with the nearest bully 2.7-3.4 m outside and the player 3.3-3.7 m inside, then head grab, flash, night 3. Lane change with keys D and Left arrow, jump peak 0.98 m. Pause during the opening, the chase (z does not move), the death and the shed; Restart Night, Main Menu and Continue. Brightness 0.21. 0 errors from the game in the Console |
-| N3 | 1991, enlistment day | not done | |
+| N3 | 1991, enlistment day | done | Editor: 500 of 500 seeds valid (path 54-84 cells). Play mode, auto-player with real keys, no teleport: seeds 1991 (twice), 7, 42 and 3, from the start to the bus in 26-34 s, 0 deaths; head pain, flash and Night 4 loaded 1.4 s after the goal (seen on seeds 1991, 42). Death by a soldier (4 times) and by a ditch (once), back at the start, recruits reset. Pause while running and during a death freezes the patrols and the clock; Resume, Restart Night, Main Menu and Continue work. Shadow: 4-5 different walls per run, hides at about 4 m, never within 0.4 m. Camera distance: no jump along one run. 0 Console errors |
 | N4 | 2002, the wedding | not done | |
 | N5 | 2014, the traffic jam | not done | |
 | N6 | 2023, the house | not done | |
@@ -64,7 +64,17 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - N2: Chromatic aberration 0.6 to 0.2 and the blur starts farther (28 m), because at this speed the next rows must be readable.
 - N2: Emissive materials lost their glow when Unity saved them, because Phase6Builder.Emissive set the flag None. Now RealtimeEmissive. Fixed for nights 1 and 2; older materials (Streetlamp_Glow, Car_Headlight, Door_Light and others) are still off and get fixed when their night is rebuilt with Emissive.
 
+- N3: The map is 10 x 48 cells of 2 m, not 36: 36 gave a run that looked too short. 6 wall rows, 6 patrols, 3 ditches. The second wall row is the base wall: street before it, assembly area after it.
+- N3: SoldierPatrol is its own class and Hazard is unchanged. Kit_Army has no hazardPrefab, EnlistYard places the patrols.
+- N3: No timer that can fail the night. The urgency is recruits who run ahead and board, the bus engine shake, blinkers and exhaust, headlights with the horn, and the calls of the sergeant and the driver.
+- N3: The recruits who run ahead use a route that crosses no patrol (OpenRule.AllDangersBlocked proves it exists), so following them is safe.
+- N3: The hero wears a light blue shirt (Hero_Shirt_Blue), because olive looked like another soldier.
+- N3: The cover list has only low walls (Over), so the shadow always looks over them. He stands 22 cm higher than the wall height so that the chest shows.
+- N3: The sun is lowered to 30 degrees by EnlistMode and restored when the night is removed. The volume is brighter, with less colour fringing and blur.
+- N3: Baked meshes are written into the existing asset (Clear + CombineMeshes). EditorUtility.CopySerialized kept showing the old shape.
+
 ## Fallbacks used
+- N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
 - B2: hand IK for the head grab on the bike.
 
@@ -78,8 +88,10 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Art/Mixamo/Anim/Waving.fbx: copy of YBot_Waving.fbx imported as Humanoid
 - Prefabs/Park, Materials/Park_*, Spider_*, Baby_*, TileKits/Kit_Park1977, Prefabs/Mode_Crawl
 - Prefabs/Lanes, Prefabs/Mode_Runner, TileKits/Lane_Suburb, Materials/Lane_*, Bully_Frame*, Shed_Slat (made in the project; the van is Kenney Cars, the houses Kenney City Suburban, the trees Kenney Nature)
+- Prefabs/Enlist, Prefabs/Mode_Enlist, Art/Generated/Night3 (baked meshes), Animation/Npc_Basic.controller, TileKits/Enlist, Kit_Army, Kit_ArmyGate, Kit_ArmyEdge, Kit_EnlistStreet, Kit_EnlistSidewalk, Kit_EnlistStreetEdge, Materials/Army_*, Bus_*, Enlist_Recruit*, Hero_Shirt_Blue (made in the project; the bus is Quaternius, the cars and cone Kenney Cars)
 
 ## Empty audio slots
+- Mode_Enlist prefab (EnlistMode): `soldierShout`, `busEngine` (3D loop), `busHorn`
 - NightManager: `deathSound`, `fallSound`
 - TransitionEffect: `headPainClip` (empty = the generated beep)
 - Mode_Crawl prefab (CrawlMode): `babyCry`, `clownLaugh`
@@ -93,9 +105,10 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Art/Mixamo/Characters/Kid_Timmy.fbx as a character (still needed: its avatar is the source for all animation clips)
 - Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
 - Night 2: TileKits/Kit_BikeTrack, Prefabs/Art/Goal_Dad (X Bot), Edge_Barrier*, Prefabs/Placeholders/Hazard_Placeholder_Fast (the red enemy), Level_Night2
+- Night 3: TileKits/Kit_School, Prefabs/Art/School_*, Goal_SchoolGate, Hazard_HallMonitor
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Night 3. Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder. Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.
+Night 4. Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder. Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

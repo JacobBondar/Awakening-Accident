@@ -46,7 +46,7 @@ public static class Stage11HeroBuilder
 
         // לילה 1: Hero_Crawler, ב-Stage11Night1Builder
         Night("Night2_80s", "Hero_Kid", "Hero_Shirt_Red");
-        Night("Night3_90s", "Hero_Casual", "Hero_Shirt_Olive");
+        // לילה 3: Hero_Shirt_Blue, ב-Stage11Night3Builder
         Night("Night4_00s", "Hero_Casual", "Hero_Shirt_White");
         Night("Night5_10s", "Hero_Suit", null);
         Night("Night6_20s", "Hero_Home", null);

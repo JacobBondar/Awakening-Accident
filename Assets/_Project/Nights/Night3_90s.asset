@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NightProfile
   yearLabel: 1991
   volumeProfile: {fileID: 11400000, guid: 9f51b16f230878443a197bd7078ec038, type: 2}
-  modePrefab: {fileID: 0}
-  objective: 
-  fogColor: {r: 0.06, g: 0.2, b: 0.2, a: 1}
-  fogDensity: 0.025
-  lightColor: {r: 0.75, g: 0.95, b: 0.92, a: 1}
-  lightIntensity: 0.7
-  ambient: {r: 0, g: 0, b: 0, a: 0}
+  modePrefab: {fileID: 4738596395958098668, guid: 8133930c7ab66144c9ab063ca26b9161, type: 3}
+  objective: Catch the bus to the induction centre
+  fogColor: {r: 0.76, g: 0.86, b: 0.82, a: 1}
+  fogDensity: 0.011
+  lightColor: {r: 1, g: 0.93, b: 0.78, a: 1}
+  lightIntensity: 1.45
+  ambient: {r: 0.56, g: 0.6, b: 0.58, a: 1}
   noDeath: 0
   eyeHeight: 1.4
   moveSpeed: 4
@@ -30,12 +30,12 @@ MonoBehaviour:
   jumpHeight: 1
   characterPrefab: {fileID: 5796861016841598583, guid: d3caf3c88085867458ed69e1195f7775, type: 3}
   characterHeight: 1.65
-  shirtMaterial: {fileID: 2100000, guid: 0a6852ce48588d647bf0a6461f0dd456, type: 2}
+  shirtMaterial: {fileID: 2100000, guid: 86452d8c5831ce34181493d967acffb8, type: 2}
   vehiclePrefab: {fileID: 0}
   cameraDistance: 3.2
   shoulderOffset: 0.45
   fieldOfView: 60
-  shadowDistance: 20
+  shadowDistance: 12
   shadowClarity: 0.3
   music: {fileID: 0}
   ambience: {fileID: 0}
@@ -49,4 +49,4 @@ MonoBehaviour:
     holes: 0
     minPathLength: 13
     maxAttempts: 500
-  tileKit: {fileID: 11400000, guid: 6d6257fddfd4feb4389afc7e06c0f28c, type: 2}
+  tileKit: {fileID: 11400000, guid: 56f500f53871b544db32b6e3d1ae74de, type: 2}

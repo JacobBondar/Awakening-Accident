@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_EnlistStreet
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 2
+  groundMaterial: {fileID: 2100000, guid: 96bcdb3b09e0bdf4cb83499119a7d40d, type: 2}
+  blockers:
+  - {fileID: 2363202817423891083, guid: be5c90016d357f446a950fb99396a6c3, type: 3}
+  - {fileID: 2363202817423891083, guid: be5c90016d357f446a950fb99396a6c3, type: 3}
+  - {fileID: 6326769952897137605, guid: b44addd38741ead47863a377b97d81b8, type: 3}
+  - {fileID: 2408757638812954776, guid: eb6e95257c919344ba96381b5b7a1ed2, type: 3}
+  blockStyle: 0
+  edgePrefabs: []
+  goalPrefab: {fileID: 0}
+  hazardPrefab: {fileID: 0}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
+  ceilingMaterial: {fileID: 0}
+  borderPrefabs: []
+  wallPrefab: {fileID: 8969183797512082918, guid: 416759b1811905f4baf1302bd91a1611, type: 3}
+  decor: []
+  decorPerCell: 1
