@@ -18,6 +18,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | B2 | End of night | done | Play mode nights 1, 2, 5: hands on the head 0.2 s (walking) to 0.4 s (bike) after the goal, white starts at 0.75-0.82 s, next night loads at about 1.4 s; strips and Game view shots |
 | B3 | The shadow | done | Play mode nights 1-7: strip of all 7 clarities, close-ups of him peeking from trunks (night 1), corners (4, 6) and behind barriers (2); state log over walks: 1-8 peeks per walk, up to 8 different spots, hides about 1-1.5 s after the camera turns to him and when the player is near; no collider, never within 0.4 m of the player |
 | B gate | 7 nights and Windows build | done | Keys only, no teleports: an editor auto-walker played New Game state, nights 1-7, accident, hospital, credits, main menu with 0 deaths (nights 1-6 in 11-27 s each). Pause, Resume and Restart Night in all 7 nights; Pause during the intro, the fall, the fade and the head grab; Main Menu and Continue (night 5). Build succeeded: 0 errors, 214 MB, Builds/Windows. The exe was not started |
+| S1 | Shared assets and people | done | Editor: 8 of 8 Quaternius people have valid Humanoid avatars; contact sheets of all 14 Npc prefabs in a Mixamo pose, spider, bus, cars, table, tent looked at |
+| S2 | Open areas, items, HUD, auto-player | not done | |
 | N1 | 1977, the park | not done | |
 | N2 | 1983, the bike | not done | |
 | N3 | 1991, enlistment day | not done | |
@@ -45,6 +47,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - B2: Agony clip while walking, hand IK (HeroIK.GrabHead) on the bike and for seated modes. Until a clip is given in headPainClip the old beep plays, cut to the length of the flash.
 - B3: Always Hero_Suit, 1.8 m. LevelInfo.cover (trunk, corner, over a low wall); the side is chosen at runtime with line-of-sight checks, tree crowns included. Low clarity = opaque black body with soft shells around it, because plain transparency looked like an x-ray. Night 7 has no route, so there he only appears in AccidentSequence.
 - B3: In closed places (LevelInfo.crowded) the shadow comes closer (hides at 2.8 m), because the corridors never show a farther corner.
+- S1: The three Quaternius women were exported again with the leg bones under Hips (Unity refuses the Humanoid otherwise); their colours are set in Stage11AssetsBuilder. The FBX of the bus has no colours and the traffic light lies on its back: the builders of nights 3 and 7 must colour and turn them.
 
 ## Fallbacks used
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
@@ -53,6 +56,9 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 ## Assets added
 - Mixamo clips (Art/Mixamo/Anim): Agony, FallingDown (used); Crawling, Driving, Drinking, Salute, Dancing, Clapping (imported for Phase C)
 - Materials/Pit_Dark.mat (made in the project)
+- Quaternius, CC0 (Art/Quaternius, License.txt in each folder): EasyEnemy (Spider), ModularMen (Suit, Swat, Casual, Casual2, Punk), ModularWomen (Formal, Casual, Soldier, changed as noted in the licence file), PublicTransport (Bus, TrafficLight, Bicycle)
+- Kenney, CC0 (Art/Kenney, License.txt in each folder): new pack Cars (21 models); 69 more Furniture, 40 more Nature, 9 more Racing models
+- Prefabs/People: Npc_Clown, SoldierM/F, Guest1-4, Bride, Waiter, Police, Wife, Bully1-3 (built from the Quaternius models by Stage11AssetsBuilder), Materials/People_*
 
 ## Empty audio slots
 - NightManager: `deathSound`, `fallSound`

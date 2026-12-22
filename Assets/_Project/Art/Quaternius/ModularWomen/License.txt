@@ -1,0 +1,15 @@
+------------------------------------------------------
+Ultimate Modular Males by @Quaternius
+Consider supporting me on Patreon, even $1 helps me a lot!
+
+https://www.patreon.com/quaternius
+-------------------------------------------------------
+
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+
+Changed for this game: in the three FBX files the upper leg bones are children of Hips
+(they were children of Root), so that Unity can import them as Humanoid.

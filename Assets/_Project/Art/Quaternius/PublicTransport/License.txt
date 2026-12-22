@@ -1,0 +1,7 @@
+Public Transport Pack by @Quaternius
+Source: https://quaternius.com (Public Transport Pack; the pack page states CC0)
+
+The download has no licence file of its own. The page on quaternius.com lists it as:
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
