@@ -54,6 +54,7 @@ public static class LevelBuilder
 
         var info = root.gameObject.AddComponent<LevelInfo>();
         info.spawnPoint = spawn;
+        info.crowded = kit.ceilingMaterial != null;
 
         // המסלול בעולם, בשביל הצל (Bfs לא משתמש ב-rng, כך שהשלב נשאר זהה)
         var route = LevelGenerator.Bfs(lvl, null);

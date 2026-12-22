@@ -18,6 +18,7 @@ public class LevelInfo : MonoBehaviour
     public Transform spawnPoint;
     public List<Vector3> route = new(); // מרכזי המשבצות של המסלול הקצר מההתחלה ליעד, בעולם. בשלב ידני: ריק
     public List<CoverSpot> cover = new(); // מקומות מסתור לצל
+    public bool crowded;                  // מקום סגור וצפוף: הצל מציץ מקרוב יותר
 
     [System.NonSerialized] public List<Bounds> crowns = new(); // צמרות: אין להן Collider, אבל הן מסתירות את הצל
 

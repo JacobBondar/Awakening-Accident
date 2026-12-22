@@ -41,6 +41,7 @@ public class ShadowFigure : MonoBehaviour
         this.distance = distance;
         rng = new System.Random(seed);
         hideDistance = Mathf.Min(hideDistance, 0.6f * distance);
+        if (level.crowded) hideDistance = Mathf.Min(hideDistance, 2.8f);
         mask = ~((1 << LayerMask.NameToLayer("Ignore Raycast")) | (1 << player.gameObject.layer));
         TryGetComponent(out skin);
         if (!TryGetComponent(out anim)) anim = GetComponentInChildren<Animator>();
@@ -92,7 +93,7 @@ public class ShadowFigure : MonoBehaviour
             case State.Waiting:
                 timer -= Time.deltaTime;
                 if (timer > 0f) return;
-                if (!Choose()) { timer = 0.5f; return; }
+                if (!Choose()) { timer = 0.2f; return; }
                 Now = State.Peeking;
                 looked = unseen = 0f;
                 slide = 0f;
@@ -150,13 +151,18 @@ public class ShadowFigure : MonoBehaviour
 
     // ---------- בחירת מסתור ----------
 
-    // הכי קרוב למרחק הרצוי, רצוי קדימה מהקודם ובשדה הראייה. חייבים קו ראייה פנוי אל ההצצה, ומסתור אמיתי לפניה
+    // במקום צפוף (מסדרון) אין מסתור רחוק שרואים: מסתפקים בקרוב יותר
     bool Choose()
+    {
+        float speed = NightManager.Instance != null ? NightManager.Instance.PlayerSpeed : 0f;
+        return Choose(hideDistance + 1.5f + speed * 0.6f) || Choose(hideDistance + 1f);
+    }
+
+    // הכי קרוב למרחק הרצוי, רצוי קדימה מהקודם ובשדה הראייה. חייבים קו ראייה פנוי אל ההצצה, ומסתור אמיתי לפניה
+    bool Choose(float near)
     {
         Vector3 eye = cam.transform.position;
         float playerArc = level.ArcAt(player.position), best = float.MaxValue;
-        // מספיק רחוק כדי שייראה רגע לפני שהשחקן מגיע, גם כשהוא רץ
-        float near = hideDistance + 1.5f + (NightManager.Instance != null ? NightManager.Instance.PlayerSpeed * 0.8f : 0f);
         spot = -1;
         for (int i = 0; i < level.cover.Count; i++)
         {

@@ -253,27 +253,96 @@ public static class Stage11Flow
             if (nm.CurrentNight != night) { night = nm.CurrentNight; k = 0; deaths = 0; wasBusy = true; }
             if (nm.Busy || !nm.IsInputOn)
             {
-                if (!wasBusy) Log($"AUTO night {night + 1} {(Vector3.Distance(nm.Player.position, nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position) < 3f ? "GOAL" : "stopped (death or sequence)")} after {Time.time - t0:0.0}s, shadow peeks {(nm.Shadow ? nm.Shadow.Peeks : 0)}");
+                if (!wasBusy) Log($"AUTO night {night + 1} {(Vector3.Distance(nm.Player.position, nm.Level.route.Count > 0 ? nm.Level.route[^1] : nm.Player.position) < 3f ? "GOAL" : "stopped (death or sequence)")} after {Time.time - t0:0.0}s at {nm.Player.position} near {string.Join(" ", Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None).Select(h => h.transform.position).Where(h => Vector3.Distance(h, nm.Player.position) < 3f))} waypoint {k}, shadow peeks {(nm.Shadow ? nm.Shadow.Peeks : 0)}");
                 wasBusy = true; Keys(); return;
             }
             if (wasBusy) { wasBusy = false; k = 0; t0 = Time.time; still = 0f; last = nm.Player.position; }
-            var r = nm.Level.route; Vector3 me = nm.Player.position;
+            var r = SafeRoute(nm.Level.route); Vector3 me = nm.Player.position;
             if (r.Count < 2) { Keys(Key.W, Key.LeftShift); return; }
             Vector3 d = r[Mathf.Min(k, r.Count - 1)] - me; d.y = 0f;
-            if (d.magnitude < 0.5f && k < r.Count - 1) { k++; return; }
+            bool slow = nm.Riding || Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None).Any(h => Vector3.Distance(h.transform.position, me) < 7f);
+            if (d.magnitude < (slow && !nm.Riding ? 1.1f : 0.5f) && k < r.Count - 1) { k++; return; }
             yaw.SetValue(nm.PlayerCamera, Mathf.MoveTowardsAngle((float)yaw.GetValue(nm.PlayerCamera), Quaternion.LookRotation(d).eulerAngles.y, 360f * Time.deltaTime));
-            foreach (var h in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None))
-            {
-                Vector3 c = r.OrderBy(x => Vector3.Distance(x, (h.a + h.b) / 2f)).First(); int ci = r.IndexOf(c);
-                float gap = Vector3.Distance(me, c);
-                if (ci < k - 1 || gap < 1.3f || gap > 2.4f) continue;
-                Vector3 off = h.transform.position - c; off.y = 0f;
-                if (Vector3.Dot(off, h.transform.forward) > 0f && off.magnitude > 1f) continue; // כבר עבר ומתרחק
-                Keys(); still = 0f; return;
-            }
+            if (Danger(r, k, me, slow ? nm.Profile.moveSpeed : nm.Profile.sprintSpeed)) { Keys(); still = 0f; return; }
             still = (me - last).magnitude < 0.2f * Time.deltaTime ? still + Time.deltaTime : 0f; last = me;
             if (still > 4f) { Log($"AUTO STUCK night {night + 1} at {me} waypoint {k}"); still = 0f; k = Mathf.Max(0, k - 1); }
-            if (nm.Riding) Keys(Key.W); else Keys(Key.W, Key.LeftShift);
+            if (slow) Keys(Key.W); else Keys(Key.W, Key.LeftShift);
         };
+    }
+
+    // המסלול עובר לפעמים לאורך קו הסיור: הולכים לידו (1.1 מ'), בצד שממנו באים
+    static System.Collections.Generic.List<Vector3> SafeRoute(System.Collections.Generic.List<Vector3> route)
+    {
+        var r = route.ToList();
+        foreach (var h in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None))
+        {
+            Vector3 dir = (h.b - h.a).normalized, n = Vector3.Cross(Vector3.up, dir); float side = 0f;
+            for (int i = 0; i < route.Count; i++)
+            {
+                float off = Vector3.Dot(route[i] - h.a, n), along = Vector3.Dot(route[i] - h.a, dir);
+                bool on = Mathf.Abs(off) < 0.5f && along > -0.5f && along < Vector3.Distance(h.a, h.b) + 0.5f;
+                if (!on) { side = Mathf.Abs(off) > 0.5f ? Mathf.Sign(off) : 0f; continue; }
+                if (side == 0f) for (int j = i; j < route.Count && side == 0f; j++) { float o = Vector3.Dot(route[j] - h.a, n); if (Mathf.Abs(o) > 0.5f) side = Mathf.Sign(o); }
+                r[i] += n * side * 1.1f;
+            }
+        }
+        return r;
+    }
+
+    // האם מי שממשיך עכשיו במסלול ייפגש עם סכנה בשניות הקרובות
+    static bool Danger(System.Collections.Generic.List<Vector3> r, int k, Vector3 me, float speed)
+    {
+        var tf = typeof(Hazard).GetField("t", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        foreach (var h in Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None))
+        {
+            float t = (float)tf.GetValue(h), len = Vector3.Distance(h.a, h.b); Vector3 p = me; int i = k;
+            for (float s = 0f; s < 2f; s += 0.04f)
+            {
+                Vector3 to = r[Mathf.Min(i, r.Count - 1)] - p; to.y = 0f;
+                if (to.magnitude < 0.3f && i < r.Count - 1) { i++; continue; }
+                p += to.normalized * speed * Mathf.Clamp01(0.3f + s * 2f) * 0.04f;
+                Vector3 at = Vector3.Lerp(h.a, h.b, Mathf.PingPong(t + s * h.speed / len, 1f)) - p; at.y = 0f;
+                if (at.magnitude < 0.98f) return true;
+            }
+        }
+        return false;
+    }
+
+    static void Dump()
+    {
+        var nm = NightManager.Instance;
+        Log($"player {nm.Player.position} route " + string.Join(" ", nm.Level.route.Select(r => $"{r.x:0},{r.z:0}")) + " hazards " +
+            string.Join(" ", Object.FindObjectsByType<Hazard>(FindObjectsSortMode.None).Select(h => $"[{h.a.x:0},{h.a.z:0}>{h.b.x:0},{h.b.z:0} v{h.speed} now {h.transform.position} r {h.GetComponent<Collider>().bounds.extents.x:0.0}]")));
+    }
+
+    // מפעיל Pause, בודק שהזמן עומד, וממשיך. בכל לילה: Restart מתוך Pause וחזרה לאותו לילה
+    static void RestartAll()
+    {
+        int i = 0; float next = 0f; int step = 0; var go = new GameObject("Stage11Restart"); Object.DontDestroyOnLoad(go);
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            var nm = NightManager.Instance; float now = Time.realtimeSinceStartup;
+            if (nm == null || now < next) return;
+            var pm = Object.FindFirstObjectByType<PauseMenu>();
+            if (step == 0) { if (i > 6) { Object.Destroy(go); Log("RestartAll done"); return; } GameSession.LoadGame(i); step = 1; next = now + 6f; }
+            else if (step == 1) { if (nm.Busy) return; pm.Pause(); step = 2; next = now + 0.5f; Log($"R{i + 1} paused: move {nm.IsInputOn} timeScale {Time.timeScale} t {Time.time:0.00}"); }
+            else if (step == 2) { pm.Resume(); step = 3; next = now + 0.3f; Log($"R{i + 1} t {Time.time:0.00}"); }
+            else if (step == 3) { Log($"R{i + 1} resumed: move {nm.IsInputOn} look {nm.IsLookOn} timeScale {Time.timeScale}"); pm.Pause(); Click("restart"); step = 4; next = now + 6f; }
+            else if (step == 4) { if (nm.Busy) return; Log($"R{i + 1} restarted: night {nm.CurrentNight + 1} move {nm.IsInputOn} timeScale {Time.timeScale} save {SaveSystem.SavedNight}"); i++; step = 0; }
+        };
+    }
+
+    static void Hold() { var nm = NightManager.Instance; nm.Shadow.HoldAt(nm.Player.position + nm.Player.forward * 5f, nm.Player.rotation * Quaternion.Euler(0, 180, 0)); }
+    static void Release() => NightManager.Instance.Shadow.Release();
+
+    // Seed <n>: שאר הלילות ייבנו מה-seed הזה, עד סוף ה-Play. -1 = חזרה ל-seed של הלילה
+    static void Seed(string n) => NightManager.TestSeed = int.Parse(n) < 0 ? (int?)null : int.Parse(n);
+
+    // תוצאת הבילד האחרון (ההודעה של Phase10Builder לא תמיד מגיעה ללוג של ה-Bridge)
+    static void LastBuild()
+    {
+        var r = UnityEditor.Build.Reporting.BuildReport.GetLatestReport(); var s = r.summary;
+        Log($"build {s.result}, errors {s.totalErrors}, warnings {s.totalWarnings}, {s.totalSize / 1048576f:0.0} MB, {s.totalTime.TotalSeconds:0}s, ended {s.buildEndedAt.ToLocalTime()}, {s.outputPath}");
+        foreach (var m in r.steps.SelectMany(x => x.messages).Where(m => m.type != LogType.Log).Select(m => $"{m.type}: {m.content}").Distinct().Take(8)) Log(m.Length > 250 ? m.Substring(0, 250) : m);
     }
 }

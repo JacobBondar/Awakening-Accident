@@ -17,6 +17,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | B1 | Death and return | done | Play mode nights 1-3: hazard touch = 1 death, input off to input on 2.2 s, second Kill and goal refused during it; Pause and Resume during the fall and during the fade continue the sequence; Restart during death works; hole, falling off the level, and noDeath checked; 200 seeds x 6 nights with 2 holes all valid, no hole on a route |
 | B2 | End of night | done | Play mode nights 1, 2, 5: hands on the head 0.2 s (walking) to 0.4 s (bike) after the goal, white starts at 0.75-0.82 s, next night loads at about 1.4 s; strips and Game view shots |
 | B3 | The shadow | done | Play mode nights 1-7: strip of all 7 clarities, close-ups of him peeking from trunks (night 1), corners (4, 6) and behind barriers (2); state log over walks: 1-8 peeks per walk, up to 8 different spots, hides about 1-1.5 s after the camera turns to him and when the player is near; no collider, never within 0.4 m of the player |
+| B gate | 7 nights and Windows build | done | Keys only, no teleports: an editor auto-walker played New Game state, nights 1-7, accident, hospital, credits, main menu with 0 deaths (nights 1-6 in 11-27 s each). Pause, Resume and Restart Night in all 7 nights; Pause during the intro, the fall, the fade and the head grab; Main Menu and Continue (night 5). Build succeeded: 0 errors, 214 MB, Builds/Windows. The exe was not started |
 | N1 | 1977, the park | not done | |
 | N2 | 1983, the bike | not done | |
 | N3 | 1991, enlistment day | not done | |
@@ -43,15 +44,19 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - B1: FallingDown clip for walking, tip over together with the bike when riding, gravity plus a camera that stays at the rim for holes. noDeath nights only put the player back when he falls out. Holes are 0 in all profiles until Phase C.
 - B2: Agony clip while walking, hand IK (HeroIK.GrabHead) on the bike and for seated modes. Until a clip is given in headPainClip the old beep plays, cut to the length of the flash.
 - B3: Always Hero_Suit, 1.8 m. LevelInfo.cover (trunk, corner, over a low wall); the side is chosen at runtime with line-of-sight checks, tree crowns included. Low clarity = opaque black body with soft shells around it, because plain transparency looked like an x-ray. Night 7 has no route, so there he only appears in AccidentSequence.
+- B3: In closed places (LevelInfo.crowded) the shadow comes closer (hides at 2.8 m), because the corridors never show a farther corner.
 
 ## Fallbacks used
-(none yet)
+- B1: no clip for falling off the bike, so the rider and the bike tip over together.
+- B2: hand IK for the head grab on the bike.
 
 ## Assets added
-(none yet)
+- Mixamo clips (Art/Mixamo/Anim): Agony, FallingDown (used); Crawling, Driving, Drinking, Salute, Dancing, Clapping (imported for Phase C)
+- Materials/Pit_Dark.mat (made in the project)
 
 ## Empty audio slots
-(none yet)
+- NightManager: `deathSound`, `fallSound`
+- TransitionEffect: `headPainClip` (empty = the generated beep)
 
 ## Assets no longer referenced
 - Art/Mixamo/Characters/YoungMan_Remy.fbx (and textures, materials)
@@ -61,4 +66,4 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Phase B, starting with B0 (NightMode refactor). Test helpers: Scripts/Editor/Stage11Checks.cs (call through AutopilotBridge). Builders: menu AwakeningAccident > Stage 11. Phase 4, 6 and ArtBuilder must not be re-run, they overwrite this work.
+Phase C. New builder: Stage11SystemsBuilder (menu Stage 11 > Build Shared Systems, re-runnable). New test helpers: Scripts/Editor/Stage11Flow.cs (AutoWalk plays the grid nights with real key presses). Holes are ready but set to 0 in all profiles. `objective` in NightProfile is stored but not shown until the HUD exists. Phase 4, 6 and ArtBuilder must not be re-run.
