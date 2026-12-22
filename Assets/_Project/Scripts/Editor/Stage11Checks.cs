@@ -526,4 +526,32 @@ public static class Stage11Checks
         var go = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/" + path);
         Log(path + ": " + string.Join(", ", go.GetComponentsInChildren<Renderer>().Select(r => $"{r.name}[{string.Join("|", r.sharedMaterials.Select(m => m ? m.name : "none"))}]")));
     }
+
+    // Bike <seconds>: מרחק אגן-אוכף, ידיים-כידון וכריות הרגליים-דוושות, לאורך סיבובי דוושה
+    static void Bike(string arg)
+    {
+        float end = Time.time + F(arg); var anim = Tpc.Animator; var rig = Player.GetComponentInChildren<BikeRig>();
+        float hipXZ = 0, hipY0 = 9, hipY1 = -9, hand = 0, foot = 0, turn = 0, knee = 0; float lastA = rig.crank.localEulerAngles.x; Quaternion lastQ = rig.crank.localRotation;
+        var go = new GameObject("Stage11Bike");
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            Vector3 B(HumanBodyBones b) => anim.GetBoneTransform(b).position;
+            Vector3 d = B(HumanBodyBones.Hips) - rig.seat.position;
+            hipXZ = Mathf.Max(hipXZ, new Vector2(d.x, d.z).magnitude); hipY0 = Mathf.Min(hipY0, d.y); hipY1 = Mathf.Max(hipY1, d.y);
+            float H(HumanBodyBones w, HumanBodyBones m, Transform g) => Seg(g.position, B(w), B(m));
+            hand = Mathf.Max(hand, H(HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, rig.gripL), H(HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, rig.gripR));
+            foot = Mathf.Max(foot, Vector3.Distance(B(HumanBodyBones.LeftToes), rig.pedalL.position), Vector3.Distance(B(HumanBodyBones.RightToes), rig.pedalR.position));
+            knee = Mathf.Max(knee, Mathf.Abs(Vector3.Dot(B(HumanBodyBones.LeftLowerLeg) - B(HumanBodyBones.LeftUpperLeg), Player.right)));
+            turn += Quaternion.Angle(lastQ, rig.crank.localRotation); lastQ = rig.crank.localRotation;
+            if (Time.time < end) return;
+            Log($"bike: crank turned {turn:0} deg | hips to seat sideways max {hipXZ * 100:0.0} cm, above {hipY0 * 100:0.0}-{hipY1 * 100:0.0} cm | hand to grip max {hand * 100:0.0} cm | ball of foot to pedal max {foot * 100:0.0} cm | knee sideways {knee * 100:0.0} cm");
+            Object.Destroy(go);
+        };
+    }
+
+    static float Seg(Vector3 p, Vector3 a, Vector3 b)
+    {
+        float t = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude);
+        return Vector3.Distance(p, a + (b - a) * t);
+    }
 }

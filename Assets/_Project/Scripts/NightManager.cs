@@ -209,6 +209,7 @@ public class NightManager : MonoBehaviour
             bike.name = night.vehiclePrefab.name;
             bike.transform.localPosition = Vector3.zero;
             bike.transform.localRotation = Quaternion.identity;
+            if (bike.TryGetComponent(out BikeRig rig)) anim.gameObject.AddComponent<HeroIK>().Ride(rig, night.characterHeight);
         }
         if (locomotion != null) anim.SetBool(RidingId, riding);
         fpc.Animator = anim;
