@@ -48,6 +48,33 @@ public static class GridPath
         return path;
     }
 
+    // מקצר מסלול לקווים ישרים: מדלג לנקודה הרחוקה ביותר שהדרך אליה פנויה (רצועה ברוחב 2*radius מטרים)
+    public static List<Vector3> Smooth(WalkGrid g, List<Vector2Int> path, float radius)
+    {
+        var r = new List<Vector3>();
+        for (int i = 0; i < path.Count - 1;)
+        {
+            int j = path.Count - 1;
+            while (j > i + 1 && !Clear(g, g.World(path[i]), g.World(path[j]), radius)) j--;
+            r.Add(g.World(path[j]));
+            i = j;
+        }
+        return r;
+    }
+
+    public static bool Clear(WalkGrid g, Vector3 a, Vector3 b, float radius)
+    {
+        Vector3 d = b - a, n = Vector3.Cross(Vector3.up, d).normalized * radius;
+        int steps = Mathf.CeilToInt(d.magnitude / 0.25f);
+        for (int i = 0; i <= steps; i++)
+            for (int s = -1; s <= 1; s++)
+            {
+                var c = g.Cell(a + d * i / Mathf.Max(1, steps) + n * s);
+                if (!g.walk[c.x, c.y]) return false;
+            }
+        return true;
+    }
+
     public static HashSet<Vector2Int> Reachable(bool[,] walk, Vector2Int from, HashSet<Vector2Int> blocked = null) =>
         new HashSet<Vector2Int>(Flood(walk, from, null, blocked).Keys);
 

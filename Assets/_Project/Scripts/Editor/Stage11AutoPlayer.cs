@@ -26,6 +26,7 @@ public static class Stage11AutoPlayer
     static void Play(string seconds)
     {
         Stop();
+        var bait = lure; lure = null;
         float end = Time.realtimeSinceStartup + F(seconds);
         var go = new GameObject("Stage11AutoPlayer");
         Object.DontDestroyOnLoad(go);
@@ -56,7 +57,7 @@ public static class Stage11AutoPlayer
             night = nm.CurrentNight;
             if (nm.Busy || nm.Level == null || !nm.IsInputOn || Time.timeScale == 0f)
             {
-                if (!wasBusy && nm.Busy && Vector3.Distance(nm.Player.position, Goal(nm)) > 4f) { deaths++; Log($"died at {nm.Player.position}, {Time.time - t0:0.0}s"); }
+                if (!wasBusy && nm.Busy && Vector3.Distance(nm.Player.position, Goal(nm)) > 4f) { deaths++; if (bait != null) { Finish("DIED as asked at " + nm.Player.position); return; } Log($"died at {nm.Player.position}, {Time.time - t0:0.0}s"); }
                 wasBusy = true; Keys(); path = null; return;
             }
             Vector3 me = nm.Player.position;
@@ -69,7 +70,7 @@ public static class Stage11AutoPlayer
             if (path == null || Time.time > repath)
             {
                 repath = Time.time + 0.25f;
-                path = Path(nm.Level, me, Targets(nm), dangers);
+                path = bait != null ? Path(nm.Level, me, new List<Vector3> { bait() }, new List<IDanger>()) : Path(nm.Level, me, Targets(nm), dangers.Where(d => Noticed(d, me)).ToList());
             }
             if (path == null) { waits++; repath = Time.time + 0.3f; Keys(); if (Time.time - progress > 20f) { Finish("FAIL no way at " + me); } return; }
             while (path.Count > 1 && Flat(path[0] - me).magnitude < 0.45f) path.RemoveAt(0);
@@ -84,10 +85,46 @@ public static class Stage11AutoPlayer
         };
     }
 
+    // Batch "<לילה> <seed ראשון> <כמה> <שניות לכל אחד>": כמה seeds ברצף, כולל הפתיחה. כל אחד עד היעד
+    static void Batch(string arg)
+    {
+        var p = arg.Split(' '); int seed = int.Parse(p[1]), left = int.Parse(p[2]); float each = F(p[3]), until = 0f; bool ran = false;
+        var go = new GameObject("Stage11Batch"); Object.DontDestroyOnLoad(go);
+        go.AddComponent<Stage11Sampler>().Sample = () =>
+        {
+            if (NightManager.Instance == null) { Object.Destroy(go); return; }
+            bool playing = GameObject.Find("Stage11AutoPlayer") != null;
+            if (playing || Time.realtimeSinceStartup < until) return;
+            if (ran && left == 0) { NightManager.TestSeed = null; Log("batch finished"); Object.Destroy(go); return; }
+            if (NightManager.Instance.Busy && ran && Time.realtimeSinceStartup < until + 3f) return;
+            ran = true; left--; until = Time.realtimeSinceStartup + 2f;
+            Run($"{p[0]} {seed++} {p[3]}");
+        };
+    }
+
+    // Meet "<שניות> <Spider|Hole>": הולך בכוונה אל הסכנה (מקשים אמיתיים), כדי לבדוק מוות. Spider = כל IDanger
+    static System.Func<Vector3> lure;
+    static void Meet(string arg)
+    {
+        var p = arg.Split(' ');
+        if (p[1] == "Hole") { var h = Object.FindObjectsByType<KillZone>(FindObjectsSortMode.None).Where(k => k.name == "Hole").OrderBy(k => Vector3.Distance(k.transform.position, NightManager.Instance.Player.position)).First(); lure = () => Flat(h.transform.position); }
+        else lure = () => { var me = NightManager.Instance.Player.position; return Flat(Dangers().OrderBy(d => Vector3.Distance(d.DangerPoint, me)).First().DangerPoint); };
+        Play(p[0]);
+        var f = lure; Log("walks into the " + p[1]);
+    }
+
     static void Stop()
     {
         foreach (var s in Object.FindObjectsByType<Stage11Sampler>(FindObjectsSortMode.None)) if (s.name == "Stage11AutoPlayer") Object.Destroy(s.gameObject);
         if (Keyboard.current != null) InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState());
+    }
+
+    // כמו שחקן אמיתי: יודע רק על סכנות קרובות שהוא יכול לראות
+    static bool Noticed(IDanger d, Vector3 me)
+    {
+        float r = Vector3.Distance(d.DangerPoint, me);
+        int mask = ~((1 << LayerMask.NameToLayer("Ignore Raycast")) | (1 << NightManager.Instance.Player.gameObject.layer));
+        return r < 3f || r < 7f && !Physics.Linecast(me + Vector3.up * 0.7f, d.DangerPoint + Vector3.up * 0.7f, mask, QueryTriggerInteraction.Ignore);
     }
 
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }

@@ -44,7 +44,7 @@ public static class Stage11AssetsBuilder
 
     // ---------- Humanoid ----------
 
-    static readonly (string human, string bone)[] Map =
+    public static readonly (string human, string bone)[] Map =
     {
         ("Hips", "Hips"), ("Spine", "Abdomen"), ("Chest", "Torso"), ("UpperChest", "Chest"), ("Neck", "Neck"), ("Head", "Head"),
         ("LeftShoulder", "Shoulder.L"), ("LeftUpperArm", "UpperArm.L"), ("LeftLowerArm", "LowerArm.L"), ("LeftHand", "Hand.L"),

@@ -44,7 +44,7 @@ public static class Stage11HeroBuilder
         PrefabUtility.SaveAsPrefabAsset(home, $"{Out}/Hero_Home.prefab");
         PrefabUtility.UnloadPrefabContents(home);
 
-        Night("Night1_70s", "Hero_Baby", null);
+        // לילה 1: Hero_Crawler, ב-Stage11Night1Builder
         Night("Night2_80s", "Hero_Kid", "Hero_Shirt_Red");
         Night("Night3_90s", "Hero_Casual", "Hero_Shirt_Olive");
         Night("Night4_00s", "Hero_Casual", "Hero_Shirt_White");

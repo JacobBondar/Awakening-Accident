@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebf6528523bc1514e80c5de5ebaab35f, type: 3}
+  m_Name: Kit_Park1977
+  m_EditorClassIdentifier: Assembly-CSharp::TileKit
+  cellSize: 2
+  groundMaterial: {fileID: 2100000, guid: 7871d19a645fe2b418a3d5e488e48b97, type: 2}
+  blockers:
+  - {fileID: 900570676185118885, guid: 8ede245f097e43b49b95f98c0cfec331, type: 3}
+  - {fileID: 4166662978493283571, guid: ae1e9d914d20ec4409ab932e40de008f, type: 3}
+  - {fileID: 4473868752950766176, guid: 15d7207fb11c15d43bda5165262265bc, type: 3}
+  - {fileID: 8671343340832247943, guid: 0746640cb0f870f48a44adbadaeafa64, type: 3}
+  - {fileID: 900570676185118885, guid: 8ede245f097e43b49b95f98c0cfec331, type: 3}
+  - {fileID: 4166662978493283571, guid: ae1e9d914d20ec4409ab932e40de008f, type: 3}
+  - {fileID: 4473868752950766176, guid: 15d7207fb11c15d43bda5165262265bc, type: 3}
+  - {fileID: 8671343340832247943, guid: 0746640cb0f870f48a44adbadaeafa64, type: 3}
+  - {fileID: 7598302689729270311, guid: 868802b04b2d32447b21174da0a19e57, type: 3}
+  - {fileID: 8188321757326811293, guid: 360213f130aa6114aa7aaebc71631e33, type: 3}
+  - {fileID: 174266079495861361, guid: f6ca217f8923c8b4f88c4d8c5e31506e, type: 3}
+  - {fileID: 7598302689729270311, guid: 868802b04b2d32447b21174da0a19e57, type: 3}
+  - {fileID: 8188321757326811293, guid: 360213f130aa6114aa7aaebc71631e33, type: 3}
+  - {fileID: 1964483157477256480, guid: fe33d5d184a97224294bd7d699e8e557, type: 3}
+  - {fileID: 4709012225031454599, guid: 59747b1c7f610b540848fb4052f1f57a, type: 3}
+  - {fileID: 6539462061584297420, guid: cfeca76248ce37e49a7116d422c1fb8d, type: 3}
+  - {fileID: 774622302268407843, guid: acac9548eebfb784482f0dd36bc2cd35, type: 3}
+  - {fileID: 4895867924552557558, guid: 6c859b50a54cf8843bad07b2aefc0e5d, type: 3}
+  - {fileID: 7416826650762630716, guid: 0fef2700e3b15b143b03a7cd20e6423b, type: 3}
+  blockStyle: 0
+  edgePrefabs: []
+  goalPrefab: {fileID: 6959125802335766531, guid: 7559e29868b9e1b48b92d54f8a8d23a4, type: 3}
+  hazardPrefab: {fileID: 0}
+  pitMaterial: {fileID: 2100000, guid: 66177160060d8b34faf5270de2989248, type: 2}
+  ceilingMaterial: {fileID: 0}
+  borderPrefabs:
+  - {fileID: 3236681969517798702, guid: 96da6600580d4004fb2e40396b5b4a96, type: 3}
+  - {fileID: 1851160489943557421, guid: 5e13e9933b54157449ae02c46fe60349, type: 3}
+  - {fileID: 6292597831610619679, guid: 1feafa5ebe2cb6348a8eb1453464970e, type: 3}
+  wallPrefab: {fileID: 0}
+  decor:
+  - {fileID: 509466475480710085, guid: 23c90d828f594704bbbbf74df7644a7e, type: 3}
+  - {fileID: 1469030229873460800, guid: e3b989b7000a5b7469b035bafa7eaed4, type: 3}
+  - {fileID: 6867562235040525544, guid: fd89ede5b8e12894386d54ec74caf739, type: 3}
+  - {fileID: 509466475480710085, guid: 23c90d828f594704bbbbf74df7644a7e, type: 3}
+  - {fileID: 1469030229873460800, guid: e3b989b7000a5b7469b035bafa7eaed4, type: 3}
+  - {fileID: 6867562235040525544, guid: fd89ede5b8e12894386d54ec74caf739, type: 3}
+  - {fileID: 8270323515070712819, guid: ce9af95a19eed564589b78ac55c54ec1, type: 3}
+  - {fileID: 7696724199921458804, guid: f96583f742b41dd4bb131c163ca0767b, type: 3}
+  - {fileID: 7696724199921458804, guid: f96583f742b41dd4bb131c163ca0767b, type: 3}
+  decorPerCell: 2.5

@@ -20,7 +20,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | B gate | 7 nights and Windows build | done | Keys only, no teleports: an editor auto-walker played New Game state, nights 1-7, accident, hospital, credits, main menu with 0 deaths (nights 1-6 in 11-27 s each). Pause, Resume and Restart Night in all 7 nights; Pause during the intro, the fall, the fade and the head grab; Main Menu and Continue (night 5). Build succeeded: 0 errors, 214 MB, Builds/Windows. The exe was not started |
 | S1 | Shared assets and people | done | Editor: 8 of 8 Quaternius people have valid Humanoid avatars; contact sheets of all 14 Npc prefabs in a Mixamo pose, spider, bus, cars, table, tent looked at |
 | S2 | Open areas, items, HUD, auto-player | done | Editor: 500 of 500 seeds valid for each of the N1, N3 and N4 sample parameters, checked again from outside the generator. Play mode: the auto-player finished night 4 with real keys (0 deaths). Collectible and CollectMode compile only, first used in night 4 |
-| N1 | 1977, the park | not done | |
+| N1 | 1977, the park | done | Editor: 500 of 500 seeds valid (25-33 steps, attempts avg 5, max 30). Play mode, real keys, no teleport, start to goal: 17 full runs over the work, 16 seeds, 0 deaths; final version 5 of 5 (seeds 31-35, 33-46 s). Walked into the spider on purpose = death, into a hole = death, back at the start. Spider: longest chase 5.0 s, then searches 2.5 s and gives up. Clown: gap 9 m moving, comes to 1.2-1.4 m when he stands, 0 colliders. Crawling: lowest point of hands 0.4-0.5 cm and knees -0.4 cm. Pause, Pause during death, Restart Night, Main Menu and Continue checked. Goal leads to night 2. 0 errors in the Console |
 | N2 | 1983, the bike | not done | |
 | N3 | 1991, enlistment day | not done | |
 | N4 | 2002, the wedding | not done | |
@@ -49,6 +49,12 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - B3: In closed places (LevelInfo.crowded) the shadow comes closer (hides at 2.8 m), because the corridors never show a farther corner.
 - S1: The three Quaternius women were exported again with the leg bones under Hips (Unity refuses the Humanoid otherwise); their colours are set in Stage11AssetsBuilder. The FBX of the bus has no colours and the traffic light lies on its back: the builders of nights 3 and 7 must colour and turn them.
 - S2: OpenRule.AnyOneSpotBlocked is stricter than the plan: wherever one danger stands (3x3 cells), there is a way around it, not only at points of interest.
+- N1: The baby is our own model and rig (Art/Baby, made by Docs/tools/baby.py with Blender), because Hero_Baby looked like a tiny adult. The Mixamo Crawling clip was measured and not used: on short arms the hands end far from the height of the knees. The crawl, idle, cry and fall clips are made for his proportions, so hands and knees meet the ground.
+- N1: Hands on the head at the end = he sits down and cries (state Agony in Baby.controller).
+- N1: Slower than the plan (0.85 and 1.45 m/s, spider 0.8 and 1.1), map 12 x 20 cells instead of 12 x 16, 4 holes, 8 points. The spider uses the 4 points nearest to the path; with all of them the player almost never met it.
+- N1: A dirt path and lamps show the shortest way, so the level is readable. The proof allows leaving the path anywhere.
+- N1: The clown comes to about 1.3 m beside the baby, not 4 m behind: at 4 m he was behind the camera and nobody would see him. He holds a red balloon.
+- N1: The parents are Leonard and Martha (Mixamo). The X Bot and Y Bot robots are still in Goal_Dad (night 2) and in the hospital.
 
 ## Fallbacks used
 - B1: no clip for falling off the bike, so the rider and the bike tip over together.
@@ -60,17 +66,25 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Quaternius, CC0 (Art/Quaternius, License.txt in each folder): EasyEnemy (Spider), ModularMen (Suit, Swat, Casual, Casual2, Punk), ModularWomen (Formal, Casual, Soldier, changed as noted in the licence file), PublicTransport (Bus, TrafficLight, Bicycle)
 - Kenney, CC0 (Art/Kenney, License.txt in each folder): new pack Cars (21 models); 69 more Furniture, 40 more Nature, 9 more Racing models
 - Prefabs/People: Npc_Clown, SoldierM/F, Guest1-4, Bride, Waiter, Police, Wife, Bully1-3 (built from the Quaternius models by Stage11AssetsBuilder), Materials/People_*
+- Art/Baby: made in the project (License.txt next to it)
+- Art/Mixamo/Anim/Waving.fbx: copy of YBot_Waving.fbx imported as Humanoid
+- Prefabs/Park, Materials/Park_*, Spider_*, Baby_*, TileKits/Kit_Park1977, Prefabs/Mode_Crawl
 
 ## Empty audio slots
 - NightManager: `deathSound`, `fallSound`
 - TransitionEffect: `headPainClip` (empty = the generated beep)
+- Mode_Crawl prefab (CrawlMode): `babyCry`, `clownLaugh`
+- Spider prefab (SpiderBrain): `steps` (loop), `spotted`, `attack`
+- Goal_Parents1977 prefab: AudioSource clip (parents calling, 3D loop)
+- Collectible: `pickup`
 
 ## Assets no longer referenced
 - Art/Mixamo/Characters/YoungMan_Remy.fbx (and textures, materials)
 - Art/Mixamo/Characters/Kid_Timmy.fbx as a character (still needed: its avatar is the source for all animation clips)
+- Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Phase C. New builder: Stage11SystemsBuilder (menu Stage 11 > Build Shared Systems, re-runnable). New test helpers: Scripts/Editor/Stage11Flow.cs (AutoWalk plays the grid nights with real key presses). Holes are ready but set to 0 in all profiles. `objective` in NightProfile is stored but not shown until the HUD exists. Phase 4, 6 and ArtBuilder must not be re-run.
+Night 2 (with S3: LaneGenerator, LaneMover, FollowCam). Builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder. Test helpers: Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness), Stage11Night1Checks, Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

@@ -1,0 +1,2 @@
+Baby.fbx (model and rig) and BabyClips.fbx (BabyCrawl, BabyIdle, BabyCry, BabyFall) were made for this game
+by the script Docs/tools/baby.py with Blender. No third-party data. Free to use in the project.
