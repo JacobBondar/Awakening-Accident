@@ -111,6 +111,8 @@ public static class Stage11Finish
         Log($"PREFS in this editor: {SaveSystem.HasSave} {SaveSystem.SavedNight} {SaveSystem.SavedYear}");
     }
 
+    static void Reload() => EditorUtility.RequestScriptReload(); // אחרי מחיקת Logs/autopilot/enabled: מכבה את ה-Bridge
+
     // Save "<לילה 0-6> <שנה>": השמירה של העורך
     static void Save(string arg) { var p = arg.Split(' '); SaveSystem.Save(int.Parse(p[0]), p[1]); Prefs(); }
 

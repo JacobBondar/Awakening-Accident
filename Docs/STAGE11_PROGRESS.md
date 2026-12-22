@@ -27,9 +27,11 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | N5 | 2014, the traffic jam | done | Editor: 500 of 500 seeds valid, walking only. Collider against visible height: exact on bonnets and roofs, up to 20 cm off on bumpers and spoilers, more at the ends of the trucks. Play mode, auto-player with real keys, no teleport: seeds 2014-2017, sushi, police, drive-off, flash, night 6 (5.4 s after the goal). Police without sushi: 'Still missing: the sushi'. Death by motorbike and by manhole. Jump with keys onto a boot, a roof and off again; no trap between bumpers. Pause in the drive-off (nothing moves), Restart Night, Continue. About 12 ms a frame in the editor with the auto-player, worst 174 ms. 0 Console errors. Not tested: a Windows build |
 | N6 | 2023, the house | done | Editor: 500 of 500 seeds valid (max 9 attempts). Play mode, auto-player with real keys, no teleport: seeds 2023, 7, 101, 102, 103, three memories, both floors by the stairs, couch, head pain, flash, night 7; 49-53 s each. Stairs 5 times up and down: body never goes back or leaves the ground, no camera pull-in over 0.4 m on the steps. Camera inside a wall in 0 frames. Couch refused with a hint before the memories. Kill returns false. Pause while playing and on the couch, Restart Night, Main Menu and Continue. About 13 ms per frame in the editor. 0 errors |
 | N7 | The accident | done | Outside Play: 500/500 traffic seeds valid, simulated drive with frozen hands in blackouts 0 crashes, idle always crashes. Play mode, real key events, no teleport: seeds 7, 11, 2024 to the red light; A, D or nothing held in the finale, the hit always comes; whole chain unskipped to credits and main menu; crash returns to the start of the drive; Pause in all 3 scenes, drive, blackout, crash, asleep, face; Restart; Continue. About 11 ms a frame in the drive while filming |
-| F1 | Full playthrough New Game to credits | not done | |
-| F2 | Continue from every night, several seeds | not done | |
-| F3 | Windows build | not done | |
+| P | Polish after review | done | a) night 6 couch: head pain after 4.0 s, white at 4.7 s (seed 101). b) camera snaps: see decisions, nights 1, 3, 4, 6 before and after. c) night 2 brightness 0.21 to 0.37. d) screenshot of Pause during the intro without the year |
+| F1 | Full playthrough New Game to credits | done | Play mode from MainMenu, Enter on New Game, key events only, no teleport: nights 1-7, hospital, credits, back in the menu after 275 s, save cleared. Nights 1, 7 and the ending at 1x with the vignettes not skipped, nights 2-6 at 2x. One death (night 5, motorbike), returned and finished. 0 errors |
+| F2 | Continue from every night, several seeds | done | Nights 1-7, each: started (saves), Esc, Main Menu, Continue, Pause (clock and camera frozen), Resume, Restart Night, all by keys. Night 7 was in the vignettes for this. Seeds finished by the bot, besides the profile seed: N1 4001-4005, N2 4001-4004, N3 4001-4005, N4 4001-4005 (1 death on 4004), N5 4001-4008 (4 deaths at 2x, 0 at 1x), N6 101 and 4001-4008, N7 4001-4004. Editor: 1000 of 1000 seeds valid for each of the 7 nights |
+| F1/F2 bot fixes | | | Night 3 seed 4005 and night 6 seed 4004 first failed because of the bot (undecided in front of a patrol; standing in a corner that the grid calls closed). Fixed in Stage11AutoPlayer, both seeds then finished |
+| F3 | Windows build | done | Builds/Windows, 199.2 MB, 0 errors, 0 warnings, 23.12.2026 01:15. The exe was started 8 times in a 1280x720 window: the menu for 25 s, and each of the 7 nights from a save for 20 s with a screenshot. No exception, shader message or missing asset in the logs, 56-130 fps. Night 7 was seen only in the vignettes. No keys were pressed in the exe |
 
 ## Decisions log
 - Testing runs through `Assets/_Project/Editor/AutopilotBridge.cs` (editor only, active only if the git-ignored file `Logs/autopilot/enabled` exists). Unity is driven in the background.
@@ -112,6 +114,12 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 
 - P.c Night 2: warmer and stronger light, brighter ambient, fog and exposure, weaker pink filter (Night2_80s, Night2_80s_Volume and the builder). Mean brightness 0.21 to 0.37.
 
+- F: SmokeTest.cs: only with the switch `-smoketest <seconds> <png>` the exe continues from its save, takes a screenshot and quits. Without it nothing changes.
+- F: Editor and exe do not share the save: HKCU\Software\Unity\UnityEditor\DefaultCompany\AwakeningAccident and HKCU\Software\DefaultCompany\AwakeningAccident. The exe had no save before the smoke test and has none now.
+- F: Quaternius added to Credits.txt. The team names there are still placeholders.
+- F: Every night has a fixed seed in its NightProfile, so every new game has the same levels.
+- F: Checks: Stage11Finish (Full, Menus, Drives, Prefs, Exe), Stage11Camera (Watch, Spin), Stage11Night6Checks.Map.
+
 ## Fallbacks used
 - N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
@@ -122,7 +130,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - N6: Baseball glove, photo, bottle, stairs, windows, doors and lamps are built in code from simple shapes. The son is Hero_Casual in a grey shirt, 1.62 m.
 
 ## Assets added
-- Mixamo clips (Art/Mixamo/Anim): Agony, FallingDown (used); Crawling, Driving, Drinking, Salute, Dancing, Clapping (imported for Phase C)
+- Mixamo, free for use in games (Art/Mixamo/License.txt): clips Agony, FallingDown, Drinking, Salute, Dancing, Clapping; Crawling and Driving are not used
 - Materials/Pit_Dark.mat (made in the project)
 - Quaternius, CC0 (Art/Quaternius, License.txt in each folder): EasyEnemy (Spider), ModularMen (Suit, Swat, Casual, Casual2, Punk), ModularWomen (Formal, Casual, Soldier, changed as noted in the licence file), PublicTransport (Bus, TrafficLight, Bicycle)
 - Kenney, CC0 (Art/Kenney, License.txt in each folder): new pack Cars (21 models); 69 more Furniture, 40 more Nature, 9 more Racing models
@@ -141,6 +149,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Mode_Drive prefab (DriveMode): `carEngine` (loop), `blackoutBreath`, `trafficHorn`, `carHit`; Road_Crossing prefab (RedLight): `brakeScreech`, `horn` (empty = the generated horn), `crashHit`; `sound` on Vignette_Office, Vignette_Bar, Vignette_CarPark. Build Night 7 clears them: assign after the last build
 - Mode_Enlist prefab (EnlistMode): `soldierShout`, `busEngine` (3D loop), `busHorn`
 - NightManager: `deathSound`, `fallSound`
+- NightProfile assets (all 7, Assets/_Project/Nights): `music`, `ambience`
+- Player in Game.unity (Footsteps): `clips`
 - TransitionEffect: `headPainClip` (empty = the generated beep)
 - Mode_Crawl prefab (CrawlMode): `babyCry`, `clownLaugh`
 - Spider prefab (SpiderBrain): `steps` (loop), `spotted`, `attack`
@@ -160,10 +170,12 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Night 4: TileKits/Kit_City, Prefabs/Art/Goal_Friend, Hazard_Passerby, building-a, building-b, building-c, building-d, building-e, building-f, building-g, building-h, building-i, building-j, building-k, building-l, building-m, building-n
 - Night 5: TileKits/Kit_Office, Prefabs/Art/Goal_LitDoor, Hazard_CartWorker, Office_Cubicle, Office_Wall, Office_Window
 - Night 6: TileKits/Kit_Suburb, Prefabs/Art/Goal_Car, Hazard_Scooter, Suburb_FencedTree, building-type-i to building-type-o
-- Night 7: Prefabs/Level_Accident, AccidentSequence (only its MakeHorn is used), Settings/Night7_Accident_Volume, clips Driving and Drinking
+- Night 7: Prefabs/Level_Accident, AccidentSequence (only its MakeHorn is used), Settings/Night7_Accident_Volume, clips Driving and Crawling
 
 ## Notes for a resumed run
 - Jacob's save before testing: night index 5 (2023). Restore it at the end (`AA_LastNight`=5, `AA_LastYear`=2023).
 
 ## Next step
-Finish (spec section 9). Night 7: Stage11Night7Builder (scene layout in Stage11Night7Sets), checks in Stage11Drive (Seeds, Seed, Play, Pauses, Film, Frames, Now, Skip). Earlier builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder and Stage11Night5Builder (both with Stage11Props), Stage11Night6Builder. Test helpers: Stage11Night6Checks (Seeds, Info, Stairs, Tour, GoTo, GoCouch, Moments, PauseEnd, Views, Shadow, Status), Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night5Checks (Seeds, Surface, GoTo, WalkTo, Views, Moments, Watch, PauseEnd, LookBack, Status), Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.
+Jacob plays it (editor or Builds/Windows), then pushes `stage-11-nights`. Nothing was pushed. To use the test bridge again create the empty file Logs/autopilot/enabled and let Unity recompile.
+
+For developers: Night 7: Stage11Night7Builder (scene layout in Stage11Night7Sets), checks in Stage11Drive (Seeds, Seed, Play, Pauses, Film, Frames, Now, Skip). Earlier builders: Stage11AssetsBuilder, Stage11SystemsBuilder (Build HUD), Stage11Night1Builder, Stage11Night2Builder, Stage11Night3Builder, Stage11Night4Builder and Stage11Night5Builder (both with Stage11Props), Stage11Night6Builder. Test helpers: Stage11Night6Checks (Seeds, Info, Stairs, Tour, GoTo, GoCouch, Moments, PauseEnd, Views, Shadow, Status), Stage11AutoPlayer (Run, Play, Batch, Meet, Seeds, Brightness; plays lane nights too), Stage11Lanes (SeedStats, Idle, Shots, Moments, Now), Stage11Night1Checks, Stage11Night5Checks (Seeds, Surface, GoTo, WalkTo, Views, Moments, Watch, PauseEnd, LookBack, Status), Stage11Night4Checks (Seeds, GoTo, WalkTo, Views, Moments, CamWatch, Status), Stage11Night3Checks (Views, Moments, State, Feet, Camera), Stage11Flow. Phase 4, 6 and ArtBuilder must not be re-run.

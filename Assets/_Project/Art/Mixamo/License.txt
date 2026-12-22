@@ -1,0 +1,4 @@
+Source: https://www.mixamo.com (Adobe). Characters and animation clips in this folder.
+Mixamo offers its characters and animations free of charge for use in games and other projects,
+as part of the project. The raw files may not be sold or shared on their own.
+Mixamo does not supply a licence file, so this note was written for the project. Terms: see the Mixamo FAQ on helpx.adobe.com.
