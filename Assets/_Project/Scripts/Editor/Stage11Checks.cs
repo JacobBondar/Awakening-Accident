@@ -119,7 +119,7 @@ public static class Stage11Checks
                 Log($"{label} night {Nm.CurrentNight + 1} frames {n} moved {Vector3.Distance(startPos, Player.position):0.0}m | rootGap {roots.Average() * 100f:0.0}cm | " +
                     $"sole cm min {S(0)} p10 {S(10)} med {S(50)} max {S(100)} | ankleSide/h max {side:0.000} avg {sideSum / Mathf.Max(1, n):0.000} footYaw {yaw:0} | " +
                     $"cam dist {minDist:0.00}-{maxDist:0.00} maxDelta {maxD:0.000} camMove-playerMove {maxCam:0.000} inside {inside} | " +
-                    $"jumps {takeoffs} entries {entries} groundedInJump {groundedJumpFrames} {string.Join(" ", evt.Take(12))}");
+                    $"jumps {takeoffs} entries {entries} groundedInJump {groundedJumpFrames} {string.Join(" ", evt.Take(24))}");
                 Object.Destroy(go);
                 return;
             }
@@ -129,6 +129,8 @@ public static class Stage11Checks
             roots.Add(Player.position.y - ground);
             soles.Add(Lowest(anim) - Player.position.y + (air ? 0f : Player.position.y - ground));
 
+            if (label.StartsWith("arc") && tpc.Airborne && takeoffs < 2 && n % 4 == 0)
+                evt.Add($"[{(Player.position.y - ground) * 100f:0}:{(Lowest(anim) - Player.position.y) * 100f:0}:{(anim.GetBoneTransform(HumanBodyBones.Hips).position.y - Player.position.y) * 100f:0}]");
             if (anim.isHuman)
                 foreach (var (hip, foot, toe) in new[] {
                     (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes),
@@ -205,5 +207,22 @@ public static class Stage11Checks
         RenderTexture.active = rt;
         into.ReadPixels(new Rect(0, 0, w, h), x, y);
         RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
+    }
+
+    // מודד בקליפ הקפיצה את גובה האגן וכפות הרגליים לאורך הזמן (מחוץ ל-Play)
+    static void JumpClip(string step)
+    {
+        var clip = Stage11AnimBuilder.Clip("Jump");
+        var go = (GameObject)Object.Instantiate(UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Mixamo/Characters/Kid_Timmy.fbx"));
+        var a = go.GetComponent<Animator>();
+        var sb = new System.Text.StringBuilder($"fps {clip.frameRate} len {clip.length:0.00} ");
+        for (int f = 0; f <= Mathf.RoundToInt(clip.length * clip.frameRate); f += int.Parse(step))
+        {
+            clip.SampleAnimation(go, f / clip.frameRate);
+            float l = a.GetBoneTransform(HumanBodyBones.LeftToes).position.y, r = a.GetBoneTransform(HumanBodyBones.RightToes).position.y;
+            sb.Append($"{f}:{a.GetBoneTransform(HumanBodyBones.Hips).position.y:0.00}/{l:0.00}/{r:0.00} ");
+        }
+        Object.DestroyImmediate(go);
+        Log(sb.ToString());
     }
 }

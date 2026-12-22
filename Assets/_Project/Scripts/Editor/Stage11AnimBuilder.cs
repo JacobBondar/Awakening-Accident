@@ -20,7 +20,9 @@ public static class Stage11AnimBuilder
         ImportClip("Walking", true, true);
         ImportClip("Running", true, true);
         ImportClip("SittingIdle", true, true);
-        ImportClip("Jump", false, true);
+        // הקליפ המלא (0-78) כולל הכנה והתאוששות. לוקחים רק את האוויר: ניתוק בפריים 24, נחיתה ב-40 (נמדד ב-Stage11Checks.JumpClip).
+        // bakeY = false: העלייה מגיעה מהפיזיקה, לא מהקליפ
+        ImportClip("Jump", false, false, 24f, 40f);
         BuildController();
         AssetDatabase.SaveAssets();
         Debug.Log("Stage 11 animations built");
@@ -45,6 +47,7 @@ public static class Stage11AnimBuilder
             c.lockRootPositionXZ = true;
             c.keepOriginalOrientation = true;
             c.keepOriginalPositionY = true;
+            c.heightFromFeet = false;
             c.keepOriginalPositionXZ = true;
             if (first >= 0f) c.firstFrame = first;
             if (last >= 0f) c.lastFrame = last;
@@ -60,8 +63,37 @@ public static class Stage11AnimBuilder
     static void BuildController()
     {
         var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-        var states = ctrl.layers[0].stateMachine.states.Select(s => s.state).ToArray();
-        states.First(s => s.name == "Locomotion").iKOnFeet = true;
+        Param(ctrl, "Airborne", AnimatorControllerParameterType.Bool);
+        Param(ctrl, "JumpTime", AnimatorControllerParameterType.Float);
+
+        var sm = ctrl.layers[0].stateMachine;
+        var states = sm.states.Select(s => s.state).ToArray();
+        var loco = states.First(s => s.name == "Locomotion");
+        var jump = states.First(s => s.name == "Jump");
+        loco.iKOnFeet = true;
+
+        jump.iKOnFeet = true;
+        jump.timeParameterActive = true;
+        jump.timeParameter = "JumpTime";
+
+        foreach (var t in sm.anyStateTransitions) sm.RemoveAnyStateTransition(t);
+        foreach (var t in jump.transitions) jump.RemoveTransition(t);
+        foreach (var t in loco.transitions.Where(t => t.destinationState == jump).ToArray()) loco.RemoveTransition(t);
+        var up = loco.AddTransition(jump);
+        up.AddCondition(AnimatorConditionMode.If, 0, "Airborne");
+        up.AddCondition(AnimatorConditionMode.IfNot, 0, "Riding");
+        up.hasExitTime = false; up.hasFixedDuration = true; up.duration = 0.05f;
+        var down = jump.AddTransition(loco);
+        down.AddCondition(AnimatorConditionMode.IfNot, 0, "Airborne");
+        down.hasExitTime = false; down.hasFixedDuration = true; down.duration = 0.12f;
+        down.interruptionSource = TransitionInterruptionSource.Destination; // קפיצה מיד אחרי נחיתה לא מחכה לסוף המעבר
+
+        foreach (var p in ctrl.parameters.Where(p => p.name == "Jump").ToArray()) ctrl.RemoveParameter(p);
         EditorUtility.SetDirty(ctrl);
+    }
+
+    static void Param(AnimatorController ctrl, string name, AnimatorControllerParameterType type)
+    {
+        if (ctrl.parameters.All(p => p.name != name)) ctrl.AddParameter(name, type);
     }
 }

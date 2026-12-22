@@ -8,7 +8,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 | A2 | Colliders match what is visible | not done | |
 | A3 | Camera jumps near bushes and trees | not done | |
 | A4 | Camera zoom while jumping indoors | not done | |
-| A5 | Jump animation | not done | |
+| A5 | Jump animation | done | Play mode night 3, per-frame trace: single, 10 presses in a row, walking, running. Before: 5 jumps gave 2 Jump states and 50-95 frames of Jump after landing. After: 1 entry per jump (5/5), entry on takeoff, exit 0.02-0.03 s after landing. Falling off an edge not tested (no edges in the levels yet) |
 | A6 | Run animation legs | done | Play mode, run strip from behind and side; foot yaw 179 to 22 deg, ankle offset 0.086 to 0.036 of height (night 3) |
 | A7 | Night 3 wall flicker | not done | |
 | A8 | Same person at every age | not done | |
@@ -32,6 +32,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - `MainMenu` was open with unsaved changes at the start. They were only automatic layout/TMP values, so they were not saved.
 - A6: The clips had no skin, so Unity used an animation pose as T-pose. All clips now copy the avatar of Kid_Timmy (Stage11AnimBuilder.ImportClip). New clips must be downloaded for Timmy without skin.
 - A1: The gap was the 0.08 m CharacterController skin width. Skin is now 0.02 and the capsule is raised by it. With the fixed clips no per-model footOffset was needed, so that field was not added.
+- A5: Trigger replaced by Airborne + JumpTime (state motion time follows the physics). Clip trimmed to frames 24-40 (air part), height not baked.
 
 ## Fallbacks used
 (none yet)

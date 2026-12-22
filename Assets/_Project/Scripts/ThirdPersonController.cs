@@ -27,16 +27,26 @@ public class ThirdPersonController : MonoBehaviour
 
     static readonly int SpeedId = Animator.StringToHash("Speed");
     static readonly int GroundedId = Animator.StringToHash("Grounded");
-    static readonly int JumpId = Animator.StringToHash("Jump");
+    static readonly int AirborneId = Animator.StringToHash("Airborne");
+    static readonly int JumpTimeId = Animator.StringToHash("JumpTime");
+
+    const float CoyoteTime = 0.1f;      // אפשר לקפוץ עד 0.1 שנ' אחרי ירידה מקצה
+    const float JumpBuffer = 0.12f;     // לחיצה מעט לפני הנחיתה נחשבת
+    const float EdgeFallDelay = 0.12f;  // ירידה ממדרגה קטנה לא מפעילה את אנימציית הנפילה
 
     CharacterController cc;
     float speed, verticalVelocity, turnVelocity;
+    float ungroundedFor, jumpPressedFor = 99f, takeoffVelocity = 1f;
+
+    // באוויר (קפיצה או נפילה). מניע את מצב Jump ב-Animator, ולכן אין Trigger שיכול להיתקע
+    public bool Airborne { get; private set; }
 
     void Awake() => cc = GetComponent<CharacterController>();
 
     void OnEnable()
     {
         speed = 0f;
+        jumpPressedFor = 99f;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -70,23 +80,41 @@ public class ThirdPersonController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        bool grounded = cc.isGrounded;
-        if (grounded)
+        jumpPressedFor = kb.spaceKey.wasPressedThisFrame ? 0f : jumpPressedFor + Time.deltaTime;
+        if (cc.isGrounded)
         {
+            ungroundedFor = 0f;
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (jumpHeight > 0f && kb.spaceKey.wasPressedThisFrame)
-            {
-                verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                if (animator) animator.SetTrigger(JumpId);
-            }
         }
+        else ungroundedFor += Time.deltaTime;
+
+        if (jumpHeight > 0f && !Airborne && jumpPressedFor <= JumpBuffer && ungroundedFor <= CoyoteTime)
+        {
+            verticalVelocity = takeoffVelocity = JumpVelocity(jumpHeight);
+            Airborne = true;
+            jumpPressedFor = 99f;
+        }
+        else if (!Airborne && ungroundedFor > EdgeFallDelay)
+        {
+            Airborne = true; // נפילה מקצה: האנימציה מתחילה מאמצע הקפיצה
+            takeoffVelocity = JumpVelocity(Mathf.Max(0.6f, jumpHeight));
+        }
+
         verticalVelocity += gravity * Time.deltaTime;
-        cc.Move((transform.forward * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+        var hit = cc.Move((transform.forward * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
+        if ((hit & CollisionFlags.Above) != 0) verticalVelocity = Mathf.Min(verticalVelocity, 0f);
+        if (cc.isGrounded && verticalVelocity <= 0f) Airborne = false;
 
         if (animator)
         {
             animator.SetFloat(SpeedId, speed);
-            animator.SetBool(GroundedId, grounded);
+            animator.SetBool(GroundedId, cc.isGrounded);
+            animator.SetBool(AirborneId, Airborne);
+            // הזמן בקליפ נקבע לפי הפיזיקה: 0 = ניתוק, 0.5 = השיא, 1 = נחיתה באותו גובה
+            if (Airborne)
+                animator.SetFloat(JumpTimeId, Mathf.Clamp((takeoffVelocity - verticalVelocity) / (2f * takeoffVelocity), 0f, 0.95f));
         }
     }
+
+    float JumpVelocity(float height) => Mathf.Sqrt(height * -2f * gravity);
 }
