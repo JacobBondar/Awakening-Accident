@@ -43,34 +43,37 @@ public class ThirdPersonController : MonoBehaviour
 
     void Awake() => cc = GetComponent<CharacterController>();
 
-    void OnEnable()
+    // false = לא קוראים מקשים, אבל הכבידה ממשיכה והדמות נעצרת ונוחתת. NightMode ו-Pause משנים רק את זה
+    public bool InputEnabled { get; set; }
+
+    // אחרי הצבה במקום חדש: עומד, בלי מהירות ובלי קפיצה שמורה
+    public void ResetMotion()
     {
-        speed = 0f;
+        speed = verticalVelocity = turnVelocity = ungroundedFor = 0f;
         jumpPressedFor = 99f;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        Airborne = false;
     }
 
     void OnDisable()
     {
         speed = 0f;
-        if (animator) animator.SetFloat(SpeedId, 0f); // בזמן מעבר/פתיחה הדמות עומדת
+        if (animator) animator.SetFloat(SpeedId, 0f);
     }
 
     void Update()
     {
         var kb = Keyboard.current;
-        if (kb == null) return;
+        if (kb == null || !cc.enabled || Time.deltaTime <= 0f) return; // Pause: לא נוגעים בכלום
 
         Vector2 input = Vector2.zero;
-        if (kb.wKey.isPressed) input.y += 1;
-        if (kb.sKey.isPressed) input.y -= 1;
-        if (kb.dKey.isPressed) input.x += 1;
-        if (kb.aKey.isPressed) input.x -= 1;
+        if (InputEnabled && kb.wKey.isPressed) input.y += 1;
+        if (InputEnabled && kb.sKey.isPressed) input.y -= 1;
+        if (InputEnabled && kb.dKey.isPressed) input.x += 1;
+        if (InputEnabled && kb.aKey.isPressed) input.x -= 1;
         input = Vector2.ClampMagnitude(input, 1f);
 
         float target = input == Vector2.zero ? 0f : (kb.leftShiftKey.isPressed ? sprintSpeed : moveSpeed) * input.magnitude;
-        speed = Mathf.Lerp(speed, target, Time.deltaTime * speedChangeRate);
+        speed = Mathf.Lerp(speed, target, Time.deltaTime * (InputEnabled ? speedChangeRate : Mathf.Max(speedChangeRate, 10f)));
 
         if (input.sqrMagnitude > 0.01f)
         {
@@ -80,13 +83,19 @@ public class ThirdPersonController : MonoBehaviour
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        jumpPressedFor = kb.spaceKey.wasPressedThisFrame ? 0f : jumpPressedFor + Time.deltaTime;
+        jumpPressedFor = InputEnabled && kb.spaceKey.wasPressedThisFrame ? 0f : jumpPressedFor + Time.deltaTime;
         if (cc.isGrounded)
         {
             ungroundedFor = 0f;
-            if (verticalVelocity < 0f) verticalVelocity = -2f;
+            if (verticalVelocity < 0f) verticalVelocity = -(2f + speed); // נצמד למדרגות ולשיפועים גם בריצה
         }
-        else ungroundedFor += Time.deltaTime;
+        else
+        {
+            // ירידה מקצה גבוה: מתחילים ליפול לאט, בלי הדחיפה למטה של ההצמדה
+            if (ungroundedFor == 0f && verticalVelocity < -2f && !Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, 0.5f, ~(1 << gameObject.layer), QueryTriggerInteraction.Ignore))
+                verticalVelocity = -2f;
+            ungroundedFor += Time.deltaTime;
+        }
 
         if (jumpHeight > 0f && !Airborne && jumpPressedFor <= JumpBuffer && ungroundedFor <= CoyoteTime)
         {

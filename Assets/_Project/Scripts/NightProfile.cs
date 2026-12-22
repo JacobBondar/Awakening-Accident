@@ -6,12 +6,15 @@ public class NightProfile : ScriptableObject
 {
     public string yearLabel = "1977";
     public VolumeProfile volumeProfile;
+    public NightMode modePrefab;            // ריק = WalkMode
+    public string objective;                // שורת מטרה בתחילת הלילה. ריק = בלי
 
     [Header("Atmosphere")]
     public Color fogColor = new Color(0.2f, 0.15f, 0.1f);
     [Range(0f, 0.2f)] public float fogDensity = 0.05f;
     public Color lightColor = new Color(1f, 0.85f, 0.65f);
     public float lightIntensity = 0.6f;
+    public Color ambient = new Color(0f, 0f, 0f, 0f); // אור סביבה אחיד. Alpha 0 = נשאר של הסצנה
 
     [Header("Player")]
     public float eyeHeight = 1.4f;      // לא בשימוש מאז שלב 4 (גוף שלישי). נשאר כדי לא לשבור נכסים קיימים

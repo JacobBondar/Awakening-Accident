@@ -30,39 +30,86 @@ public class NightManager : MonoBehaviour
     Transform spawnPoint;
     LevelInfo currentLevel;
     ShadowFigure shadow;
+    NightMode mode;
     bool busy;
+    AmbientMode sceneAmbientMode;
+    Color sceneAmbient;
 
-    void Awake() => Instance = this;
+    // בדיקות: seed אחר בלי לגעת בנכס של הלילה
+    public static int? TestSeed;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => TestSeed = null;
+
+    void Awake()
+    {
+        Instance = this;
+        sceneAmbientMode = RenderSettings.ambientMode;
+        sceneAmbient = RenderSettings.ambientLight;
+    }
+
     void OnDestroy() { if (Instance == this) Instance = null; }
-    void Start() => StartCoroutine(LoadNight(Mathf.Clamp(GameSession.StartNight, 0, nights.Length - 1)));
 
-    // בשביל תפריט ה-Pause (שלב 2)
+    void Start()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        StartCoroutine(LoadNight(Mathf.Clamp(GameSession.StartNight, 0, nights.Length - 1)));
+    }
+
     public int CurrentNight => current;
-    public bool IsInputOn => fpc != null && fpc.enabled;
+    public NightProfile Profile => nights[current];
+    public int Seed => TestSeed ?? nights[current].seed;
+    public NightMode Mode => mode;
+    public LevelInfo Level => currentLevel;
+    public ThirdPersonController Controller => fpc;
+    public float PlayerSpeed => mode != null ? mode.Speed : 0f;
     public bool Busy => busy;
+
+    // בשביל PauseMenu: שומרים את מצב התנועה והמצלמה בנפרד ומחזירים בדיוק אותו
+    public bool IsInputOn => mode != null && mode.MoveOn;
+    public bool IsLookOn => mode != null && mode.LookOn;
+
+    // עוצר או מחזיר את הקלט של השחקן (תנועה ומצלמה)
+    public void SetPlayerInput(bool on) => SetPlayerInput(on, on);
+
+    public void SetPlayerInput(bool move, bool look)
+    {
+        if (mode == null) return;
+        mode.MoveOn = move;
+        mode.LookOn = look;
+        if (!move) return;
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
 
     public void Respawn()
     {
         if (busy) return;
         PlacePlayer();
+        mode.OnRespawn();
         if (shadow != null) shadow.Reappear(); // הצל חוזר למרחק שלו לפני השחקן, עם Fade
     }
 
-    public void CompleteNight()
+    // false = עסוק (פתיחה, מוות, סוף) או שהלילה עוד לא מוכן להסתיים
+    public bool CompleteNight()
     {
-        if (!busy) StartCoroutine(NextNight());
+        if (busy || mode == null || !mode.CanComplete) return false;
+        busy = true;
+        StartCoroutine(NextNight());
+        return true;
     }
 
     IEnumerator NextNight()
     {
-        busy = true;
-        fpc.enabled = false;
-        cam.inputEnabled = false;
+        SetPlayerInput(false);
+        yield return mode.BeforeEnd();
         // בליל 7 המסך כבר שחור אחרי הקו השטוח: לא מהבהבים לבן מעליו
         if (!transition.Covered) yield return transition.FlashIn();
 
         if (current + 1 >= nights.Length)
         {
+            RemoveMode(); // שלא יילחם עם הסוף על המצלמה
             PlayEnding();
             yield break;
         }
@@ -90,21 +137,6 @@ public class NightManager : MonoBehaviour
     public IntroSequence Intro => intro;
     public bool Riding { get; private set; } // הלילה הנוכחי על אופניים: אין צעדים
 
-    // עוצר או מחזיר את הקלט של השחקן (תנועה ומצלמה)
-    public void SetPlayerInput(bool on)
-    {
-        fpc.enabled = on;
-        cam.inputEnabled = on;
-    }
-
-    // בשביל PauseMenu: שומרים את מצב התנועה והמצלמה בנפרד ומחזירים בדיוק אותו
-    public bool IsLookOn => cam != null && cam.inputEnabled;
-    public void SetPlayerInput(bool move, bool look)
-    {
-        fpc.enabled = move;
-        cam.inputEnabled = look;
-    }
-
     // עותק שחור של הדמות של הלילה, עומד במקום (בלי ShadowFigure). בליל 7 הרצף שולט בו
     public GameObject CreateShadowCopy(Transform parent)
     {
@@ -118,40 +150,77 @@ public class NightManager : MonoBehaviour
         NightProfile night = nights[index];
         SaveSystem.Save(index, night.yearLabel);
         Debug.Log($"[Save] Saved night {index} ({night.yearLabel})");
-        fpc.enabled = false;
-        cam.inputEnabled = false;
 
         intro.CloseEyes();   // עיניים סגורות מתחת להבזק
         transition.Clear();  // מורידים את הלבן ונשאר שחור
+
+        RemoveMode();
+        ClearLevel();
+        CreateMode(night);
+        SetPlayerInput(false);
 
         ApplyLook(night);
         if (music != null) music.PlayNight(night); // crossfade של 2 שנ'. קליפ ריק = שקט
         ApplyCharacter(night);
         ApplyMovement(night);
         ApplyCamera(night);
-        BuildLevel(night);
+        currentLevel = mode.BuildLevel(levelRoot);
+        if (currentLevel == null) yield break;
+        spawnPoint = currentLevel.spawnPoint;
         PlacePlayer();       // כולל cam.SnapBehind
+        mode.OnLevelReady(currentLevel);
         SpawnShadow(night);  // בלתי נראה עד שהעיניים נפתחות
 
         // פתיחה בגוף שלישי: המצלמה צמודה לראש, ונסוגה כשהעיניים נפתחות
-        cam.zoom = 0.08f;
-        cam.inputEnabled = false;
-        bool introDone = false, zoomDone = false;
+        bool introDone = false, zoomDone = mode.OwnsCamera;
+        cam.zoom = zoomDone ? 1f : 0.08f;
         StartCoroutine(Run(intro.Play(night.yearLabel), () => introDone = true));
         yield return new WaitForSeconds(intro.TextSeconds);
-        StartCoroutine(Run(cam.WakeZoom(1.8f), () => zoomDone = true));
+        if (!zoomDone) StartCoroutine(Run(cam.WakeZoom(1.8f), () => zoomDone = true));
         yield return new WaitUntil(() => introDone && zoomDone);
+        yield return mode.Opening();
 
-        cam.inputEnabled = true;
-        fpc.enabled = true;
+        SetPlayerInput(true);
         if (shadow != null) shadow.Show();
         busy = false;
+        mode.OnStarted();
     }
 
     static IEnumerator Run(IEnumerator routine, System.Action done)
     {
         yield return routine;
         done();
+    }
+
+    void CreateMode(NightProfile night)
+    {
+        mode = night.modePrefab != null
+            ? Instantiate(night.modePrefab, transform)
+            : new GameObject(nameof(WalkMode)).AddComponent<WalkMode>();
+        mode.transform.SetParent(transform, false);
+        mode.Bind(this, night);
+        cam.enabled = !mode.OwnsCamera;
+    }
+
+    void RemoveMode()
+    {
+        if (mode == null) return;
+        SetPlayerInput(false);
+        mode.gameObject.SetActive(false);
+        Destroy(mode.gameObject);
+        mode = null;
+    }
+
+    // כיבוי לפני Destroy: המחיקה קורית רק בסוף הפריים, והקוליידרים הישנים צריכים להיעלם מיד
+    void ClearLevel()
+    {
+        foreach (Transform child in levelRoot)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
+        currentLevel = null;
+        shadow = null;
     }
 
     void ApplyLook(NightProfile night)
@@ -162,10 +231,44 @@ public class NightManager : MonoBehaviour
         RenderSettings.fogDensity = night.fogDensity;
         sun.color = night.lightColor;
         sun.intensity = night.lightIntensity;
+        bool flat = night.ambient.a > 0f;
+        RenderSettings.ambientMode = flat ? AmbientMode.Flat : sceneAmbientMode;
+        RenderSettings.ambientLight = flat ? night.ambient : sceneAmbient;
     }
 
-    // מוחק את הדמות הקודמת, מייצר את הדמות של הלילה בגובה characterHeight, ומחבר אנימציות (ואופניים אם יש)
+    // הדמות של הלילה, ואופניים אם יש
     void ApplyCharacter(NightProfile night)
+    {
+        ClearVisual();
+        Riding = false;
+        if (night.characterPrefab == null) return;
+        var anim = SetCharacter(night.characterPrefab, night.characterHeight, night.shirtMaterial);
+
+        Riding = night.vehiclePrefab != null;
+        if (Riding)
+        {
+            var bike = Instantiate(night.vehiclePrefab, visual);
+            bike.name = night.vehiclePrefab.name;
+            bike.transform.localPosition = Vector3.zero;
+            bike.transform.localRotation = Quaternion.identity;
+            if (bike.TryGetComponent(out BikeRig rig)) anim.gameObject.AddComponent<HeroIK>().Ride(rig, night.characterHeight);
+        }
+        anim.SetBool(RidingId, Riding);
+    }
+
+    // מחליף את הגוף של השחקן (גם באמצע לילה: החליפה בחתונה). shirt = חומר לחולצה, ריק = של ה-prefab
+    public Animator SetCharacter(GameObject prefab, float height, Material shirt = null)
+    {
+        ClearVisual();
+        var character = CharacterFactory.Spawn(prefab, visual, height, locomotion, out Animator anim);
+        if (shirt != null)
+            foreach (var r in character.GetComponentsInChildren<Renderer>())
+                if (r.name.Contains("Shirt")) r.sharedMaterial = shirt;
+        fpc.Animator = anim;
+        return anim;
+    }
+
+    void ClearVisual()
     {
         for (int i = visual.childCount - 1; i >= 0; i--)
         {
@@ -175,53 +278,6 @@ public class NightManager : MonoBehaviour
             Destroy(old);
         }
         fpc.Animator = null;
-        Riding = false;
-        if (night.characterPrefab == null) return;
-
-        var character = Instantiate(night.characterPrefab, visual);
-        character.name = night.characterPrefab.name;
-        character.transform.localPosition = Vector3.zero;
-        character.transform.localRotation = Quaternion.identity;
-        character.transform.localScale = Vector3.one;
-
-        float height = RendererHeight(character);
-        if (height > 0.001f)
-            character.transform.localScale = Vector3.one * (night.characterHeight / height);
-
-        if (night.shirtMaterial != null)
-            foreach (var r in character.GetComponentsInChildren<Renderer>())
-                if (r.name.Contains("Shirt")) r.sharedMaterial = night.shirtMaterial;
-
-        foreach (var c in character.GetComponentsInChildren<Collider>()) Destroy(c);
-
-        if (!character.TryGetComponent(out Animator anim))
-            anim = character.GetComponentInChildren<Animator>();
-        if (anim == null) anim = character.AddComponent<Animator>();
-        anim.runtimeAnimatorController = locomotion;
-        anim.applyRootMotion = false;
-        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-
-        bool riding = night.vehiclePrefab != null;
-        Riding = riding;
-        if (riding)
-        {
-            var bike = Instantiate(night.vehiclePrefab, visual);
-            bike.name = night.vehiclePrefab.name;
-            bike.transform.localPosition = Vector3.zero;
-            bike.transform.localRotation = Quaternion.identity;
-            if (bike.TryGetComponent(out BikeRig rig)) anim.gameObject.AddComponent<HeroIK>().Ride(rig, night.characterHeight);
-        }
-        if (locomotion != null) anim.SetBool(RidingId, riding);
-        fpc.Animator = anim;
-    }
-
-    static float RendererHeight(GameObject go)
-    {
-        var rs = go.GetComponentsInChildren<Renderer>();
-        if (rs.Length == 0) return 0f;
-        var b = rs[0].bounds;
-        foreach (var r in rs) b.Encapsulate(r.bounds);
-        return b.size.y;
     }
 
     const float SkinWidth = 0.02f;
@@ -235,13 +291,19 @@ public class NightManager : MonoBehaviour
         fpc.JumpHeight = night.jumpHeight;
 
         float h = night.characterHeight;
-        player.height = h;
-        player.radius = Mathf.Min(0.4f, h * 0.25f);
+        SetBody(h, Mathf.Min(0.4f, h * 0.25f), h * 0.9f);
+    }
+
+    // מידות הקפסולה וגובה המצלמה מעל הקרקע (תינוק זוחל, אופניים, מכונית)
+    public void SetBody(float height, float radius, float cameraHeight)
+    {
+        player.height = height;
+        player.radius = radius;
         // ה-CharacterController נעצר skinWidth מעל הקרקע. מרימים את הקפסולה באותו מרחק, כדי שהשורש (והרגליים) ייגעו בקרקע
         player.skinWidth = SkinWidth;
         player.minMoveDistance = 0f;
-        player.center = new Vector3(0, h / 2f + SkinWidth, 0);
-        fpc.CameraTarget.localPosition = new Vector3(0, h * 0.9f, 0);
+        player.center = new Vector3(0, height / 2f + SkinWidth, 0);
+        fpc.CameraTarget.localPosition = new Vector3(0, cameraHeight, 0);
     }
 
     void ApplyCamera(NightProfile night)
@@ -255,28 +317,6 @@ public class NightManager : MonoBehaviour
     }
 
     const float OutdoorMaxPitch = 60f, IndoorMaxPitch = 35f;
-
-    void BuildLevel(NightProfile night)
-    {
-        foreach (Transform child in levelRoot) Destroy(child.gameObject);
-
-        LevelInfo level;
-        if (night.tileKit != null)
-        {
-            var data = LevelGenerator.Generate(night.seed, night.generator, out int attempts);
-            if (data == null) { Debug.LogError($"No valid level for seed {night.seed}"); return; }
-            Debug.Log($"{night.name}: seed {night.seed}, {attempts} attempts, path {data.path.Count - 1}");
-            level = LevelBuilder.Build(data, night.tileKit, night.seed, levelRoot);
-        }
-        else if (night.levelPrefab != null)
-        {
-            if (!Instantiate(night.levelPrefab, levelRoot).TryGetComponent(out level))
-            { Debug.LogError($"{night.name}: levelPrefab has no LevelInfo"); return; }
-        }
-        else { Debug.LogError($"{night.name}: no tileKit and no levelPrefab"); return; }
-        spawnPoint = level.spawnPoint;
-        currentLevel = level;
-    }
 
     // הצל: עותק שחור של הדמות של הלילה, ילד של שורש השלב (נמחק יחד איתו)
     void SpawnShadow(NightProfile night)
@@ -292,12 +332,8 @@ public class NightManager : MonoBehaviour
 
     GameObject ShadowCopy(NightProfile night, Transform parent, out Animator anim, out Material mat)
     {
-        var go = Instantiate(night.characterPrefab, parent);
+        var go = CharacterFactory.Spawn(night.characterPrefab, parent, night.characterHeight, locomotion, out anim);
         go.name = "Shadow_" + night.characterPrefab.name;
-        go.transform.localScale = Vector3.one;
-        float height = RendererHeight(go);
-        if (height > 0.001f) go.transform.localScale = Vector3.one * (night.characterHeight / height);
-        foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
 
         mat = new Material(shadowMaterial); // עותק לכל צל, כדי לעשות לו Fade
         foreach (var r in go.GetComponentsInChildren<Renderer>())
@@ -308,11 +344,6 @@ public class NightManager : MonoBehaviour
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        if (!go.TryGetComponent(out anim)) anim = go.GetComponentInChildren<Animator>();
-        if (anim == null) anim = go.AddComponent<Animator>();
-        anim.runtimeAnimatorController = locomotion;
-        anim.applyRootMotion = false;
-        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         return go;
     }
 
@@ -321,6 +352,8 @@ public class NightManager : MonoBehaviour
         player.enabled = false; // CharacterController דורס שינויי מיקום כשהוא פעיל
         player.transform.SetPositionAndRotation(spawnPoint.position, spawnPoint.rotation);
         player.enabled = true;
+        Physics.SyncTransforms();
+        fpc.ResetMotion();
         cam.SnapBehind(player.transform);
     }
 }

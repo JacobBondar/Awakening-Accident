@@ -76,13 +76,13 @@ public class PauseMenu : MonoBehaviour
         if (NightManager.Instance != null) NightManager.Instance.SetPlayerInput(savedMove, savedLook);
         if (savedMove)
         {
-            // OnEnable של הבקר כבר נועל, אבל מוודאים
+            // SetPlayerInput כבר נועל, אבל מוודאים
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
         else
         {
-            // למשל בזמן הפתיחה: מחזירים את מצב הסמן שהיה. כשהפתיחה נגמרת, OnEnable של הבקר נועל אותו
+            // למשל בזמן הפתיחה: מחזירים את מצב הסמן שהיה. כשהפתיחה נגמרת, SetPlayerInput נועל אותו
             Cursor.lockState = savedLock;
             Cursor.visible = savedVisible;
         }

@@ -28,7 +28,7 @@ public class Footsteps : MonoBehaviour
         var nm = NightManager.Instance;
         bool riding = nm != null && nm.Riding;
         bool grounded = cc == null || cc.isGrounded;
-        if (!tpc.enabled || riding || !grounded || speed < minSpeed)
+        if (!tpc.InputEnabled || riding || !grounded || speed < minSpeed)
         {
             timer = 0f; // הצעד הראשון מיד כשמתחילים ללכת
             return;
