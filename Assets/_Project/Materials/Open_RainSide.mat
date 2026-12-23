@@ -27,6 +27,7 @@ Material:
     m_Floats:
     - _Alpha: 0.4
     - _Clock: 0
+    - _Fill: 1
     - _WipeClock: -1
     m_Colors:
     - _Arm: {r: 0, g: 5, b: 100, a: 1.7}

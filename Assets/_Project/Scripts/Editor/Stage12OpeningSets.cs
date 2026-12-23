@@ -41,6 +41,14 @@ static class Stage12OpeningSets
         return go.transform;
     }
 
+    // קטע מוכן שלא נוגעים בתוכו: נשאר מקושר ל-prefab של ליל 7
+    static Transform Piece(Transform parent, string prefab)
+    {
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Prefabs/Drive/{prefab}.prefab"));
+        go.transform.SetParent(parent, false);
+        return go.transform;
+    }
+
     static void Place(Transform root, string name, float x, float y, float z, float pitch, float yaw, float roll)
     {
         var t = Find(root, name);
@@ -209,7 +217,7 @@ static class Stage12OpeningSets
         Material amber = Shared("Vig_BottleAmber"), green = Shared("Vig_BottleGreen"), blue = Shared("Vig_BottleBlue");
         var label = Flat("Open_Label", 0.62f, 0.55f, 0.40f, 0.2f);
         var labelRed = Flat("Open_LabelRed", 0.45f, 0.07f, 0.06f, 0.2f);
-        var wallGlass = Glass("Open_Glass", 0.85f, 0.92f, 1f, 0.16f);
+        var wallGlass = Glass("Open_Glass", 0.85f, 0.92f, 1f, 0.22f);
         var thick = Glass("Open_GlassThick", 0.9f, 0.95f, 1f, 0.45f);
         var whisky = Glow("Open_Whisky", 0.75f, 0.30f, 0.04f, 0.55f);
 
@@ -252,11 +260,11 @@ static class Stage12OpeningSets
 
         // הכוס ביד: הציר שלה לאורך X- של היד
         var hand = Find(t, "HandR");
-        var g = Tumbler(hand, "Tumbler", 0.028f, -0.045f, 0f, wallGlass, thick, whisky, 1f, out var liquid);
+        var g = Tumbler(hand, "Tumbler", 0.030f, -0.053f, -0.019f, wallGlass, thick, whisky, 1f, out var liquid);
         g.localRotation = Quaternion.Euler(0f, 0f, 90f);
         var ice = Glass("Open_Ice", 0.9f, 0.96f, 1f, 0.4f);
-        var c1 = Cube(liquid, "Ice", 0.010f, 0.032f, 0.006f, 0.024f, 0.024f, 0.024f, ice, 25f);
-        var c2 = Cube(liquid, "Ice", -0.012f, 0.034f, -0.008f, 0.022f, 0.022f, 0.022f, ice, 60f);
+        var c1 = Cube(liquid, "Ice", 0.010f, 0.076f, 0.006f, 0.024f, 0.024f, 0.024f, ice, 25f);
+        var c2 = Cube(liquid, "Ice", -0.012f, 0.078f, -0.008f, 0.022f, 0.022f, 0.022f, ice, 60f);
         c1.localRotation *= Quaternion.Euler(12f, 0f, 20f); c2.localRotation *= Quaternion.Euler(-15f, 0f, 8f);
         glass = t.gameObject.AddComponent<OpeningGlass>();
         glass.liquid = liquid;
@@ -265,10 +273,10 @@ static class Stage12OpeningSets
         Place(t, "HandR", 0.42f, 1.115f, 1.06f, 0f, 80f, -90f);
         Place(t, "GlassDown", 0.42f, 1.115f, 1.06f, 0f, 80f, -90f);
         Place(t, "GlassMouth", 0.235f, 1.365f, 1.215f, -12f, 70f, -90f);
-        Place(t, "GlassTilt", 0.205f, 1.425f, 1.225f, -46f, 70f, -90f);
+        Place(t, "GlassTilt", 0.215f, 1.405f, 1.225f, -30f, 70f, -90f);
         Place(t, "Waiter", 1.62f, 0f, 2.75f, 0f, 230f, 0f);
         FirstPerson(Find(t, "Actor"));
-        Tune(Find(t, "Actor"), 8f, 12f, 40f);
+        Tune(Find(t, "Actor"), 8f, 12f, 33f);
         return t;
     }
 
@@ -282,23 +290,23 @@ static class Stage12OpeningSets
         var at = Find(t, "CarAt");
         for (int i = at.childCount - 1; i >= 0; i--) Object.DestroyImmediate(at.GetChild(i).gameObject);
 
-        Material dark = Shared("Vig_Dark"), post = Shared("Vig_Post"), brick = Shared("Vig_Brick"), line = Shared("Vig_ParkLine");
+        Material dark = Shared("Vig_Dark"), post = Shared("Vig_Post"), brick = Flat("Open_Brick", 0.020f, 0.011f, 0.010f, 0.2f), line = Shared("Vig_ParkLine");
         // הרחוב
         for (int i = 0; i < 2; i++)
         {
-            var road = Copy(t, i == 0 ? "Road_B" : "Road_C");
+            var road = Piece(t, i == 0 ? "Road_B" : "Road_C");
             road.localPosition = new Vector3(-16f - i * 50f, 0.03f, 0f);
             road.localRotation = Quaternion.Euler(0f, 270f, 0f);
         }
         for (int i = 0; i < 4; i++) SpotLight(t, "RoadLamp", -20f - i * 12.5f, 7.4f, i % 2 == 0 ? 4.3f : -4.3f, 90f, 0f, 104f, 1f, 0.76f, 0.46f, 130f, 20f);
 
         // חומה נמוכה משני צדי היציאה, ושלט שהפנסים מגלים
-        Cube(t, "LowWall", -9.5f, 0.75f, 5.6f, 0.35f, 1.5f, 12.4f, brick);
+        Cube(t, "LowWall", -9.5f, 0.85f, 5.6f, 0.35f, 1.7f, 12.4f, brick);
         Cube(t, "LowWall", -9.5f, 0.75f, -11.3f, 0.35f, 1.5f, 11f, brick);
         foreach (float z in new[] { -0.8f, -5.6f }) Cube(t, "GatePost", -9.5f, 0.9f, z, 0.5f, 1.8f, 0.5f, brick);
-        var board = Flat("Open_SignBoard", 0.20f, 0.20f, 0.19f, 0.2f);
-                Cube(t, "SignBoard", -9.29f, 1.15f, 1.75f, 0.04f, 0.8f, 1.7f, board);
-        Sign(t, "DRIVE HOME\n<b>SAFELY</b>", -9.26f, 1.15f, 1.75f, 0f, 270f, 0.23f, new Color(0.02f, 0.02f, 0.04f));
+        var board = Flat("Open_SignBoard", 0.23f, 0.23f, 0.20f, 0.1f);
+                Cube(t, "SignBoard", -9.29f, 1.08f, 1.45f, 0.04f, 1.05f, 2.35f, board);
+        Sign(t, "DRIVE HOME\n<b>SAFELY</b>", -9.26f, 1.08f, 1.45f, 0f, 270f, 0.31f, new Color(0.004f, 0.004f, 0.01f));
         // שכנים בחניה
         Put(t, "Cars/hatchback-sports", -6.4f, 0f, -7.2f, 84f, 1.85f, 1.4f, 4.2f);
         Put(t, "Cars/suv", -6.2f, 0f, 5.4f, 93f, 1.95f, 1.75f, 4.4f);
@@ -311,7 +319,7 @@ static class Stage12OpeningSets
 
     // ---------- תא הנהג. הנסיעה ל-+Z, הנהג ב-x = -0.38, הרצפה של העולם ב-y = 0 ----------
 
-    internal static OpeningCabin Cabin(Transform parent)
+    internal static OpeningCabin Cabin(Transform parent, bool driving = false)
     {
         var root = Point(parent, "Cabin", 0f, 0f, 0f);
         var t = Point(root, "Body", 0f, 0f, 0f);
@@ -327,6 +335,11 @@ static class Stage12OpeningSets
         var leather = Flat("Open_Wheel", 0.045f, 0.043f, 0.045f, 0.55f);
         var chrome = Flat("Open_Chrome", 0.35f, 0.36f, 0.40f, 0.8f);
         var paint = Flat("Open_Paint", 0.36f, 0.03f, 0.022f, 0.7f);        // אדומה, כמו המכונית של ליל 7
+
+        // מראות צד: זכוכית כהה ומטה, עם כמה פנסי רחוב מאחור. צוירו ביד: שום דבר לא באמת משתקף, גם לא הוא
+        var mirrorFace = Flat("Open_MirrorFace", 0.075f, 0.095f, 0.14f, 0.2f);
+        var mirrorRoad = Flat("Open_MirrorRoad", 0.018f, 0.020f, 0.026f, 0.2f);
+        var mirrorLamp = Glow("Open_MirrorLamp", 1f, 0.72f, 0.42f, 0.8f);
 
         // דשבורד, קונסולה, רצפה
         Extrude(t, "DashBody", 0f, 1.5f, dash, 0.60f, 0.52f, 0.56f, 0.80f, 0.61f, 0.89f, 1.04f, 0.90f, 1.04f, 0.52f);
@@ -378,8 +391,14 @@ static class Stage12OpeningSets
             Beam(t, "PillarB", new Vector3(s * 0.74f, 0.92f, -0.30f), new Vector3(s * 0.62f, 1.41f, -0.34f), 0.09f, 0.04f, lining);
             Beam(t, "PillarC", new Vector3(s * 0.74f, 0.92f, -1.0f), new Vector3(s * 0.62f, 1.41f, -0.9f), 0.20f, 0.05f, lining);
             // מראת צד: אטומה, בלי השתקפות
-            Cube(t, "SideMirror", s * 0.90f, 0.98f, 0.68f, 0.20f, 0.13f, 0.07f, paint);
-            Cube(t, "SideMirrorFace", s * 0.90f, 0.98f, 0.642f, 0.19f, 0.12f, 0.008f, rubber);
+            var mirror = Point(t, "SideMirror", s * 0.90f, 0.985f, 0.70f, 0f, s * 22f, 0f);
+            Cube(mirror, "Shell", 0f, 0f, 0.012f, 0.196f, 0.124f, 0.022f, paint);
+            Cube(mirror, "Edge", 0f, 0f, -0.002f, 0.190f, 0.118f, 0.010f, rubber);
+            Cube(mirror, "Glass", 0f, 0f, -0.0075f, 0.176f, 0.104f, 0.003f, mirrorFace);
+            Cube(mirror, "GlassRoad", 0f, -0.032f, -0.0092f, 0.174f, 0.038f, 0.001f, mirrorRoad);
+            foreach (var (mx, my, ms) in new[] { (-0.045f, 0.018f, 0.007f), (-0.022f, 0.004f, 0.005f), (-0.008f, -0.004f, 0.0035f), (0.030f, 0.014f, 0.006f), (0.052f, 0.028f, 0.008f) })
+                Cube(mirror, "GlassLamp", mx, my, -0.0095f, ms, ms, 0.001f, mirrorLamp);
+            Beam(t, "MirrorFoot", new Vector3(s * 0.76f, 0.93f, 0.72f), new Vector3(s * 0.85f, 0.95f, 0.715f), 0.03f, 0.02f, rubber);
         }
         Cube(t, "MirrorStem", 0f, 1.375f, 0.37f, 0.02f, 0.06f, 0.02f, rubber);
         Cube(t, "Mirror", 0f, 1.325f, 0.35f, 0.23f, 0.065f, 0.03f, rubber);
@@ -444,8 +463,8 @@ static class Stage12OpeningSets
 
         // שמשות עם טיפות, ומגבים על המישור של השמשה
         Vector3 slope = (bl - al).normalized; slope.x = 0f; slope.Normalize();
-        var rain = RainGlass("Open_RainFront", -0.50f, 0.04f, 0.05f, 0.04f, 0.56f, 0.6f);
-        var side = RainGlass("Open_RainSide", 0f, 0f, 0f, 0f, 0f, 0.4f);
+        var rain = RainGlass(driving ? "Open_RainFrontRoad" : "Open_RainFront", -0.50f, 0.04f, 0.05f, 0.04f, 0.56f, driving ? 0.42f : 0.6f, driving ? 0.6f : 1f);
+        var side = RainGlass(driving ? "Open_RainSideRoad" : "Open_RainSide", 0f, 0f, 0f, 0f, 0f, driving ? 0.3f : 0.4f, driving ? 0.6f : 1f);
         var front = Pane(t, "Windscreen", rain, al, bl, br, ar);
         var left = Pane(t, "WindowLeft", side, new Vector3(-0.745f, 0.93f, -0.30f), new Vector3(-0.63f, 1.40f, -0.34f), new Vector3(-0.63f, 1.40f, 0.36f), new Vector3(-0.735f, 0.93f, 0.98f));
         var right = Pane(t, "WindowRight", side, new Vector3(0.735f, 0.93f, 0.98f), new Vector3(0.63f, 1.40f, 0.36f), new Vector3(0.63f, 1.40f, -0.34f), new Vector3(0.745f, 0.93f, -0.30f));
@@ -469,14 +488,62 @@ static class Stage12OpeningSets
         Lamp(t, "StreetFill", -0.15f, 1.25f, 0.12f, 0.55f, 0.65f, 1f, 0.13f, 1.7f);
 
         var actor = Point(t, "Driver", -0.38f, 0.23f, -0.10f);
-        var seat = Point(t, "Seat", -0.38f, 0.40f, -0.20f);
+        var seat = Point(t, "Seat", -0.38f, 0.40f, -0.09f);
         Transform fl = Point(t, "FootL", -0.50f, 0.27f, 0.62f, -25f, 0f, 0f), fr = Point(t, "FootR", -0.27f, 0.27f, 0.68f, -25f, 0f, 0f);
         FirstPerson(actor, ("seat", seat), ("handL", Find(wheel, "HandL")), ("handR", Find(wheel, "HandR")), ("footL", fl), ("footR", fr));
-        Tune(actor, -8f, 62f, 62f);
+        Tune(actor, 3f, 62f, 62f);
         return cabin;
     }
 
-    static Material RainGlass(string name, float x1, float y1, float x2, float y2, float arm, float alpha)
+    // ---------- הכביש והצומת של ליל 7 ----------
+
+    const int CrossingAt = 5, Beyond = 4;   // קטעים של 50 מ'
+
+    internal static OpeningDrive Road(Transform parent)
+    {
+        var drive = parent.gameObject.AddComponent<OpeningDrive>();
+        for (int i = -1; i <= CrossingAt + Beyond; i++)
+            if (i != CrossingAt) Piece(parent, "Road_" + "ABDCBADC"[(i + 8) % 8]).localPosition = new Vector3(0f, 0f, i * 50f);
+
+        // הצומת, בלי הרצף של ליל 7 ובלי הנקודה שבה הוא עומד: אף אחד לא נמצא שם
+        var crossing = Copy(parent, "Road_Crossing");
+        crossing.localPosition = new Vector3(0f, 0f, CrossingAt * 50f);
+        Object.DestroyImmediate(crossing.GetComponent<RedLight>());
+        foreach (var a in crossing.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(a);
+        Remove(crossing, "FaceLight", "Himself", "Halt");
+        var other = crossing.GetComponentInChildren<DriveCar>(true);
+        other.transform.SetParent(parent, false);
+        other.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+        other.gameObject.SetActive(false);
+
+        drive.other = other;
+        drive.crossingZ = CrossingAt * 50f;
+        drive.startZ = 5.4f;
+        drive.cabin = Cabin(parent, true);
+        drive.cabin.engineAt = drive.cabin.wipersAt = -20.3f;
+        drive.rain = Piece(parent, "Drive_Rain");
+        drive.lamps = new Transform[9];
+        for (int i = 0; i < drive.lamps.Length; i++) drive.lamps[i] = Piece(parent, "Lamp_Light");
+
+        // x, z בזמן 0, מהירות. המונית היא זו שכמעט נכנסים בה. ממול: אף אחד לא בצומת ברגע הפגיעה
+        var list = new System.Collections.Generic.List<OpeningDrive.Mover>();
+        void Add(string car, float x, float z, float speed)
+        {
+            var c = Piece(parent, car);
+            if (speed < 0f) c.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            c.localPosition = new Vector3(x, 0f, z);
+            list.Add(new OpeningDrive.Mover { car = c, x = x, z = z, speed = speed });
+        }
+        Add("Traffic_Taxi", -3.2f, 64f, 9f);
+        Add("Traffic_Van", 0f, 42f, 20f);
+        Add("Traffic_Hatch", 3.2f, 27f, 18.5f);
+        float[] ahead = { 60f, 135f, 190f, 262f, 330f, 405f, 590f, 660f };
+        for (int i = 0; i < ahead.Length; i++) Add(i % 3 == 1 ? "Oncoming_Van" : "Oncoming_Sedan", i % 2 == 0 ? -10.4f : -13.6f, ahead[i], -14f);
+        drive.traffic = list.ToArray();
+        return drive;
+    }
+
+    static Material RainGlass(string name, float x1, float y1, float x2, float y2, float arm, float alpha, float fill)
     {
         string path = $"{Root}/Materials/{name}.mat";
         var shader = Load<Shader>("Shaders/RainGlass.shader");
@@ -486,6 +553,7 @@ static class Stage12OpeningSets
         m.SetVector("_Pivots", new Vector4(x1, y1, x2, y2));
         m.SetVector("_Arm", new Vector4(arm, OpeningCabin.WiperFrom, OpeningCabin.WiperSweep, OpeningCabin.WiperPeriod));
         m.SetFloat("_Alpha", alpha);
+        m.SetFloat("_Fill", fill);
         EditorUtility.SetDirty(m);
         return m;
     }

@@ -203,10 +203,10 @@ static class Stage12OpeningProps
     internal static Transform Tumbler(Transform t, string name, float x, float y, float z, Material glass, Material thick, Material drink, float full, out Transform liquid)
     {
         var g = Point(t, name, x, y, z);
-        Turn(g, "Wall", Lathe("Glass_Wall", 0.036f, 0.012f, 0.041f, 0.095f, 0.0385f, 0.095f, 0.034f, 0.014f), glass, 0f, 0f, 0f);
+        Turn(g, "Wall", Lathe("Glass_Wall", 0.036f, 0.012f, 0.0415f, 0.125f, 0.039f, 0.125f, 0.034f, 0.014f), glass, 0f, 0f, 0f);
         Turn(g, "Base", Lathe("Glass_Base", 0f, 0f, 0.034f, 0f, 0.036f, 0.012f, 0f, 0.013f), thick, 0f, 0f, 0f);
-        Turn(g, "Rim", Lathe("Glass_Rim", 0.0415f, 0.0935f, 0.0415f, 0.0955f, 0.038f, 0.0955f), thick, 0f, 0f, 0f);
-        liquid = Turn(g, "Liquid", Lathe("Glass_Liquid", 0f, 0f, 0.0335f, 0f, 0.0355f, 0.04f, 0f, 0.04f), drink, 0f, 0.0135f, 0f);
+        Turn(g, "Rim", Lathe("Glass_Rim", 0.042f, 0.1235f, 0.042f, 0.1255f, 0.0385f, 0.1255f), thick, 0f, 0f, 0f);
+        liquid = Turn(g, "Liquid", Lathe("Glass_Liquid", 0f, 0f, 0.0335f, 0f, 0.037f, 0.082f, 0f, 0.082f), drink, 0f, 0.0135f, 0f);
         liquid.localScale = new Vector3(1f, full, 1f);
         return g;
     }

@@ -6,6 +6,7 @@ Shader "Awakening/RainGlass"
     {
         _Tint ("Light in the drops", Color) = (0.55, 0.62, 0.8, 1)
         _Alpha ("Strength", Range(0, 1)) = 0.7
+        _Fill ("How many drops", Range(0, 1.5)) = 1
         _Pivots ("Wiper pivots (x1, y1, x2, y2)", Vector) = (0, 0, 0, 0)
         _Arm ("Arm: length, from angle, sweep (degrees), period", Vector) = (0.5, 5, 100, 1.6)
         _Clock ("Clock", Float) = 0
@@ -30,6 +31,7 @@ Shader "Awakening/RainGlass"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Tint;
                 half _Alpha;
+                half _Fill;
                 float4 _Pivots;
                 float4 _Arm;
                 float _Clock;
@@ -70,7 +72,7 @@ Shader "Awakening/RainGlass"
             {
                 float2 id = floor(p / cell);
                 float3 h = Hash(id + seed);
-                if (h.z > fill) return 0;
+                if (h.z > fill * _Fill) return 0;
                 float grow = smoothstep(h.z * 1.5, h.z * 1.5 + 0.5, since);
                 float radius = cell * lerp(0.12, 0.34, h.x * h.x) * grow;
                 float2 d = (p - (id + 0.5 + (h.xy - 0.5) * 0.45) * cell) / max(radius, 1e-5);

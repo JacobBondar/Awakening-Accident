@@ -11,10 +11,11 @@ public class OpeningCabin : OpeningMotion
     public Transform[] needles;
     public float engineAt = -1f;        // מתי מתניעים. שלילי = כבר עובד
     public float wipersAt = -1f;
-    public OpeningScene.Key[] steer;    // מעלות של ההגה, חיובי = ימינה
 
     // חייב להתאים לחומר RainGlass (_Arm)
     public const float WiperFrom = 5f, WiperSweep = 100f, WiperPeriod = 1.7f;
+
+    public float Steer { get; set; }    // מעלות של ההגה, חיובי = ימינה. OpeningDrive קובע
 
     static readonly int ClockId = Shader.PropertyToID("_Clock"), WipeId = Shader.PropertyToID("_WipeClock");
     MaterialPropertyBlock block;
@@ -40,7 +41,7 @@ public class OpeningCabin : OpeningMotion
         body.localPosition = new Vector3(Mathf.Sin(t * 61f) * 0.0025f * kick, Mathf.Sin(t * 47f) * (0.006f * kick + 0.0004f * idle), 0f);
         body.localRotation = Quaternion.Euler(Mathf.Sin(t * 39f) * 0.5f * kick, 0f, Mathf.Sin(t * 53f) * 0.8f * kick);
 
-        wheel.localRotation = wheelRest * Quaternion.Euler(0f, 0f, -OpeningScene.At(steer, t));
+        wheel.localRotation = wheelRest * Quaternion.Euler(0f, 0f, -Steer);
         for (int i = 0; i < needles.Length; i++)
         {
             float swing = on ? 0.18f + 0.6f * Mathf.Exp(-4f * run) * Mathf.Sin(Mathf.Min(run * 6f, Mathf.PI)) : 0f; // קופצות ומתייצבות

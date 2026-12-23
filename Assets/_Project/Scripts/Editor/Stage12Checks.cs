@@ -125,6 +125,15 @@ public static class Stage12Checks
         Object.DestroyImmediate(tex);
     }
 
+    // Grip "<x y z של הכוס ביד> <כיפוף>": כוונון חי של האחיזה בבר
+    static void Grip(string arg)
+    {
+        var p = arg.Split(' ');
+        var g = Op.GetComponentInChildren<OpeningGlass>().liquid.parent;
+        g.localPosition = new Vector3(F(p[0]), F(p[1]), F(p[2]));
+        Op.GetComponentInChildren<FirstPersonBody>().GetComponentInChildren<PoseIK>().curlR = F(p[3]);
+    }
+
     // איפה הראש והידיים יצאו בפועל, ביחס לעוגן
     static void Bones()
     {

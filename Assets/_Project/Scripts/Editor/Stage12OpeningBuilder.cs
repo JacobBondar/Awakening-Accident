@@ -77,7 +77,7 @@ public static class Stage12OpeningBuilder
         var s = Scene("2 Bar", BarSeconds);
         var t = Stage12OpeningSets.Bar(s.transform, out var glass);
         s.motions = new OpeningMotion[] { glass };
-        glass.level = Keys(0f, 1f, 2.4f, 1f, 3.2f, 0.25f, 4.45f, 0.25f, 4.5f, 1f, 6.5f, 1f, 7.2f, 0.2f, 8.4f, 0.2f, 8.45f, 1f, 10.2f, 1f, 10.9f, 0f);
+        glass.level = Keys(0f, 1f, 2.4f, 1f, 3.3f, 0.62f, 4.45f, 0.62f, 4.5f, 1f, 6.5f, 1f, 7.3f, 0.55f, 8.4f, 0.55f, 8.45f, 1f, 10.2f, 1f, 11.0f, 0.4f);
         s.lids = Keys(0f, 1f, 0.55f, 0f, 4.05f, 0f, 4.35f, 1f, 4.8f, 1f, 5.15f, 0f, 7.9f, 0.05f, 8.25f, 1f, 8.7f, 1f, 9.15f, 0.1f, 10.9f, 0.2f, 11.5f, 1f);
         s.blur = Keys(0f, 0.04f, 4.4f, 0.06f, 4.8f, 0.36f, 8.3f, 0.4f, 8.7f, 0.85f);
         s.sway = Keys(0f, 0.3f, 4.8f, 1.3f, 8.7f, 3f);
@@ -113,7 +113,6 @@ public static class Stage12OpeningBuilder
         var cabin = Stage12OpeningSets.Cabin(Stage12OpeningSets.Find(t, "CarAt"));
         cabin.engineAt = 4.5f;
         cabin.wipersAt = 5.0f;
-        cabin.steer = Keys(0f, 0f);
         s.frame = cabin.body;
         s.motions = new OpeningMotion[] { cabin };
         Stage12OpeningSets.Find(cabin.transform, "Front").gameObject.SetActive(false);
@@ -127,34 +126,61 @@ public static class Stage12OpeningBuilder
             View(4.5f, -0.38f, 1.17f, 0f, 19f, 5f, 66f), View(5.7f, -0.38f, 1.20f, -0.02f, 9f, 3f, 66f), View(8f, -0.38f, 1.20f, -0.02f, 5f, 2f, 66f),
         };
         s.cues = new[] { Show(cabin.transform, "Front", 5.8f) };
-        Loop("rain", 0f, CarSeconds + RoadSeconds + 2.6f, 0.7f);
+        Loop("rain", 0f, CarSeconds + RoadSeconds + HitAt, 0.7f);
         Once("sigh", 1.5f);
         Once("engineStart", 4.4f);
-        Loop("engineLoop", 5.5f, CarSeconds + RoadSeconds + 2.6f, 0.6f);
+        Loop("engineLoop", 5.5f, CarSeconds + RoadSeconds + HitAt, 0.6f);
         End(s);
     }
 
+    static OpeningDrive drive;
+
+    // העפעפיים כבדים יותר בכל פעם, ובין עצימה לעצימה המכונית כבר במקום אחר:
+    // סוטה ימינה מעבר לקו; בנתיב השמאלי, מאחורי מונית איטית; וכמעט על המעקה הימני. כל תיקון גס יותר מהקודם
     static void Road()
     {
         var s = Scene("4 Road", RoadSeconds);
-        s.lids = Keys(0f, 1f, 0.7f, 0f, 1.7f, 0f, 2.2f, 1f, 3f, 1f, 3.25f, 0f, 4.3f, 0.1f, 4.9f, 1f, 6.1f, 1f, 6.35f, 0f, 7.6f, 0.15f, 8.3f, 1f, 10f, 1f, 10.25f, 0.05f, 11.4f, 0.3f, 12.2f, 1f);
-        s.blur = Keys(0f, 0.4f, 12f, 0.6f);
-        s.sway = Keys(0f, 1.5f, 12f, 2.5f);
-        s.view = new[] { View(0f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(15f, 0f, 1.15f, 0f, 9f, 90f, 60f) };
-        Placeholder(s, 0.9f, 0.7f, 0.4f);
+        drive = Stage12OpeningSets.Road(s.transform);
+        drive.path = Keys(0f, 0f, 1.6f, 0f, 3.1f, 1.5f, 3.4f, 1.6f, 4.5f, -0.7f, 6.1f, -3.1f, 6.5f, -3.3f, 7.75f, 0.9f, 8.4f, 1.3f, 10f, 4.1f, 10.4f, 4.2f, 11.4f, 0.4f, 12.1f, 1.9f, 13f, 0.3f, 14.5f, 0f, 16.1f, 0f, 17.25f, 0.9f);
+        s.frame = drive.cabin.body;
+        s.motions = new OpeningMotion[] { drive, drive.cabin };
+        s.lids = Keys(0f, 1f, 0.6f, 0f, 1.7f, 0f, 2.3f, 1f, 2.9f, 1f, 3.15f, 0f, 4.2f, 0.1f, 5.0f, 1f, 6.0f, 1f, 6.2f, 0f, 7.5f, 0.1f, 8.4f, 1f, 10.0f, 1f, 10.2f, 0f, 11.4f, 0.25f, 12.4f, 1f);
+        s.blur = Keys(0f, 0.18f, 2.9f, 0.18f, 4.9f, 0.45f, 6f, 0.45f, 6.4f, 0.2f, 8.2f, 0.55f, 10f, 0.55f, 10.5f, 0.25f, 12.3f, 0.7f);
+        s.sway = Keys(0f, 0.8f, 12f, 1.6f);
+        // הראש צונח כשהעיניים נעצמות, ומתרומם כשהוא מתעורר
+        s.view = new[]
+        {
+            Head(0f, 5f, 0f), Head(1.5f, 5f, 0f), Head(2.4f, 11f, 0f), Head(2.95f, 11f, 0f), Head(3.3f, 3f, -2f), Head(4.0f, 5f, 0f), Head(5.1f, 14f, 1f), Head(6.0f, 14f, 1f),
+            Head(6.35f, 3f, 0f), Head(7.3f, 4f, 2f), Head(8.5f, 16f, -2f), Head(10f, 16f, -2f), Head(10.35f, 3f, -3f), Head(11.3f, 6f, 0f), Head(12.5f, 18f, 1f), Head(15f, 18f, 1f),
+        };
         End(s);
     }
 
+    static OpeningScene.ViewKey Head(float at, float pitch, float yaw) => View(at, -0.38f, 1.21f - pitch * 0.003f, -0.03f + pitch * 0.002f, pitch, yaw, 62f);
+
+    const float SnapAt = 0.4f, HitAt = 2.25f;
+
+    // צפירה, העיניים נפקחות: רמזור אדום, והוא כבר בצומת. בולם, ההגה נזרק ימינה, המבט שמאלה, ופנסים. שחור
     static void Crash()
     {
         var s = Scene("5 Crash", CrashSeconds);
-        s.lids = Keys(0f, 1f, 0.35f, 1f, 0.43f, 0f, 2.6f, 0f, 2.601f, 1f);
-        s.exposure = Keys(0f, 0f, 1.6f, 0f, 2.6f, 2.5f);
-        s.view = new[] { View(0f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(1.2f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(1.8f, 0f, 1.2f, 0f, 3f, 30f, 60f) };
-        Placeholder(s, 1f, 0.1f, 0.05f);
+        s.parts = scenes[3].parts;
+        s.frame = drive.cabin.body;
+        s.motions = scenes[3].motions;
+        s.motionStart = RoadSeconds;
+        drive.brakeAt = RoadSeconds + 0.8f;
+        drive.jerkAt = RoadSeconds + 1.3f;
+        drive.hitAt = RoadSeconds + HitAt;
+        s.lids = Keys(0f, 1f, SnapAt, 1f, SnapAt + 0.08f, 0f, HitAt, 0f, HitAt + 0.001f, 1f);
+        s.exposure = Keys(0f, 0f, HitAt - 0.55f, 0f, HitAt, 3f);
+        s.view = new[]
+        {
+            Head(0f, 18f, 1f), Head(SnapAt - 0.05f, 14f, 1f), Head(SnapAt + 0.12f, -3f, 0f), Head(1.25f, -3f, 0f),
+            View(1.62f, -0.37f, 1.20f, 0.0f, 2f, -72f, 60f), View(HitAt, -0.36f, 1.20f, 0.0f, 4f, -88f, 56f),
+        };
         Once("horn", 0f);
-        Once("tireScreech", 0.9f);
-        Once("crash", 2.6f);
+        Once("tireScreech", 0.85f);
+        Once("crash", HitAt);
         End(s);
     }
 
@@ -166,19 +192,6 @@ public static class Stage12OpeningBuilder
         Once("sirens", 2.6f); Text("[sirens]", "sirens", 2.6f, 2.2f);
         Once("babyCry", 5.8f); Text("[a baby is crying]", "babyCry", 5.8f, 2.6f);
         End(s);
-    }
-
-    // תפאורה זמנית, עד משימות 2 ו-3
-    static void Placeholder(OpeningScene s, float r, float g, float b)
-    {
-        var t = s.transform;
-        var grey = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Vig_OfficeWall.mat");
-        Cube(t, "Floor", 0f, -0.05f, 0f, 12f, 0.1f, 12f, grey);
-        Cube(t, "Wall", 5f, 1.5f, 0f, 0.1f, 3f, 12f, grey);
-        Cube(t, "WallLeft", 0f, 1.5f, 5f, 12f, 3f, 0.1f, grey);
-        Cube(t, "Table", 0.9f, 0.4f, 0f, 0.8f, 0.8f, 1.6f, grey);
-        Cube(t, "Box", 1.1f, 0.95f, 0.2f, 0.3f, 0.3f, 0.3f, grey, 20f);
-        Lamp(t, "Light", 1.5f, 2.4f, 0.5f, r, g, b, 6f, 9f);
     }
 
     // ---------- עזרים ----------
