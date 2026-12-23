@@ -134,6 +134,29 @@ public static class Stage12Checks
         Op.GetComponentInChildren<FirstPersonBody>().GetComponentInChildren<PoseIK>().curlR = F(p[3]);
     }
 
+    // Clear: מחוץ ל-Play. לאורך כל הנסיעה, גם בעיניים עצומות: אף מכונית לא נכנסת בנו או בחברתה, ואנחנו לא במעקה
+    static void Clear()
+    {
+        var d = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Opening/Opening.prefab").GetComponentInChildren<OpeningDrive>(true);
+        const float w = 1.95f, l = 4.5f;
+        float side = 99f, nose = 99f, rail = 99f, atNose = 0f; string near = "", bad2 = "";
+        for (float t = 0f; t <= d.hitAt; t += 0.02f)
+        {
+            float x = d.X(t), z = d.Z(t);
+            rail = Mathf.Min(rail, 5.8f - Mathf.Abs(x) - w * 0.5f);
+            for (int i = 0; i < d.traffic.Length; i++)
+            {
+                var m = d.traffic[i]; float mz = m.z + m.speed * t, gx = Mathf.Abs(m.x - x) - w, gz = Mathf.Abs(mz - z) - l;
+                if (gx < 0f && gz < nose && mz > z) { nose = gz; atNose = t; near = m.car.name; }
+                if (gz < 0f) side = Mathf.Min(side, gx);
+                if (gx < 0f && gz < 0f) bad2 += $" {m.car.name}@{t:0.0}";
+                if (m.speed < 0f && t > 15.2f && mz > d.crossingZ + 14f && mz < d.crossingZ + 36f) bad2 += $" {m.car.name} in the crossing@{t:0.0}";
+                for (int k = 0; k < i; k++) if (d.traffic[k].x == m.x && Mathf.Abs(d.traffic[k].z + d.traffic[k].speed * t - mz) < l) bad2 += $" {m.car.name}/{d.traffic[k].car.name}@{t:0.0}";
+            }
+        }
+        Log($"CLEAR overlaps:{(bad2 == "" ? " none" : bad2)}; nearest ahead {nose:0.0} m ({near}, t {atNose:0.0}), nearest beside {side:0.0} m, rail {rail:0.0} m, crossing entered at {d.Z(15.4f) - d.crossingZ:0.0}, hit at {d.Z(d.hitAt) - d.crossingZ:0.0}");
+    }
+
     // איפה הראש והידיים יצאו בפועל, ביחס לעוגן
     static void Bones()
     {
@@ -368,16 +391,26 @@ public static class Stage12Checks
         r.StartCoroutine(RunWatch(name == "" ? "watched" : name, r.gameObject));
     }
 
+    static void Report(List<(float ms, float at)> t, int scene)
+    {
+        if (t.Count == 0) return;
+        var s = t.OrderBy(x => x.ms).ToArray();
+        Log($"frames in scene {scene + 1}: {s.Length}, avg {s.Average(x => x.ms):0.0} ms, 95% {s[(int)(s.Length * 0.95f)].ms:0.0}, worst {string.Join(", ", s.Reverse().Take(3).Select(x => $"{x.ms:0} at {x.at:0.00}"))}");
+    }
+
     static IEnumerator RunWatch(string name, GameObject go)
     {
         yield return NewGame();
         float began = Time.time, worst = 0f; int scene = -1, frames = 0;
+        var times = new List<(float ms, float at)>();
         while (Op != null)
         {
-            if (Op.SceneIndex != scene) { scene = Op.SceneIndex; Log($"scene {scene + 1} at clock {Op.Clock:0.00}, game time {Time.time - began:0.00}"); }
+            if (Op.SceneIndex != scene) { Report(times, scene); times.Clear(); scene = Op.SceneIndex; Log($"scene {scene + 1} at clock {Op.Clock:0.00}, game time {Time.time - began:0.00}"); }
             worst = Mathf.Max(worst, Time.unscaledDeltaTime); frames++;
+            times.Add((Time.unscaledDeltaTime * 1000f, Op.Clock));
             yield return null;
         }
+        Report(times, scene);
         Log($"WATCHED {Time.time - began:0.0} s, {frames} frames, worst {worst * 1000f:0} ms, year '{Year}'");
         yield return Snap(name, go);
     }

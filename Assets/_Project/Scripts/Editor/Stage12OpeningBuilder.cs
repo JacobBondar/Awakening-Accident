@@ -141,7 +141,7 @@ public static class Stage12OpeningBuilder
     {
         var s = Scene("4 Road", RoadSeconds);
         drive = Stage12OpeningSets.Road(s.transform);
-        drive.path = Keys(0f, 0f, 1.6f, 0f, 3.1f, 1.5f, 3.4f, 1.6f, 4.5f, -0.7f, 6.1f, -3.1f, 6.5f, -3.3f, 7.75f, 0.9f, 8.4f, 1.3f, 10f, 4.1f, 10.4f, 4.2f, 11.4f, 0.4f, 12.1f, 1.9f, 13f, 0.3f, 14.5f, 0f, 16.1f, 0f, 17.25f, 0.9f);
+        drive.path = Keys(0f, 0f, 1.6f, 0f, 3.1f, 1.5f, 3.4f, 1.6f, 4.5f, -0.7f, 6.1f, -3.1f, 6.5f, -3.3f, 7.75f, 0.9f, 8.4f, 1.3f, 10f, 4.1f, 10.4f, 4.2f, 11.4f, 0.4f, 12.1f, 1.9f, 13f, 0.3f, 14.5f, 0f, 16.1f, 0f, 17.5f, 0.9f);
         s.frame = drive.cabin.body;
         s.motions = new OpeningMotion[] { drive, drive.cabin };
         s.lids = Keys(0f, 1f, 0.6f, 0f, 1.7f, 0f, 2.3f, 1f, 2.9f, 1f, 3.15f, 0f, 4.2f, 0.1f, 5.0f, 1f, 6.0f, 1f, 6.2f, 0f, 7.5f, 0.1f, 8.4f, 1f, 10.0f, 1f, 10.2f, 0f, 11.4f, 0.25f, 12.4f, 1f);
@@ -158,7 +158,7 @@ public static class Stage12OpeningBuilder
 
     static OpeningScene.ViewKey Head(float at, float pitch, float yaw) => View(at, -0.38f, 1.21f - pitch * 0.003f, -0.03f + pitch * 0.002f, pitch, yaw, 62f);
 
-    const float SnapAt = 0.4f, HitAt = 2.25f;
+    const float SnapAt = 0.35f, HitAt = 2.5f;
 
     // צפירה, העיניים נפקחות: רמזור אדום, והוא כבר בצומת. בולם, ההגה נזרק ימינה, המבט שמאלה, ופנסים. שחור
     static void Crash()
@@ -168,15 +168,16 @@ public static class Stage12OpeningBuilder
         s.frame = drive.cabin.body;
         s.motions = scenes[3].motions;
         s.motionStart = RoadSeconds;
-        drive.brakeAt = RoadSeconds + 0.8f;
-        drive.jerkAt = RoadSeconds + 1.3f;
+        drive.brakeAt = RoadSeconds + 0.75f;
+        drive.brake = 8f;
+        drive.jerkAt = RoadSeconds + 1.1f;
         drive.hitAt = RoadSeconds + HitAt;
         s.lids = Keys(0f, 1f, SnapAt, 1f, SnapAt + 0.08f, 0f, HitAt, 0f, HitAt + 0.001f, 1f);
         s.exposure = Keys(0f, 0f, HitAt - 0.55f, 0f, HitAt, 3f);
         s.view = new[]
         {
-            Head(0f, 18f, 1f), Head(SnapAt - 0.05f, 14f, 1f), Head(SnapAt + 0.12f, -3f, 0f), Head(1.25f, -3f, 0f),
-            View(1.62f, -0.37f, 1.20f, 0.0f, 2f, -72f, 60f), View(HitAt, -0.36f, 1.20f, 0.0f, 4f, -88f, 56f),
+            Head(0f, 18f, 1f), Head(SnapAt - 0.05f, 14f, 1f), View(SnapAt + 0.12f, -0.38f, 1.21f, -0.02f, -2f, 1f, 50f), View(1.0f, -0.38f, 1.21f, 0f, -2f, 2f, 43f), View(1.5f, -0.38f, 1.20f, 0.03f, 3f, 0f, 58f),
+            View(1.88f, -0.37f, 1.20f, 0.0f, 2f, -72f, 60f), View(HitAt, -0.36f, 1.20f, 0.0f, 4f, -88f, 56f),
         };
         Once("horn", 0f);
         Once("tireScreech", 0.85f);

@@ -6,7 +6,7 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 |---|---|---|---|
 | 1 | Skeleton: New Game flag, clock, scenes, skip, Pause, hand-over | done (placeholder scenes) | Play mode, real key events, from the main menu (`Stage12Checks`): watched to the end twice, 58 s at 1x. In each of the 6 scenes: first key shows the prompt, Esc freezes clock, camera, lids and caption, Resume with Enter does not skip, second key (Space, Enter, E) goes to 1977, keys during the year do nothing. Prompt expiry, Esc and Space in one frame, Restart Night, Main Menu, Continue (saves of 1977 and 2002), Play in Game.unity (no opening), Debug item. Night 1 state (volume, fog, sun, ambient, reflections, camera, lids, flash, audio, player) after watch, 6 skips, Restart and Continue is the same as a direct start. Sounds tested with temporary beeps: timing, loops, Pause, caption hides, skip silences. 0 errors from the game. Not tested: a Windows build, main menu keys with a gamepad or mouse |
 | 2 | Office, bar and parked car | done | Play mode: stills and a strip every 0.4 s of 0-30 s looked at, fixed over 5 rounds; watched once at 1x with a shot every second. No hole in the sets, no face, hair, neck or shadow of him. Pause: hand bones stay on the same position (bar, car). `Matrix` again: 54 checks, 0 failed, Night 1 the same after every way out. Builder run many times in a row, twice without changes. Worst frame 153 ms, while the eyes are shut or at the start. No Night 7 prefab, material or mesh changed (git status). Not tested: a Windows build |
-| 3 | Road and crash | not done | |
+| 3 | Road and crash | done | Play mode: a strip every 0.5 s of the road and every 0.1 s of the crash looked at, one full run at 1x (58.0 s), 0 errors. Outside Play, `Stage12Checks.Clear` steps through the whole drive, eyes shut too: no car touches ours or another one, nearest ahead 1.9 m (the taxi, on purpose), beside 1.3 m, rail 0.6 m, nobody in the crossing at the hit. Pause with open eyes, in a blink and in the crash: camera, hands and clock frozen. `Matrix`: 54 checks, 0 failed. Frame times in the editor: average 8-13 ms per scene; worst 104 ms at 22.1 s, when the car park is switched on, with the eyes shut. Not tested: a Windows build |
 | 4 | Dark, captions, "1977" | not done | |
 | 5 | Polish: blur, sway, light, timing | not done | |
 | 6 | Final checks and build | not done | |
@@ -29,6 +29,13 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 - The headlights light a wall with a sign: DRIVE HOME SAFELY. The radio shows 23:18 (the office clock shows 21:47).
 - The blur is a simpler lens than in the hospital ending: that one was too strong at low values.
 
+- After review: the hand holds the glass from outside, the driver sits closer so the hands are really on the wheel and the sleeves show, thin side mirrors with a drawn dark reflection (nothing is really reflected), darker wall so the sign can be read.
+- The road is made of the Night 7 pieces (linked prefabs, not copies): 5 segments, the same crossing, 4 more behind it. The crossing is unpacked without `RedLight`, the figure's place and its light, so nobody stands there. `Car_Other` comes from -X at 26 m/s as in Night 7.
+- `OpeningDrive`: path, traffic, lamps, rain and the other car as functions of time. The car turns its nose less than it really moves and the camera rides with it, so the swerves don't make the viewer sick.
+- Eyes shut on the road: 0.6 s, 1.0 s, 1.6 s, and then until the horn. He wakes over the line, then behind a slow taxi in the left lane, then next to the right rail.
+- Crash: eyes open 0.35 s after the horn, brakes at 0.75, wheel jerks right at 1.1, looks left at 1.5, hit at 2.5 s, black in the same frame. No white flash.
+- The rain on the windows is lighter while driving (own materials), so the lines and lights can be read.
+
 ## Fallbacks used
 - The car interior, desk items, bottles and glasses are built in code from simple shapes.
 
@@ -37,13 +44,13 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 
 ## Empty audio slots
 On `Prefabs/Opening/Opening` (OpeningSequence, `sounds`), seconds from the start of the opening. The builder keeps clips that are assigned.
-- Loops: `officeHum` 0-10, `barCrowd` 10-22, `rain` 22-47.6, `engineLoop` 27.5-47.6
+- Loops: `officeHum` 0-10, `barCrowd` 10-22, `rain` 22-47.5, `engineLoop` 27.5-47.5
 - Office: `chairMove` 7.7. Bar: `drink` 12.5, `glassDown` 14.2, `drink2` 16.5, `glassDown2` 18.1, `drink3` 20.2, `glassDown3` 21.6
-- Car: `sigh` 23.5, `engineStart` 26.4. Crash: `horn` 45, `tireScreech` 45.9, `crash` 47.6
+- Car: `sigh` 23.5, `engineStart` 26.4. Crash: `horn` 45, `tireScreech` 45.85, `crash` 47.5
 - Dark: `screams` 49.6, `sirens` 51.6, `babyCry` 54.8 (their captions disappear when the clip is assigned)
 
 ## Notes for a resumed run
 - Jacob's save before testing: `AA_LastNight`=5, `AA_LastYear`=2023 (editor). Restore it at the end with `call Stage11Finish.Save 5 2023`, delete `Logs/autopilot/enabled`, then `call Stage11Finish.Reload`.
 
 ## Next step
-Task 3: the road and the crash. `Stage12OpeningSets.Cabin` is ready to be used again (set `engineAt` and `wipersAt` below 0, `steer` for the wheel). Build with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.
+Task 4: the dark, captions, "1977" (already works from task 1; capture the hand-over frame by frame). Build with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.

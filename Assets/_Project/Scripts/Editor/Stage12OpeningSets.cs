@@ -534,7 +534,7 @@ static class Stage12OpeningSets
             c.localPosition = new Vector3(x, 0f, z);
             list.Add(new OpeningDrive.Mover { car = c, x = x, z = z, speed = speed });
         }
-        Add("Traffic_Taxi", -3.2f, 64f, 9f);
+        Add("Traffic_Taxi", -3.2f, 61.5f, 9f);
         Add("Traffic_Van", 0f, 42f, 20f);
         Add("Traffic_Hatch", 3.2f, 27f, 18.5f);
         float[] ahead = { 60f, 135f, 190f, 262f, 330f, 405f, 590f, 660f };
