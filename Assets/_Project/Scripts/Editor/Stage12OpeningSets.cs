@@ -116,6 +116,8 @@ static class Stage12OpeningSets
         Lamp(t, "ExitLight", 5.6f, 2.4f, -1.7f, 0.15f, 1f, 0.4f, 0.7f, 2.6f);
         Lamp(t, "CorridorLight", 5.4f, 1.0f, -1.7f, 1f, 0.9f, 0.65f, 1.1f, 3f);
 
+        Lamp(t, "RoomFill", 3.0f, 2.7f, 0.6f, 0.45f, 0.58f, 1f, 0.9f, 7f);
+
         // המסך: גיליון שלא נגמר
         Find(t, "ScreenGlow").GetComponent<MeshRenderer>().sharedMaterial = Glow("Open_Screen", 0.30f, 0.38f, 0.48f, 0.42f);
         Cube(t, "Bezel", 0.5535f, 1.03f, 0.02f, 0.012f, 0.40f, 0.64f, frame);

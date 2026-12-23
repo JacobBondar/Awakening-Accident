@@ -5,6 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.Recorder;
+using UnityEditor.Recorder.Encoder;
+using UnityEditor.Recorder.Input;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -384,6 +387,182 @@ public static class Stage12Checks
 
     static IEnumerator NewGameFromPause() { GameSession.LoadMainMenu(); yield return Until(() => InMenu, 10f, "menu"); yield return NewGame(); }
 
+    // ---------- בדיקות הסיום ----------
+
+    // Playable watched|skipped: אחרי הסרט, לילה 1 באמת משוחק: Pause ו-Resume, הליכה, ואז השחקן האוטומטי עד היעד
+    static void Playable(string how) { var r = Runner("Stage12Playable"); r.StartCoroutine(RunPlayable(how, r.gameObject)); }
+
+    static IEnumerator RunPlayable(string how, GameObject go)
+    {
+        bad = 0;
+        yield return NewGame();
+        if (how == "skipped") { Op.Seek(5f); yield return Real(0.3f); yield return Press(Key.Space, Key.Space); }
+        yield return Until(() => Op == null, 80f, "the opening ends");
+        yield return Until(() => Nm.Mode != null && !Nm.Busy, 12f, "Night 1 starts");
+        Vector3 from = Nm.Player.position;
+        Keys(Key.W); yield return Real(1f); Keys();
+        Check(Vector3.Distance(from, Nm.Player.position) > 0.3f, $"{how}: W moves him {Vector3.Distance(from, Nm.Player.position):0.00} m");
+        yield return Press(Key.Escape);
+        Vector3 pos = Nm.Player.position, cam = Nm.PlayerCamera.transform.position; float time = Time.time;
+        Keys(Key.W); yield return Real(0.8f); Keys(); yield return Real(0.1f);
+        Check(PauseMenu.IsPaused && Time.time == time && Nm.Player.position == pos && Nm.PlayerCamera.transform.position == cam, $"{how}: Pause in Night 1 freezes it");
+        yield return Press(Key.Escape);
+        Check(!PauseMenu.IsPaused && Nm.IsInputOn && Time.timeScale == 1f, $"{how}: Resume");
+        typeof(Stage11AutoPlayer).GetMethod("Play", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { "150" });
+        yield return Until(() => Nm.CurrentNight == 1, 160f, "goal of Night 1");
+        Check(Nm.CurrentNight == 1, $"{how}: Night 1 played to the goal, night {Nm.CurrentNight + 1} loads");
+        yield return Real(1f);
+        Log($"PLAYABLE {how} finished, {bad} failed");
+        Object.Destroy(go);
+    }
+
+    // OldCues: מחוץ ל-Play. לולאת הרגעים של VignetteSet כמו שהייתה ב-main מול RunCues, על שלוש הסצנות של ליל 7, כל 0.05 שנ'
+    static void OldCues()
+    {
+        bool Replaced(VignetteSet.Cue[] cues, int i, float time)
+        {
+            for (int j = i + 1; j < cues.Length && cues[j].at <= time; j++) if (cues[j].target == cues[i].target) return true;
+            return false;
+        }
+        void Old(VignetteSet.Cue[] cues, float time)
+        {
+            for (int i = 0; i < cues.Length; i++)
+            {
+                var c = cues[i];
+                if (time < c.at || Replaced(cues, i, time)) continue;
+                if (c.act != VignetteSet.Act.Move)
+                {
+                    bool on = c.act == VignetteSet.Act.Show;
+                    if (c.target.gameObject.activeSelf != on) c.target.gameObject.SetActive(on);
+                    continue;
+                }
+                float m = c.seconds <= 0f ? 1f : Mathf.Clamp01((time - c.at) / c.seconds);
+                if (!c.steady) m = Mathf.SmoothStep(0f, 1f, m);
+                c.target.SetPositionAndRotation(Vector3.Lerp(c.from.position, c.to.position, m), Quaternion.Slerp(c.from.rotation, c.to.rotation, m));
+            }
+        }
+        foreach (var n in new[] { "Vignette_Office", "Vignette_Bar", "Vignette_CarPark" })
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Prefabs/Drive/{n}.prefab");
+            GameObject a = Object.Instantiate(prefab), b = Object.Instantiate(prefab);
+            a.hideFlags = b.hideFlags = HideFlags.DontSave;
+            var ca = (VignetteSet.Cue[])Field(a.GetComponent<VignetteSet>(), "cues"); var cb = (VignetteSet.Cue[])Field(b.GetComponent<VignetteSet>(), "cues");
+            int steps = 0, differ = 0;
+            for (float t = 0f; t <= a.GetComponent<VignetteSet>().seconds; t += 0.05f, steps++)
+            {
+                Old(ca, t); VignetteSet.RunCues(cb, t);
+                for (int i = 0; i < ca.Length; i++)
+                    if (ca[i].target.position != cb[i].target.position || ca[i].target.rotation != cb[i].target.rotation || ca[i].target.gameObject.activeSelf != cb[i].target.gameObject.activeSelf) differ++;
+            }
+            Log($"OLDCUES {n}: {ca.Length} moments, {steps} steps, {differ} differences");
+            Object.DestroyImmediate(a); Object.DestroyImmediate(b);
+        }
+    }
+
+    // Night7 <שם>: ליל 7 מההתחלה, כמו שחקן שלא מדלג, עד הסוף. צילומים ברגעים קבועים של הסצנות ובצומת
+    static void Night7(string name) { var r = Runner("Stage12Night7"); r.StartCoroutine(RunNight7(name, r.gameObject)); }
+
+    static IEnumerator RunNight7(string name, GameObject go)
+    {
+        GameSession.LoadGame(6);
+        yield return Until(() => Nm != null && Nm.CurrentNight == 6 && Nm.Mode is DriveMode, 15f, "night 7");
+        var mode = (DriveMode)Nm.Mode;
+        typeof(Stage11Drive).GetMethod("Play", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { "240 drive none watch" });
+        float[] at = { 2.5f, 6.3f, 10f }; int n = 0;
+        for (int v = 0; v < 3; v++)
+            foreach (float t in at)
+            {
+                yield return Until(() => mode.Now == "vignette " + v && Set(mode).Clock >= t, 40f, $"vignette {v} at {t}");
+                ScreenCapture.CaptureScreenshot($"{Dir}{name}_{n++:000}.png");
+            }
+        yield return Until(() => mode.Now == "Drive" && mode.Mover.Z > 90f, 30f, "drive"); ScreenCapture.CaptureScreenshot($"{Dir}{name}_{n++:000}.png");
+        yield return Until(() => mode.Now == "Finale", 120f, "finale");
+        float f = Time.time;
+        foreach (float t in new[] { 2.45f, 4.2f, 6f, 6.95f, 7.12f })
+        {
+            yield return Until(() => Time.time >= f + t, 20f, "finale " + t);
+            ScreenCapture.CaptureScreenshot($"{Dir}{name}_{n++:000}.png");
+        }
+        yield return Until(() => Nm == null || Object.FindFirstObjectByType<EndingSequence>().Playing, 30f, "ending");
+        Check(Object.FindFirstObjectByType<EndingSequence>().Playing, "Night 7 reached the hospital ending");
+        yield return Real(9f);
+        ScreenCapture.CaptureScreenshot($"{Dir}{name}_{n++:000}.png");
+        yield return Real(1f);
+        Log($"NIGHT7 {name} done, {n} shots");
+        Object.Destroy(go);
+    }
+
+    static VignetteSet Set(DriveMode m) => ((VignetteSet[])Field(m, "sets")).First(s => s != null && s.gameObject.activeSelf);
+
+    // Record: מהתפריט, New Game, והקלטה מהפריים הראשון של הסרט ועד 4 שניות אחרי שלילה 1 מתחיל
+    static void Record() { var r = Runner("Stage12Record"); r.StartCoroutine(RunRecord(r.gameObject)); }
+
+    static IEnumerator RunRecord(GameObject go)
+    {
+        var viewType = typeof(Editor).Assembly.GetType("UnityEditor.GameView");
+        var view = EditorWindow.GetWindow(viewType, false, null, false);
+        var size = viewType.GetProperty("selectedSizeIndex", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        int before = (int)size.GetValue(view);
+        float capture = Time.captureDeltaTime; int target = Application.targetFrameRate;
+
+        var settings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
+        var movie = ScriptableObject.CreateInstance<MovieRecorderSettings>();
+        movie.name = "Opening";
+        movie.Enabled = true;
+        movie.EncoderSettings = new CoreEncoderSettings
+        {
+            Codec = CoreEncoderSettings.OutputCodec.MP4, EncodingQuality = CoreEncoderSettings.VideoEncodingQuality.Custom,
+            TargetBitRate = 80f, GopSize = 10, NumConsecutiveBFrames = 0, EncodingProfile = CoreEncoderSettings.H264EncodingProfile.High, // High מתפרק לריבועים ברגע הפגיעה
+        };
+        movie.ImageInputSettings = new GameViewInputSettings { OutputWidth = 1920, OutputHeight = 1080 };
+        movie.CaptureAudio = false;
+        movie.OutputFile = Path.GetFullPath("Recordings/Opening");
+        settings.AddRecorderSettings(movie);
+        settings.SetRecordModeToManual();
+        settings.FrameRate = 30f;
+        settings.CapFrameRate = false;
+        var controller = new RecorderController(settings);
+        Directory.CreateDirectory("Recordings");
+        File.Delete("Recordings/Opening.mp4");
+
+        yield return NewGameAtOnce();
+        while (Op.SceneIndex != 0) yield return null;       // אחרי החימום: הזמן בסרטון = שעון הסרט
+        controller.PrepareRecording();
+        bool ok = controller.StartRecording();
+        float zero = Op.Clock; int first = Time.frameCount;
+        Log($"RECORD started {ok}, clock {zero:0.000}, {Screen.width}x{Screen.height}, step {Time.captureDeltaTime:0.0000}");
+        int scene = -1;
+        while (Op != null)
+        {
+            if (Op.SceneIndex != scene) { scene = Op.SceneIndex; Log($"RECORD scene {scene + 1} at clock {Op.Clock:0.000}, video {(Time.frameCount - first) / 30f:0.00}"); }
+            yield return null;
+        }
+        Log($"RECORD 1977 at video {(Time.frameCount - first) / 30f:0.00}");
+        while (Nm.Busy) yield return null;
+        Log($"RECORD Night 1 input at video {(Time.frameCount - first) / 30f:0.00}");
+        yield return new WaitForSeconds(4f);
+        Log($"RECORD stops at video {(Time.frameCount - first) / 30f:0.00}, frames {Time.frameCount - first}");
+        controller.StopRecording();
+        yield return null;
+        size.SetValue(view, before);
+        Time.captureDeltaTime = capture; Application.targetFrameRate = target;
+        Object.DestroyImmediate(settings);
+        Log($"RECORD finished, game view size index {before}, now {size.GetValue(view)}");
+        Object.Destroy(go);
+    }
+
+    // כמו NewGame, אבל חוזר כבר בפריים שבו הסרט נוצר
+    static IEnumerator NewGameAtOnce()
+    {
+        if (!InMenu) GameSession.LoadMainMenu();
+        yield return Until(() => InMenu, 10f, "menu");
+        yield return Real(0.8f);
+        Keys(Key.Enter);
+        float end = Time.realtimeSinceStartup + 10f;
+        while (Op == null && Time.realtimeSinceStartup < end) yield return null;
+        Keys();
+    }
+
     // ---------- Handover: כל פריים, פיקסלים, מהכתובית האחרונה (או מהדילוג) ועד שלילה 1 מתחיל ----------
 
     // Handover "<שם> [דילוג בזמן]" מהתפריט. "Handover direct": לילה 1 בלי הסרט, להשוואה
@@ -468,4 +647,26 @@ public static class Stage12Checks
         Log($"WATCHED {Time.time - began:0.0} s, {frames} frames, worst {worst * 1000f:0} ms, year '{Year}'");
         yield return Snap(name, go);
     }
+
+#if UNITY_EDITOR_WIN
+    // Exe: מריץ את הבילד בחלון עם "-openingtest" (SmokeTest). ה-exe לוחץ New Game, מצלם ויוצא. סוגר רק את התהליך הזה
+    static void Exe()
+    {
+        string root = Path.GetFullPath(".");
+        var info = new System.Diagnostics.ProcessStartInfo(root + "/Builds/Windows/AwakeningAccident.exe",
+            $"-screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile \"{root}/Logs/player_opening.log\" -openingtest \"{root}/Logs/autopilot\"") { UseShellExecute = false };
+        var process = System.Diagnostics.Process.Start(info); double at = EditorApplication.timeSinceStartup;
+        Log($"EXE started, id {process.Id}");
+        void Tick()
+        {
+            double t = EditorApplication.timeSinceStartup - at;
+            if (!process.HasExited && t < 120) return;
+            EditorApplication.update -= Tick;
+            if (process.HasExited) Log($"EXE ended by itself after {t:0}s, code {process.ExitCode}");
+            else { process.Kill(); Log("EXE did not end, closed"); }
+            process.Dispose();
+        }
+        EditorApplication.update += Tick;
+    }
+#endif
 }

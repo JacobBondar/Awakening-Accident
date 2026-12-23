@@ -9,7 +9,7 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 | 3 | Road and crash | done | Play mode: a strip every 0.5 s of the road and every 0.1 s of the crash looked at, one full run at 1x (58.0 s), 0 errors. Outside Play, `Stage12Checks.Clear` steps through the whole drive, eyes shut too: no car touches ours or another one, nearest ahead 1.9 m (the taxi, on purpose), beside 1.3 m, rail 0.6 m, nobody in the crossing at the hit. Pause with open eyes, in a blink and in the crash: camera, hands and clock frozen. `Matrix`: 54 checks, 0 failed. Frame times in the editor: average 8-13 ms per scene; worst 104 ms at 22.1 s, when the car park is switched on, with the eyes shut. Not tested: a Windows build |
 | 4 | Dark, captions, "1977" | done | Play mode, `Stage12Checks.Handover`: the pixels of every frame from the last caption to Night 1, watched and skipped from the office, the car, the crash and the dark: 46-270 frames each, no lit pixel outside the text before the eyes open. The brightness of Night 1 opening follows the direct start. Captions hide when their clip is assigned and come back without it (`Sounds`, 9 checks) |
 | 5 | Polish: blur, sway, light, timing | done | Play mode: the whole film from the menu at 1x, twice, with a shot every 0.5 s, all looked at, the second time after the last change. 58.6 s to the year, about 62 s until the eyes open in 1977. Brightness of the last 0.6 s before the hit, every 0.03 s: 44 rising without a drop to 228, then 0. After the last change: `Matrix` 54 checks, `Handover` 5 ways, `Sounds` 9 checks, `Clear`: 0 failed, 0 errors. Frame times: average 7-12 ms per scene, worst 30 ms (was 104). Not tested: a Windows build |
-| 6 | Final checks and build | not done | |
+| 6 | Final checks and build | done | Play mode, real keys, after the last change to the film: watched from the menu (58.5 s to the year, 7-11 ms a frame, worst 28 ms); `Matrix` 0 failed (skip, Pause and Resume in all 6 scenes, prompt expiry, Restart Night, Main Menu, Continue with 1977 and 2002 saves), Night 1 state the same as a direct start every time. Night 1 played to its goal by the auto-player after a watched and after a skipped opening, with Pause. Night 7 played once unskipped to the hospital, 0 deaths; its shots look the same as the Stage 11 shots; the old cue loop against `RunCues`: 0 differences in 710 steps; no Night 7 asset, NightProfile or ProjectSettings changed. Windows build: 0 errors, 0 warnings, 196.3 MB. The exe pressed New Game by itself and played the whole opening: 103-147 fps, screenshots right, 0 errors in its log. Video: 1920x1080, 30 fps, 66.6 s, frames looked at |
 
 ## Decisions log
 - Testing runs through `Assets/_Project/Editor/AutopilotBridge.cs`, as in Stage 11 (switched on by the git-ignored file `Logs/autopilot/enabled`). Unity is driven in the background.
@@ -44,6 +44,10 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 - All sets are shown for one frame each behind closed eyes before the film starts; that removed the hitch at the car park.
 - The head breathes slowly (4.6 s, 3.5 mm, 0.2 degrees), so quiet moments are not frozen.
 
+- Office, 7.7-10 s: a weak fill light and +0.75 exposure while he stands up, so the empty room can be read.
+- `SmokeTest.cs`: with the switch `-openingtest <folder>` the exe presses New Game, takes screenshots of the opening and quits; it leaves no save if there was none. Without the switch nothing changes.
+- The video is recorded by `Stage12Checks.Record` with a custom bit rate (80 Mbps limit). With the preset High the picture broke into blocks at the crash. `Recordings/Opening.mp4` is git-ignored. Video time = opening time + up to 0.1 s.
+
 ## Fallbacks used
 - The car interior, desk items, bottles and glasses are built in code from simple shapes.
 
@@ -75,8 +79,13 @@ On `Prefabs/Opening/Opening` (OpeningSequence, `sounds`), seconds from the start
 | `sirens` | 51.4 | | caption until assigned; silence from about 53.6 |
 | `babyCry` | 55.3 | 58.6 | caption until assigned; fades out before 1977 |
 
+## Not tested
+- Real sound clips (only temporary beeps), mouse or gamepad in the menus, Pause and skip inside the exe (checked in the editor), another computer or a full-screen window of the exe.
+
 ## Notes for a resumed run
-- Jacob's save before testing: `AA_LastNight`=5, `AA_LastYear`=2023 (editor). Restore it at the end with `call Stage11Finish.Save 5 2023`, delete `Logs/autopilot/enabled`, then `call Stage11Finish.Reload`.
+- Jacob's editor save is restored: `AA_LastNight`=5, `AA_LastYear`=2023. The exe had no save and has none.
+- To use the test bridge again create the empty file `Logs/autopilot/enabled` and let Unity recompile.
+- The prefab is built with the menu Stage 12 > Build Opening. It gets new internal ids each time, so its diffs are large. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: Film, Watch, Matrix, Playable, Sounds, Handover, Night7, OldCues, Snapshot, Record, Exe.
 
 ## Next step
-Task 6: final checks and build (section 7 of the brief). Build the prefab with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.
+Jacob watches `Recordings/Opening.mp4`, then pushes `stage-12-opening`. Nothing was pushed.

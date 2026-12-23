@@ -65,6 +65,7 @@ public static class Stage12OpeningBuilder
             View(7.3f, -0.10f, 1.28f, 0f, 20f, 82f, 58f), View(7.7f, -0.05f, 1.27f, 0f, 14f, 88f, 58f),
             View(9.3f, -0.10f, 1.66f, -0.05f, 4f, 97f, 60f), View(10f, -0.10f, 1.66f, -0.08f, 3f, 104f, 60f),
         };
+        s.exposure = Keys(0f, 0f, 7.7f, 0f, 8.8f, 0.75f);     // המסך יוצא מהתמונה, והעיניים מתרגלות לחדר
         s.cues = new[] { Hide(t, "Actor", 8.3f) };
         Loop("officeHum", 0f, OfficeSeconds);
         Once("chairMove", 7.7f);
