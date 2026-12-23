@@ -58,7 +58,7 @@ public class MainMenu : MonoBehaviour
     void NewGame()
     {
         SaveSystem.Clear();
-        GameSession.LoadGame(0);
+        GameSession.LoadGame(0, true);   // עם סרט הפתיחה
     }
 
     void Continue()

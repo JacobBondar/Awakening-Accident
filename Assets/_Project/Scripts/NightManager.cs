@@ -24,6 +24,7 @@ public class NightManager : MonoBehaviour
     [SerializeField] TransitionEffect transition;
     [SerializeField] EndingSequence ending;                // שלב 8: אחרי הלילה האחרון
     [SerializeField] MusicPlayer music;                    // שלב 9: מוזיקה ואווירה לכל לילה
+    [SerializeField] OpeningSequence openingPrefab;        // שלב 12: סרט הפתיחה, לפני לילה 1 במשחק חדש
 
     [Header("Audio (empty = silent)")]
     [SerializeField] AudioSource sfxSource;
@@ -64,7 +65,29 @@ public class NightManager : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
-        StartCoroutine(LoadNight(Mathf.Clamp(GameSession.StartNight, 0, nights.Length - 1)));
+        bool opening = GameSession.TakeOpening() && openingPrefab != null;
+        StartCoroutine(opening ? PlayOpening() : LoadNight(Mathf.Clamp(GameSession.StartNight, 0, nights.Length - 1)));
+    }
+
+    public OpeningSequence Opening { get; private set; }    // null כשהסרט לא רץ
+
+    // אין Mode בזמן הסרט, ולכן אין קלט ואי אפשר למות. המסך שחור בהתחלה ובסוף, ו-LoadNight ממשיך משחור
+    IEnumerator PlayOpening()
+    {
+        busy = true;
+        current = 0;                                        // Restart Night מתחיל את לילה 1, בלי הסרט
+        SaveSystem.Save(0, nights[0].yearLabel);            // יציאה לתפריט באמצע: Continue מתחיל בלילה 1
+        intro.CloseEyes();
+        intro.HideYear();
+        cam.enabled = false;
+        fpc.enabled = false;                                // אין רצפה: שלא ייפול דקה שלמה
+        Opening = Instantiate(openingPrefab, new Vector3(-600f, 0f, 0f), Quaternion.identity);
+        yield return Opening.Play(this);
+        Opening.gameObject.SetActive(false);
+        Destroy(Opening.gameObject);
+        Opening = null;
+        fpc.enabled = true;
+        yield return LoadNight(0);
     }
 
     public int CurrentNight => current;
@@ -293,7 +316,7 @@ public class NightManager : MonoBehaviour
         shadow = null;
     }
 
-    void ApplyLook(NightProfile night)
+    public void ApplyLook(NightProfile night)
     {
         globalVolume.sharedProfile = night.volumeProfile;
         RenderSettings.fog = true;

@@ -1,0 +1,307 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+// בדיקות סרט הפתיחה, דרך AutopilotBridge ("call Stage12Checks.X arg"). עורך בלבד, מקשים אמיתיים.
+public static class Stage12Checks
+{
+    const string Dir = "Logs/autopilot/";
+
+    static void Log(string s) => Debug.Log("[OPENING] " + s);
+    static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+    static NightManager Nm => NightManager.Instance;
+    static OpeningSequence Op => Nm != null ? Nm.Opening : null;
+    static bool InMenu => Object.FindFirstObjectByType<MainMenu>() != null;
+    static void Keys(params Key[] keys) => InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys));
+
+    static object Field(object o, string name) => o.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(o);
+    static float LidScale => ((RectTransform)Field(Nm.Intro, "topLid")).localScale.y;
+    static Color Flash => ((Image)Field(Nm.Transition, "flash")).color;
+    static string Year => ((TMPro.TMP_Text)Field(Nm.Intro, "yearText")) is var t && t.gameObject.activeInHierarchy ? t.text : "";
+
+    static Stage11Sampler Runner(string name, Action tick = null)
+    {
+        var go = new GameObject(name);
+        Object.DontDestroyOnLoad(go);
+        var r = go.AddComponent<Stage11Sampler>();
+        r.Sample = tick;
+        return r;
+    }
+
+    public static string Hello()
+    {
+        var s = SceneManager.GetActiveScene();
+        return $"{Application.unityVersion} scene {s.path} dirty {s.isDirty} night {PlayerPrefs.GetInt("AA_LastNight", -1)} year {PlayerPrefs.GetString("AA_LastYear", "-")}";
+    }
+
+    static void Now() => Log(Op != null ? State() : Nm != null ? $"no opening, night {Nm.CurrentNight + 1} busy {Nm.Busy}" : "no game");
+    static void Seek(string arg) => Op.Seek(F(arg));
+
+    static string State()
+    {
+        var o = Op;
+        if (o == null) return "no opening";
+        var cam = Nm.PlayerCamera.transform;
+        string anims = string.Join(",", o.GetComponentsInChildren<Animator>().Select(a => a.GetCurrentAnimatorStateInfo(0).normalizedTime.ToString("0.000")));
+        return $"clock {o.Clock:0.000} scene {o.SceneIndex + 1} cam {cam.position:0.0000} {cam.eulerAngles:0.000} lids {LidScale:0.000} year '{Year}' caption '{o.CaptionNow}' {o.CaptionAlpha:0.000} armed {o.SkipArmed} anims [{anims}]";
+    }
+
+    // Film "<שם> <כל כמה שניות> [מ-] [עד]": צילומי מסך לפי שעון הסרט. עם "מ-" קופצים לשם
+    static void Film(string arg)
+    {
+        var p = arg.Split(' ');
+        float every = F(p[1]), from = p.Length > 2 ? F(p[2]) : 0f, to = p.Length > 3 ? F(p[3]) : 999f, next = from;
+        int n = 0;
+        Stage11Sampler r = null;
+        r = Runner("Stage12Film", () =>
+        {
+            if (Op == null) { if (n > 0) { Log($"film {p[0]} done, {n} shots"); Object.Destroy(r.gameObject); } return; }
+            if (Op.Clock < from - 0.5f) { Op.Seek(from - 0.5f); return; }
+            if (Op.Clock > to) { Log($"film {p[0]} done, {n} shots"); Object.Destroy(r.gameObject); return; }
+            if (Op.Clock < next) return;
+            next += every;
+            Log($"film {n:000} {State()}");
+            ScreenCapture.CaptureScreenshot($"{Dir}{p[0]}_{n++:000}.png");
+        });
+    }
+
+    // ---------- צילום מצב: האם לילה 1 זהה אחרי הסרט ----------
+
+    // Snapshot <שם>: שנייה אחרי שלילה 1 התחיל (מחכה לו)
+    static void Snapshot(string name) { var r = Runner("Stage12Snap"); r.StartCoroutine(Snap(name, r.gameObject)); }
+
+    static IEnumerator Snap(string name, GameObject kill = null)
+    {
+        while (Nm == null || Nm.Mode == null || Nm.Level == null || Nm.Busy) yield return null;
+        yield return new WaitForSeconds(1f);
+        var c = Nm.PlayerCamera.GetComponent<Camera>();
+        var lines = new List<string>
+        {
+            $"night {Nm.CurrentNight} mode {Nm.Mode.name} input {Nm.IsInputOn} {Nm.IsLookOn} save {SaveSystem.SavedNight}/{SaveSystem.SavedYear} timeScale {Time.timeScale} paused {PauseMenu.IsPaused} cursor {Cursor.visible}",
+            $"volume {Nm.GlobalVolume.sharedProfile.name}",
+            "volumes " + string.Join(", ", Object.FindObjectsByType<Volume>(FindObjectsSortMode.None).Where(v => v.isActiveAndEnabled).Select(v => $"{v.name}:{v.priority}:{v.sharedProfile?.name}").OrderBy(x => x)),
+            $"fog {RenderSettings.fog} {RenderSettings.fogColor} {RenderSettings.fogDensity} {RenderSettings.fogMode}",
+            $"sun {Nm.Sun.color} {Nm.Sun.intensity} {Nm.Sun.transform.eulerAngles} {Nm.Sun.enabled}",
+            $"ambient {RenderSettings.ambientMode} {RenderSettings.ambientLight} {RenderSettings.ambientIntensity} reflection {RenderSettings.reflectionIntensity} sky {(RenderSettings.skybox != null ? RenderSettings.skybox.name : "none")}",
+            $"camera fov {c.fieldOfView:0.00} near {c.nearClipPlane} far {c.farClipPlane} clear {c.clearFlags} {c.backgroundColor} mask {c.cullingMask} pos {c.transform.position:0.00} rot {c.transform.eulerAngles:0.0}",
+            "cameras " + string.Join(", ", Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Where(x => x.isActiveAndEnabled).Select(x => x.name).OrderBy(x => x)),
+            $"player {Nm.Player.position:0.00} {Nm.Player.eulerAngles:0.0} controller {Nm.Controller.enabled} followCam {Nm.PlayerCamera.enabled}",
+            $"lids {LidScale:0.000} flash {Flash} year '{Year}'",
+            "audio " + string.Join(", ", Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Select(a => $"{a.name}:{(a.clip ? a.clip.name : "-")}:{a.isPlaying}:{a.volume:0.00}:{a.mute}").OrderBy(x => x)) + $" listenerPause {AudioListener.pause}",
+            $"canvases " + string.Join(", ", Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(x => x.isActiveAndEnabled).Select(x => $"{x.name}:{x.sortingOrder}").OrderBy(x => x)),
+        };
+        File.WriteAllLines($"{Dir}snap_{name}.txt", lines);
+        ScreenCapture.CaptureScreenshot($"{Dir}snap_{name}.png");
+        string direct = Dir + "snap_direct.txt";
+        if (name != "direct" && File.Exists(direct))
+        {
+            var was = File.ReadAllLines(direct);
+            var diff = Enumerable.Range(0, lines.Count).Where(i => i >= was.Length || was[i] != lines[i]).Select(i => $"\n   direct: {(i < was.Length ? was[i] : "-")}\n   {name}: {lines[i]}").ToArray();
+            Log($"SNAP {name}: {(diff.Length == 0 ? "same as direct" : "DIFFERENT" + string.Concat(diff))}");
+        }
+        else Log($"SNAP {name} saved");
+        if (kill != null) Object.Destroy(kill);
+    }
+
+    // ---------- Matrix: תפריט, דילוג, Pause, Restart, Main Menu, Continue. הכול במקשים ----------
+
+    static int bad;
+
+    static void Check(bool ok, string what)
+    {
+        if (!ok) bad++;
+        Log((ok ? "ok   " : "FAIL ") + what);
+    }
+
+    static IEnumerator Real(float s) { yield return new WaitForSecondsRealtime(s); }
+
+    static IEnumerator Press(params Key[] keys)
+    {
+        foreach (var k in keys)
+        {
+            Keys(k);
+            yield return Real(0.12f);
+            Keys();
+            yield return Real(0.2f);
+        }
+    }
+
+    static IEnumerator Until(Func<bool> done, float limit, string what)
+    {
+        float end = Time.realtimeSinceStartup + limit;
+        while (!done() && Time.realtimeSinceStartup < end) yield return null;
+        if (!done()) Check(false, "timeout: " + what);
+    }
+
+    // מהתפריט, Enter על New Game
+    static IEnumerator NewGame()
+    {
+        if (!InMenu) GameSession.LoadMainMenu();
+        yield return Until(() => InMenu, 10f, "menu");
+        yield return Real(0.8f);
+        yield return Press(Key.Enter);
+        yield return Until(() => Op != null && Op.Clock > 0f, 10f, "opening starts after New Game");
+    }
+
+    // Matrix "[סצנה ראשונה] [אחרונה]"
+    static void Matrix(string arg)
+    {
+        var p = arg.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var r = Runner("Stage12Matrix");
+        r.StartCoroutine(RunMatrix(p.Length > 0 ? int.Parse(p[0]) : 1, p.Length > 1 ? int.Parse(p[1]) : 6, r.gameObject));
+    }
+
+    static IEnumerator RunMatrix(int first, int last, GameObject go)
+    {
+        bad = 0;
+        Key[] second = { Key.Space, Key.Enter, Key.E, Key.Space, Key.Enter, Key.E };
+        for (int i = first; i <= last; i++)
+        {
+            // לחיצה ראשונה, Pause מעל ההודעה, Resume עם Enter, ולחיצה שנייה
+            yield return NewGame();
+            float at = Op.StartOf(i - 1) + 0.9f;
+            Op.Seek(at);
+            yield return Until(() => Op.Clock > at + 0.15f, 5f, "seek");
+            Check(Op.SceneIndex == i - 1 && Year == "", $"scene {i} is on, no year text, clock {Op.Clock:0.00}");
+            yield return Press(Key.Space);
+            Check(Op != null && Op.SkipArmed && !Op.Skipping, $"scene {i}: first key only shows the prompt");
+            Keys(Key.Escape); yield return Real(0.12f); Keys(); yield return Real(0.1f);
+            Check(PauseMenu.IsPaused, $"scene {i}: Esc pauses");
+            string before = State(); float time = Time.time;
+            ScreenCapture.CaptureScreenshot($"{Dir}m{i}_pause.png");
+            yield return Real(1.2f);
+            Check(State() == before && Time.time == time && AudioListener.pause, $"scene {i}: frozen | {before} | {State()}");
+            Keys(Key.Enter); yield return Real(0.12f); Keys();
+            Check(!PauseMenu.IsPaused && Op != null && !Op.Skipping && Op.Clock > 0f, $"scene {i}: Resume with Enter does not skip | {State()}");
+            yield return Real(0.1f);
+            Check(Op != null && Op.SkipArmed, $"scene {i}: prompt still waits after Resume");
+            Keys(second[i - 1]);
+            yield return Until(() => Op == null, 3f, "skip");
+            Keys();
+            Check(LidScale > 0.999f && Year == "1977" && !Nm.IsInputOn && !PauseMenu.IsPaused, $"scene {i}: second key ({second[i - 1]}) skips to '{Year}', lids {LidScale:0.00}");
+            // מקשים בזמן השנה לא דולפים
+            yield return Press(Key.E, Key.Space, Key.Enter);
+            Check(!PauseMenu.IsPaused && Year == "1977", $"scene {i}: keys during the year do nothing");
+            yield return Snap($"skip{i}");
+        }
+
+        // ההודעה פגה: לחיצה מאוחרת היא שוב ראשונה
+        yield return NewGame();
+        yield return Until(() => Op.Clock > 1f, 5f, "clock");
+        yield return Press(Key.Space);
+        yield return Until(() => !Op.SkipArmed, 6f, "prompt ends");
+        float expired = Op.Clock;
+        yield return Press(Key.Space);
+        Check(Op != null && Op.SkipArmed && !Op.Skipping, $"prompt ended at {expired:0.0}, a late key shows it again");
+        // Esc ומקש דילוג באותו פריים: Pause, בלי דילוג
+        Keys(Key.Escape, Key.Space); yield return Real(0.12f); Keys(); yield return Real(0.1f);
+        Check(PauseMenu.IsPaused && Op != null && !Op.Skipping, "Esc and Space together: paused, not skipped");
+
+        // Restart Night
+        yield return Press(Key.DownArrow, Key.Enter);
+        yield return Until(() => Nm != null && Nm.Mode != null, 10f, "restart");
+        Check(Op == null && Nm.CurrentNight == 0 && !PauseMenu.IsPaused, "Restart Night: Night 1 without the opening");
+        yield return Snap("restart");
+
+        // Main Menu, ואז Continue
+        yield return NewGame();
+        Op.Seek(12f);
+        yield return Real(0.5f);
+        yield return Press(Key.Escape, Key.DownArrow, Key.DownArrow, Key.Enter);
+        yield return Until(() => InMenu, 10f, "main menu");
+        Check(InMenu && SaveSystem.HasSave && SaveSystem.SavedNight == 0 && SaveSystem.SavedYear == "1977" && Time.timeScale == 1f && !AudioListener.pause, $"Main Menu works, save {SaveSystem.SavedNight}/{SaveSystem.SavedYear}");
+        yield return Real(0.8f);
+        yield return Press(Key.DownArrow, Key.Enter);
+        yield return Until(() => Nm != null && Nm.Mode != null, 10f, "continue");
+        Check(Op == null && Nm.CurrentNight == 0, "Continue: Night 1 without the opening");
+        yield return Snap("continue");
+
+        // Continue עם שמירה של לילה 4
+        SaveSystem.Save(3, "2002");
+        GameSession.LoadMainMenu();
+        yield return Until(() => InMenu, 10f, "menu");
+        yield return Real(0.8f);
+        yield return Press(Key.DownArrow, Key.Enter);
+        yield return Until(() => Nm != null && Nm.Mode != null, 10f, "continue 4");
+        Check(Op == null && Nm.CurrentNight == 3, $"Continue with a save of 2002 starts night {Nm.CurrentNight + 1}");
+        Log($"MATRIX finished, {bad} failed");
+        Object.Destroy(go);
+    }
+
+    // Sounds: צפצופים זמניים בכל השדות (רק בעותק שרץ): מתנגנים בזמן, Pause עוצר אותם, הכתוביות נעלמות, ודילוג משתיק
+    static void Sounds() { var r = Runner("Stage12Sounds"); r.StartCoroutine(RunSounds(r.gameObject)); }
+
+    static IEnumerator RunSounds(GameObject go)
+    {
+        bad = 0;
+        yield return NewGame();
+        var all = (OpeningSequence.Sound[])Field(Op, "sounds");
+        foreach (var s in all) s.clip = MusicPlayer.MakeBeepLoop(440f, 0.5f, 0.1f);
+        string Playing() => string.Join(",", all.Where(s => s.source != null && s.source.isPlaying).Select(s => s.name));
+        Op.Seek(3f); yield return Real(0.3f);
+        Check(Playing() == "officeHum", $"clock {Op.Clock:0.0}: {Playing()}");
+        Op.Seek(26.6f); yield return Real(0.2f);
+        Check(Playing() == "rain,engineStart", $"clock {Op.Clock:0.0}: {Playing()}");
+        Op.Seek(29f); yield return Real(0.3f);
+        var rain = all.First(s => s.name == "rain").source;
+        yield return Press(Key.Escape);
+        int at = rain.timeSamples;
+        yield return Real(0.7f);
+        Check(PauseMenu.IsPaused && rain.timeSamples == at, $"Pause holds the sound at sample {at}, {rain.timeSamples}");
+        yield return Press(Key.Escape);
+        yield return Real(0.2f);
+        Check(rain.isPlaying && rain.timeSamples != at, "Resume continues it");
+        Op.Seek(47.8f); yield return Real(0.1f);
+        Check(Playing() == "crash", $"clock {Op.Clock:0.0}: {Playing()}");
+        Op.Seek(50.2f); yield return Real(0.2f);
+        Check(Op.CaptionNow == "", $"clock {Op.Clock:0.0}: no caption when the clip is assigned, playing {Playing()}");
+        all.First(s => s.name == "sirens").clip = null;
+        Op.Seek(53f); yield return Real(0.1f);
+        Check(Op.CaptionNow == "[sirens]", $"clock {Op.Clock:0.0}: caption is back without a clip: '{Op.CaptionNow}'");
+        yield return NewGameFromPause();
+        all = (OpeningSequence.Sound[])Field(Op, "sounds");
+        foreach (var s in all) s.clip = MusicPlayer.MakeBeepLoop(440f, 0.5f, 0.1f);
+        Op.Seek(24f); yield return Real(0.3f);
+        var src = all.First(s => s.name == "rain").source;
+        Check(src.isPlaying, "rain plays before the skip");
+        yield return Press(Key.Space, Key.Space);
+        yield return Until(() => Op == null, 3f, "skip");
+        Check(src == null || !src.isPlaying, "skip stops the sounds");
+        Log($"SOUNDS finished, {bad} failed");
+        Object.Destroy(go);
+    }
+
+    static IEnumerator NewGameFromPause() { GameSession.LoadMainMenu(); yield return Until(() => InMenu, 10f, "menu"); yield return NewGame(); }
+
+    // Watch: מהתפריט, כל הסרט בלי לגעת, וצילום מצב בלילה 1
+    static void Watch(string name)
+    {
+        var r = Runner("Stage12Watch");
+        r.StartCoroutine(RunWatch(name == "" ? "watched" : name, r.gameObject));
+    }
+
+    static IEnumerator RunWatch(string name, GameObject go)
+    {
+        yield return NewGame();
+        float began = Time.time, worst = 0f; int scene = -1, frames = 0;
+        while (Op != null)
+        {
+            if (Op.SceneIndex != scene) { scene = Op.SceneIndex; Log($"scene {scene + 1} at clock {Op.Clock:0.00}, game time {Time.time - began:0.00}"); }
+            worst = Mathf.Max(worst, Time.unscaledDeltaTime); frames++;
+            yield return null;
+        }
+        Log($"WATCHED {Time.time - began:0.0} s, {frames} frames, worst {worst * 1000f:0} ms, year '{Year}'");
+        yield return Snap(name, go);
+    }
+}

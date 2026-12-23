@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.UI;
+using static Stage11Night7Builder;
+using Object = UnityEngine.Object;
+
+// שלב 12: סרט הפתיחה. בונה את Prefabs/Opening/Opening.prefab (שש סצנות, עפעפיים, צלילים, כתוביות) ומחבר ל-NightManager.
+// אפשר להריץ שוב: קליפים ששובצו ב-prefab נשמרים. לא כותב לנכסים של ליל 7.
+public static class Stage12OpeningBuilder
+{
+    const string Root = "Assets/_Project";
+    const string Out = Root + "/Prefabs/Opening";
+    const string PrefabPath = Out + "/Opening.prefab";
+    const string ScenePath = Root + "/Scenes/Game.unity";
+
+    // אורך כל סצנה. הזמנים בתוך סצנה הם מתחילת הסצנה, והצלילים והכתוביות נרשמים בה ומומרים לזמן הסרט
+    const float OfficeSeconds = 10f, BarSeconds = 12f, CarSeconds = 8f, RoadSeconds = 15f, CrashSeconds = 4f, DarkSeconds = 9f;
+
+    static GameObject root;
+    static List<OpeningScene> scenes;
+    static List<(string name, float at, float end, bool loop, float volume)> sounds;
+    static List<(string text, string sound, float at, float seconds)> captions;
+    static float start;                     // תחילת הסצנה שנבנית עכשיו
+
+    [MenuItem("AwakeningAccident/Stage 12/Build Opening")]
+    public static void Build()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogError("Stage 12: stop Play first"); return; }
+        Phase6Builder.Folder(Out);
+        root = new GameObject("Opening");
+        scenes = new List<OpeningScene>();
+        sounds = new List<(string, float, float, bool, float)>();
+        captions = new List<(string, string, float, float)>();
+        start = 0f;
+
+        Office();
+        Bar();
+        Car();
+        Road();
+        Crash();
+        Dark();
+
+        Finish();
+        Debug.Log($"Stage 12 opening built: {scenes.Count} scenes, {start:0} s, {sounds.Count} sounds");
+    }
+
+    // ---------- הסצנות ----------
+
+    static void Office()
+    {
+        var s = Scene("1 Office", OfficeSeconds);
+        s.lids = Keys(0f, 1f, 0.8f, 1f, 1.5f, 0f, 3.2f, 0f, 3.3f, 1f, 3.45f, 0f, 9.5f, 0f, 9.95f, 1f);
+        s.view = new[] { View(0f, 0f, 1.2f, 0f, 35f, 90f, 60f), View(3.5f, 0f, 1.2f, 0f, 15f, 90f, 60f), View(5f, 0f, 1.2f, 0f, -8f, 35f, 60f), View(6.5f, 0f, 1.2f, 0f, 20f, 90f, 60f), View(9.4f, 0f, 1.65f, 0f, 10f, 90f, 60f) };
+        Placeholder(s, 0.3f, 0.5f, 0.8f);
+        Loop("officeHum", 0f, OfficeSeconds);
+        Once("chairMove", 7.5f);
+        End(s);
+    }
+
+    static void Bar()
+    {
+        var s = Scene("2 Bar", BarSeconds);
+        s.lids = Keys(0f, 1f, 0.5f, 0f, 4.1f, 0f, 4.4f, 1f, 4.8f, 1f, 5.2f, 0f, 7.8f, 0f, 8.2f, 1f, 8.7f, 1f, 9.2f, 0f, 10.9f, 0f, 11.5f, 1f);
+        s.blur = Keys(0f, 0.1f, 4.4f, 0.1f, 4.8f, 0.35f, 8.2f, 0.35f, 8.7f, 0.65f);
+        s.sway = Keys(0f, 0.3f, 4.8f, 1.2f, 8.7f, 3f);
+        s.view = new[] { View(0f, 0f, 1.45f, 0f, 20f, 90f, 60f), View(4f, 0f, 1.45f, 0f, -5f, 90f, 60f), View(8f, 0f, 1.45f, 0f, 20f, 85f, 60f), View(12f, 0f, 1.4f, 0f, 5f, 95f, 60f) };
+        Placeholder(s, 0.9f, 0.45f, 0.2f);
+        Loop("barCrowd", 0f, BarSeconds);
+        Once("drink", 1.8f); Once("glassDown", 4f);
+        Once("drink2", 5.8f); Once("glassDown2", 7.8f);
+        Once("drink3", 9.6f); Once("glassDown3", 11.2f);
+        End(s);
+    }
+
+    static void Car()
+    {
+        var s = Scene("3 Car", CarSeconds);
+        s.lids = Keys(0f, 1f, 0.6f, 0f, 3.4f, 0f, 3.7f, 1f, 4f, 1f, 4.4f, 0f, 7f, 0f, 7.5f, 1f);
+        s.blur = Keys(0f, 0.35f);
+        s.sway = Keys(0f, 1.2f);
+        s.view = new[] { View(0f, 0f, 1.2f, 0f, 5f, 90f, 60f), View(1.5f, 0f, 1.2f, 0f, 5f, 90f, 60f), View(3.5f, 0f, 1.15f, 0f, 11f, 90f, 60f), View(8f, 0f, 1.17f, 0f, 6f, 90f, 60f) };
+        Placeholder(s, 0.2f, 0.25f, 0.5f);
+        Loop("rain", 0f, CarSeconds + RoadSeconds + 2.6f, 0.7f);
+        Once("sigh", 1.5f);
+        Once("engineStart", 4.5f);
+        Loop("engineLoop", 5.5f, CarSeconds + RoadSeconds + 2.6f, 0.6f);
+        End(s);
+    }
+
+    static void Road()
+    {
+        var s = Scene("4 Road", RoadSeconds);
+        s.lids = Keys(0f, 1f, 0.7f, 0f, 1.7f, 0f, 2.2f, 1f, 3f, 1f, 3.25f, 0f, 4.3f, 0.1f, 4.9f, 1f, 6.1f, 1f, 6.35f, 0f, 7.6f, 0.15f, 8.3f, 1f, 10f, 1f, 10.25f, 0.05f, 11.4f, 0.3f, 12.2f, 1f);
+        s.blur = Keys(0f, 0.4f, 12f, 0.6f);
+        s.sway = Keys(0f, 1.5f, 12f, 2.5f);
+        s.view = new[] { View(0f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(15f, 0f, 1.15f, 0f, 9f, 90f, 60f) };
+        Placeholder(s, 0.9f, 0.7f, 0.4f);
+        End(s);
+    }
+
+    static void Crash()
+    {
+        var s = Scene("5 Crash", CrashSeconds);
+        s.lids = Keys(0f, 1f, 0.35f, 1f, 0.43f, 0f, 2.6f, 0f, 2.601f, 1f);
+        s.exposure = Keys(0f, 0f, 1.6f, 0f, 2.6f, 2.5f);
+        s.view = new[] { View(0f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(1.2f, 0f, 1.2f, 0f, 3f, 90f, 60f), View(1.8f, 0f, 1.2f, 0f, 3f, 30f, 60f) };
+        Placeholder(s, 1f, 0.1f, 0.05f);
+        Once("horn", 0f);
+        Once("tireScreech", 0.9f);
+        Once("crash", 2.6f);
+        End(s);
+    }
+
+    static void Dark()
+    {
+        var s = Scene("6 Dark", DarkSeconds);
+        s.lids = Keys(0f, 1f);
+        Once("screams", 0.6f); Text("[screams]", "screams", 0.6f, 1.8f);
+        Once("sirens", 2.6f); Text("[sirens]", "sirens", 2.6f, 2.2f);
+        Once("babyCry", 5.8f); Text("[a baby is crying]", "babyCry", 5.8f, 2.6f);
+        End(s);
+    }
+
+    // תפאורה זמנית, עד משימות 2 ו-3
+    static void Placeholder(OpeningScene s, float r, float g, float b)
+    {
+        var t = s.transform;
+        var grey = AssetDatabase.LoadAssetAtPath<Material>(Root + "/Materials/Vig_OfficeWall.mat");
+        Cube(t, "Floor", 0f, -0.05f, 0f, 12f, 0.1f, 12f, grey);
+        Cube(t, "Wall", 5f, 1.5f, 0f, 0.1f, 3f, 12f, grey);
+        Cube(t, "WallLeft", 0f, 1.5f, 5f, 12f, 3f, 0.1f, grey);
+        Cube(t, "Table", 0.9f, 0.4f, 0f, 0.8f, 0.8f, 1.6f, grey);
+        Cube(t, "Box", 1.1f, 0.95f, 0.2f, 0.3f, 0.3f, 0.3f, grey, 20f);
+        Lamp(t, "Light", 1.5f, 2.4f, 0.5f, r, g, b, 6f, 9f);
+    }
+
+    // ---------- עזרים ----------
+
+    static OpeningScene Scene(string name, float seconds)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(root.transform, false);
+        var s = go.AddComponent<OpeningScene>();
+        s.seconds = seconds;
+        s.parts = new[] { go };
+        s.motions = new OpeningMotion[0];
+        s.view = new OpeningScene.ViewKey[0];
+        s.lids = s.blur = s.sway = s.exposure = new OpeningScene.Key[0];
+        s.cues = new VignetteSet.Cue[0];
+        scenes.Add(s);
+        return s;
+    }
+
+    static void End(OpeningScene s) => start += s.seconds;
+
+    // זוגות: זמן, ערך
+    static OpeningScene.Key[] Keys(params float[] v) =>
+        Enumerable.Range(0, v.Length / 2).Select(i => new OpeningScene.Key { at = v[i * 2], value = v[i * 2 + 1] }).ToArray();
+
+    // yaw 90 = +X, הכיוון שאליו הוא פונה במשרד ובבר
+    static OpeningScene.ViewKey View(float at, float x, float y, float z, float pitch, float yaw, float fov, float roll = 0f) =>
+        new OpeningScene.ViewKey { at = at, pos = new Vector3(x, y, z), pitch = pitch, yaw = yaw, roll = roll, fov = fov };
+
+    static void Once(string name, float at, float volume = 1f) => sounds.Add((name, start + at, 0f, false, volume));
+    static void Loop(string name, float from, float to, float volume = 0.8f) => sounds.Add((name, start + from, start + to, true, volume));
+    static void Text(string text, string sound, float at, float seconds) => captions.Add((text, sound, start + at, seconds));
+
+    // ---------- סיום ----------
+
+    static void Finish()
+    {
+        var canvas = Canvas();
+        var opening = root.AddComponent<OpeningSequence>();
+        var so = new SerializedObject(opening);
+        so.FindProperty("look").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NightProfile>(Root + "/Nights/Night7_Accident.asset");
+        so.FindProperty("captionText").objectReferenceValue = Label(canvas, "Caption", 44f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400f, 160f));
+        so.FindProperty("promptText").objectReferenceValue = Label(canvas, "SkipPrompt", 30f, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-60f, 50f), new Vector2(800f, 60f), "Press again to skip");
+
+        var list = so.FindProperty("scenes");
+        list.arraySize = scenes.Count;
+        for (int i = 0; i < scenes.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = scenes[i];
+
+        var clips = AssignedClips();
+        list = so.FindProperty("sounds");
+        list.arraySize = sounds.Count;
+        for (int i = 0; i < sounds.Count; i++)
+        {
+            var p = list.GetArrayElementAtIndex(i);
+            p.FindPropertyRelative("name").stringValue = sounds[i].name;
+            p.FindPropertyRelative("clip").objectReferenceValue = clips.TryGetValue(sounds[i].name, out var clip) ? clip : null;
+            p.FindPropertyRelative("at").floatValue = sounds[i].at;
+            p.FindPropertyRelative("end").floatValue = sounds[i].end;
+            p.FindPropertyRelative("loop").boolValue = sounds[i].loop;
+            p.FindPropertyRelative("volume").floatValue = sounds[i].volume;
+        }
+        list = so.FindProperty("captions");
+        list.arraySize = captions.Count;
+        for (int i = 0; i < captions.Count; i++)
+        {
+            var p = list.GetArrayElementAtIndex(i);
+            p.FindPropertyRelative("text").stringValue = captions[i].text;
+            p.FindPropertyRelative("sound").stringValue = captions[i].sound;
+            p.FindPropertyRelative("at").floatValue = captions[i].at;
+            p.FindPropertyRelative("seconds").floatValue = captions[i].seconds;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        // כבויות ב-prefab: אף שחקן לא נוצר לפני שהסצנה שלו מגיעה
+        foreach (var p in scenes.SelectMany(s => s.parts).Distinct()) p.SetActive(false);
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+        Object.DestroyImmediate(root);
+        AssetDatabase.SaveAssets();
+        Wire();
+    }
+
+    // מה שכבר שובץ ב-prefab הקודם, לפי שם
+    static Dictionary<string, AudioClip> AssignedClips()
+    {
+        var found = new Dictionary<string, AudioClip>();
+        var old = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        if (old == null || !old.TryGetComponent(out OpeningSequence o)) return found;
+        var list = new SerializedObject(o).FindProperty("sounds");
+        for (int i = 0; i < list.arraySize; i++)
+        {
+            var p = list.GetArrayElementAtIndex(i);
+            if (p.FindPropertyRelative("clip").objectReferenceValue is AudioClip c && c != null) found[p.FindPropertyRelative("name").stringValue] = c;
+        }
+        return found;
+    }
+
+    // Game.unity משתנה רק אם ההפניה חסרה
+    static void Wire()
+    {
+        var scene = EditorSceneManager.GetActiveScene();
+        string back = scene.path;
+        if (back != ScenePath)
+        {
+            if (scene.isDirty) { Debug.LogError("Stage 12: save the open scene first, NightManager was not wired"); return; }
+            scene = EditorSceneManager.OpenScene(ScenePath);
+        }
+        var so = new SerializedObject(Object.FindFirstObjectByType<NightManager>());
+        var field = so.FindProperty("openingPrefab");
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath).GetComponent<OpeningSequence>();
+        if (field.objectReferenceValue != prefab)
+        {
+            field.objectReferenceValue = prefab;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Stage 12: NightManager wired");
+        }
+        if (back != ScenePath && back != "") EditorSceneManager.OpenScene(back);
+    }
+
+    // סדר 50: מעל העפעפיים (10), מתחת לסוף (100) ול-Pause (200)
+    static Transform Canvas()
+    {
+        var go = new GameObject("OpeningCanvas");
+        go.transform.SetParent(root.transform, false);
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 50;
+        var scaler = go.AddComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+        return go.transform;
+    }
+
+    static TMP_Text Label(Transform parent, string name, float size, TextAlignmentOptions align, Vector2 anchor, Vector2 pos, Vector2 box, string text = "")
+    {
+        var go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        var t = go.AddComponent<TextMeshProUGUI>();
+        t.text = text;
+        t.fontSize = size;
+        t.alignment = align;
+        t.color = new Color(0.85f, 0.85f, 0.82f);
+        t.raycastTarget = false;
+        var r = t.rectTransform;
+        r.anchorMin = r.anchorMax = r.pivot = anchor;
+        r.anchoredPosition = pos;
+        r.sizeDelta = box;
+        return t;
+    }
+}

@@ -18,6 +18,9 @@ public class IntroSequence : MonoBehaviour
 
     public void CloseEyes() => SetLids(1f);
 
+    // הטקסט דלוק בסצנה מההתחלה. סרט הפתיחה (שלב 12) מכבה אותו, ו-Play מדליק שוב
+    public void HideYear() => yearText.gameObject.SetActive(false);
+
     // פתיחת לילה: השנה על שחור, ואז העיניים נפתחות
     public IEnumerator Play(string year)
     {

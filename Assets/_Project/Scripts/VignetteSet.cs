@@ -55,20 +55,7 @@ public class VignetteSet : MonoBehaviour
     public float Play(float time, Camera cam)
     {
         Clock = time;
-        for (int i = 0; i < cues.Length; i++)
-        {
-            var c = cues[i];
-            if (time < c.at || Replaced(i, time)) continue;
-            if (c.act != Act.Move)
-            {
-                bool on = c.act == Act.Show;
-                if (c.target.gameObject.activeSelf != on) c.target.gameObject.SetActive(on);
-                continue;
-            }
-            float m = c.seconds <= 0f ? 1f : Mathf.Clamp01((time - c.at) / c.seconds);
-            if (!c.steady) m = Mathf.SmoothStep(0f, 1f, m);
-            c.target.SetPositionAndRotation(Vector3.Lerp(c.from.position, c.to.position, m), Quaternion.Slerp(c.from.rotation, c.to.rotation, m));
-        }
+        RunCues(cues, time);
         if (shadow != null) shadow.Alpha = Mathf.Min((time - shadowIn) / 0.8f, (shadowOut - time) / 0.25f);
 
         int n = 0;
@@ -81,8 +68,27 @@ public class VignetteSet : MonoBehaviour
         return Vector3.Distance(pos, s.focus.position);
     }
 
+    // גם סרט הפתיחה (OpeningScene) משתמש ברגעים האלה
+    public static void RunCues(Cue[] cues, float time)
+    {
+        for (int i = 0; i < cues.Length; i++)
+        {
+            var c = cues[i];
+            if (time < c.at || Replaced(cues, i, time)) continue;
+            if (c.act != Act.Move)
+            {
+                bool on = c.act == Act.Show;
+                if (c.target.gameObject.activeSelf != on) c.target.gameObject.SetActive(on);
+                continue;
+            }
+            float m = c.seconds <= 0f ? 1f : Mathf.Clamp01((time - c.at) / c.seconds);
+            if (!c.steady) m = Mathf.SmoothStep(0f, 1f, m);
+            c.target.SetPositionAndRotation(Vector3.Lerp(c.from.position, c.to.position, m), Quaternion.Slerp(c.from.rotation, c.to.rotation, m));
+        }
+    }
+
     // רגע מאוחר יותר של אותו target כבר התחיל
-    bool Replaced(int i, float time)
+    static bool Replaced(Cue[] cues, int i, float time)
     {
         for (int j = i + 1; j < cues.Length && cues[j].at <= time; j++)
             if (cues[j].target == cues[i].target) return true;

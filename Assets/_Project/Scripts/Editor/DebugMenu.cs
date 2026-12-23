@@ -91,6 +91,17 @@ static class DebugMenu
     [MenuItem("AwakeningAccident/Debug: Teleport Into Goal", true)]
     static bool CanTeleport() => EditorApplication.isPlaying && NightManager.Instance != null;
 
+    // סרט הפתיחה (שלב 12) ואחריו לילה 1. עובד גם מחוץ ל-Play: פותח את Game.unity ומריץ
+    [MenuItem("AwakeningAccident/Debug: Play Opening", false, 1016)]
+    static void PlayOpening()
+    {
+        if (EditorApplication.isPlaying) { GameSession.LoadGame(0, true); return; }
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/Game.unity");
+        SessionState.SetBool(GameSession.DebugOpeningKey, true);
+        EditorApplication.isPlaying = true;
+    }
+
     // מצב השמירה (PlayerPrefs). עובד גם מחוץ ל-Play
     [MenuItem("AwakeningAccident/Debug: Log Save", false, 1016)]
     static void LogSave()

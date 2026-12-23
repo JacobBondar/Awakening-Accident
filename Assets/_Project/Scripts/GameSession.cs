@@ -11,17 +11,41 @@ public static class GameSession
 
     // איפוס גם כש-Domain Reload כבוי ב-Enter Play Mode
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => StartNight = 0;
+    static void ResetStatics()
+    {
+        StartNight = 0;
+        opening = false;
+#if UNITY_EDITOR
+        opening = UnityEditor.SessionState.GetBool(DebugOpeningKey, false); // Debug: Play Opening
+        UnityEditor.SessionState.EraseBool(DebugOpeningKey);
+#endif
+    }
 
-    public static void LoadGame(int night)
+#if UNITY_EDITOR
+    public const string DebugOpeningKey = "AA.PlayOpening";
+#endif
+
+    static bool opening;
+
+    // סרט הפתיחה, פעם אחת: רק הטעינה שביקשה אותו. Continue ו-Restart Night מגיעים בלי
+    public static bool TakeOpening()
+    {
+        bool play = opening;
+        opening = false;
+        return play;
+    }
+
+    public static void LoadGame(int night, bool playOpening = false)
     {
         StartNight = Mathf.Max(0, night);
+        opening = playOpening;
         ResetGlobals();
         SceneManager.LoadScene(GameScene);
     }
 
     public static void LoadMainMenu()
     {
+        opening = false;
         ResetGlobals();
         SceneManager.LoadScene(MenuScene);
     }

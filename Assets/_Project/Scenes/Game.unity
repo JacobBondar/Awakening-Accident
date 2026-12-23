@@ -957,6 +957,7 @@ MonoBehaviour:
   transition: {fileID: 2025847814}
   ending: {fileID: 1832446442}
   music: {fileID: 932613135}
+  openingPrefab: {fileID: 8317090077324055619, guid: 89ec3f0997f00a542b289881995c0fdc, type: 3}
   sfxSource: {fileID: 731254568}
   deathSound: {fileID: 0}
   fallSound: {fileID: 0}
