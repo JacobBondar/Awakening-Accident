@@ -200,12 +200,25 @@ static class Stage12OpeningProps
     }
 
     // כוס וויסקי: קיר דק, תחתית עבה. liquid = הנוזל, בגובה 1 = מלאה
+    internal static Material frost;      // לכוס שביד
+
     internal static Transform Tumbler(Transform t, string name, float x, float y, float z, Material glass, Material thick, Material drink, float full, out Transform liquid)
     {
         var g = Point(t, name, x, y, z);
         Turn(g, "Wall", Lathe("Glass_Wall", 0.036f, 0.012f, 0.0415f, 0.125f, 0.039f, 0.125f, 0.034f, 0.014f), glass, 0f, 0f, 0f);
         Turn(g, "Base", Lathe("Glass_Base", 0f, 0f, 0.034f, 0f, 0.036f, 0.012f, 0f, 0.013f), thick, 0f, 0f, 0f);
         Turn(g, "Rim", Lathe("Glass_Rim", 0.042f, 0.1235f, 0.042f, 0.1255f, 0.0385f, 0.1255f), thick, 0f, 0f, 0f);
+        // פס מט עם חיתוכים סביב החצי העליון: מסתיר את האצבעות שמאחור, אחרת הן נראות כאילו הן בתוך הכוס
+        if (frost != null)
+        {
+            Turn(g, "Frost", Lathe("Glass_Frost", 0.0392f, 0.055f, 0.0420f, 0.112f), frost, 0f, 0f, 0f);
+            for (int i = 0; i < 20; i++)
+            {
+                float a = i * Mathf.PI / 10f;
+                var cut = Cube(g, "Cut", Mathf.Cos(a) * 0.0408f, 0.083f, Mathf.Sin(a) * 0.0408f, 0.0018f, 0.056f, 0.0026f, thick);
+                cut.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f) * Quaternion.Euler(0f, 0f, -2.8f);
+            }
+        }
         liquid = Turn(g, "Liquid", Lathe("Glass_Liquid", 0f, 0f, 0.0335f, 0f, 0.037f, 0.082f, 0f, 0.082f), drink, 0f, 0.0135f, 0f);
         liquid.localScale = new Vector3(1f, full, 1f);
         return g;

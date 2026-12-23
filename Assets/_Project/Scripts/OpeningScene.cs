@@ -40,11 +40,14 @@ public class OpeningScene : MonoBehaviour
     public Key[] blur;                      // 0 = חד, 1 = שיכור לגמרי
     public Key[] sway;                      // מעלות
     public Key[] exposure;                  // תוספת חשיפה (פנסים שממלאים את המסך)
+    public Transform glareFrom;             // מכונית שמסנוורת: הסנוור גדל כשהיא מתקרבת. ריק = בלי
+    public Key[] glare, glareFill;          // כמה, וכמה מזה על כל המסך
 
     [Header("Moments")]
     public VignetteSet.Cue[] cues;
 
-    const float Breath = 0.15f;             // הראש אף פעם לא קפוא
+    const float Breath = 0.18f;             // הראש אף פעם לא קפוא
+    const float BreathSeconds = 4.6f;       // נשימה כבדה: הראש עולה ויורד מעט
 
     public void Evaluate(float t, float clock, Camera cam)
     {
@@ -62,6 +65,9 @@ public class OpeningScene : MonoBehaviour
         var drunk = new Vector3(Mathf.Sin(clock * 1.13f) * 0.5f, Mathf.Sin(clock * 0.71f + 1f) * 0.5f, Mathf.Sin(clock * 0.93f + 2f)) * s;
         var head = Quaternion.Euler(Mathf.Lerp(a.pitch, b.pitch, k) + drunk.x, Mathf.Lerp(a.yaw, b.yaw, k) + drunk.y, Mathf.Lerp(a.roll, b.roll, k) + drunk.z);
         var pos = Vector3.Lerp(a.pos, b.pos, k) + new Vector3(drunk.z, drunk.x * 0.5f, 0f) * -0.006f;
+        float breath = Mathf.Sin(clock * Mathf.PI * 2f / BreathSeconds);
+        pos.y += breath * 0.0035f;
+        head *= Quaternion.Euler(breath * 0.22f, 0f, 0f);
         var root = frame != null ? frame : transform;
         cam.transform.SetPositionAndRotation(root.TransformPoint(pos), root.rotation * head);
         cam.fieldOfView = Mathf.Lerp(a.fov, b.fov, k);

@@ -8,7 +8,7 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 | 2 | Office, bar and parked car | done | Play mode: stills and a strip every 0.4 s of 0-30 s looked at, fixed over 5 rounds; watched once at 1x with a shot every second. No hole in the sets, no face, hair, neck or shadow of him. Pause: hand bones stay on the same position (bar, car). `Matrix` again: 54 checks, 0 failed, Night 1 the same after every way out. Builder run many times in a row, twice without changes. Worst frame 153 ms, while the eyes are shut or at the start. No Night 7 prefab, material or mesh changed (git status). Not tested: a Windows build |
 | 3 | Road and crash | done | Play mode: a strip every 0.5 s of the road and every 0.1 s of the crash looked at, one full run at 1x (58.0 s), 0 errors. Outside Play, `Stage12Checks.Clear` steps through the whole drive, eyes shut too: no car touches ours or another one, nearest ahead 1.9 m (the taxi, on purpose), beside 1.3 m, rail 0.6 m, nobody in the crossing at the hit. Pause with open eyes, in a blink and in the crash: camera, hands and clock frozen. `Matrix`: 54 checks, 0 failed. Frame times in the editor: average 8-13 ms per scene; worst 104 ms at 22.1 s, when the car park is switched on, with the eyes shut. Not tested: a Windows build |
 | 4 | Dark, captions, "1977" | done | Play mode, `Stage12Checks.Handover`: the pixels of every frame from the last caption to Night 1, watched and skipped from the office, the car, the crash and the dark: 46-270 frames each, no lit pixel outside the text before the eyes open. The brightness of Night 1 opening follows the direct start. Captions hide when their clip is assigned and come back without it (`Sounds`, 9 checks) |
-| 5 | Polish: blur, sway, light, timing | not done | |
+| 5 | Polish: blur, sway, light, timing | done | Play mode: the whole film from the menu at 1x, twice, with a shot every 0.5 s, all looked at, the second time after the last change. 58.6 s to the year, about 62 s until the eyes open in 1977. Brightness of the last 0.6 s before the hit, every 0.03 s: 44 rising without a drop to 228, then 0. After the last change: `Matrix` 54 checks, `Handover` 5 ways, `Sounds` 9 checks, `Clear`: 0 failed, 0 errors. Frame times: average 7-12 ms per scene, worst 30 ms (was 104). Not tested: a Windows build |
 | 6 | Final checks and build | not done | |
 
 ## Decisions log
@@ -38,6 +38,12 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 
 - Dark: screams, sirens, 1.7 s of real silence, the baby, half a second of black, 1977. The sounds fade out over the last 0.7 s, so nothing is cut off by the year.
 
+- Eyelids: own soft and curved lids on the opening's canvas (`EyeLids.shader`), only here. The ones of `IntroSequence` stay open meanwhile and close in the same frame the film ends, so Night 7 blinks and the start of Night 1 are as before. The same shader draws the glare of the headlights at the crash.
+- The glass has a frosted, cut upper half, and the hand no longer goes through it.
+- Our headlights get weaker close to a car or the rail, so the taxi reads as a taxi. It brakes in front of us.
+- All sets are shown for one frame each behind closed eyes before the film starts; that removed the hitch at the car park.
+- The head breathes slowly (4.6 s, 3.5 mm, 0.2 degrees), so quiet moments are not frozen.
+
 ## Fallbacks used
 - The car interior, desk items, bottles and glasses are built in code from simple shapes.
 
@@ -46,13 +52,31 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 
 ## Empty audio slots
 On `Prefabs/Opening/Opening` (OpeningSequence, `sounds`), seconds from the start of the opening. The builder keeps clips that are assigned.
-- Loops: `officeHum` 0-10, `barCrowd` 10-22, `rain` 22-47.5, `engineLoop` 27.5-47.5
-- Office: `chairMove` 7.7. Bar: `drink` 12.5, `glassDown` 14.2, `drink2` 16.5, `glassDown2` 18.1, `drink3` 20.2, `glassDown3` 21.6
-- Car: `sigh` 23.5, `engineStart` 26.4. Crash: `horn` 45, `tireScreech` 45.85, `crash` 47.5
-- Dark: `screams` 49.4, `sirens` 51.4, `babyCry` 55.3 (their captions disappear when the clip is assigned)
+
+| Slot | At | Until | Sound |
+|---|---|---|---|
+| `officeHum` | 0.0 | 10.0 | loop, office at night |
+| `chairMove` | 7.7 | | gets up |
+| `barCrowd` | 10.0 | 22.0 | loop |
+| `drink` | 12.5 | | first drink |
+| `glassDown` | 14.15 | | |
+| `drink2` | 16.5 | | |
+| `glassDown2` | 18.05 | | |
+| `drink3` | 20.2 | | |
+| `glassDown3` | 21.6 | | |
+| `rain` | 22.0 | 47.5 | loop, heard from inside a car |
+| `sigh` | 23.5 | | |
+| `engineStart` | 26.4 | | |
+| `engineLoop` | 27.5 | 47.5 | loop |
+| `horn` | 45.0 | | a car horn, in the dark, before his eyes open |
+| `tireScreech` | 45.85 | | |
+| `crash` | 47.5 | | the picture turns black in the same frame |
+| `screams` | 49.4 | | caption until assigned |
+| `sirens` | 51.4 | | caption until assigned; silence from about 53.6 |
+| `babyCry` | 55.3 | 58.6 | caption until assigned; fades out before 1977 |
 
 ## Notes for a resumed run
 - Jacob's save before testing: `AA_LastNight`=5, `AA_LastYear`=2023 (editor). Restore it at the end with `call Stage11Finish.Save 5 2023`, delete `Logs/autopilot/enabled`, then `call Stage11Finish.Reload`.
 
 ## Next step
-Task 4: the dark, captions, "1977" (already works from task 1; capture the hand-over frame by frame). Build with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.
+Task 6: final checks and build (section 7 of the brief). Build the prefab with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.

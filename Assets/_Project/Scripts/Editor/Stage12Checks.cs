@@ -60,7 +60,7 @@ public static class Stage12Checks
             var a = b.GetComponentInChildren<Animator>();
             anims += $" hands {a.GetBoneTransform(HumanBodyBones.LeftHand).position:0.0000} {a.GetBoneTransform(HumanBodyBones.RightIndexIntermediate).position:0.0000}";
         }
-        return $"clock {o.Clock:0.000} scene {o.SceneIndex + 1} cam {cam.position:0.0000} {cam.eulerAngles:0.000} lids {LidScale:0.000} year '{Year}' caption '{o.CaptionNow}' {o.CaptionAlpha:0.000} armed {o.SkipArmed} anims [{anims}]";
+        return $"clock {o.Clock:0.000} scene {o.SceneIndex + 1} cam {cam.position:0.0000} {cam.eulerAngles:0.000} lids {o.Lids:0.000} year '{Year}' caption '{o.CaptionNow}' {o.CaptionAlpha:0.000} armed {o.SkipArmed} anims [{anims}]";
     }
 
     // Film "<שם> <כל כמה שניות> [מ-] [עד]": צילומי מסך לפי שעון הסרט. עם "מ-" קופצים לשם

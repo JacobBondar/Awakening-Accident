@@ -219,6 +219,9 @@ static class Stage12OpeningSets
         var labelRed = Flat("Open_LabelRed", 0.45f, 0.07f, 0.06f, 0.2f);
         var wallGlass = Glass("Open_Glass", 0.85f, 0.92f, 1f, 0.22f);
         var thick = Glass("Open_GlassThick", 0.9f, 0.95f, 1f, 0.45f);
+        frost = Glass("Open_GlassFrost", 0.62f, 0.60f, 0.58f, 0.86f);
+        frost.SetFloat("_Smoothness", 0.55f);
+        frost.SetFloat("_Cull", 0f);            // גם הקיר הרחוק, דרך הפתח
         var whisky = Glow("Open_Whisky", 0.75f, 0.30f, 0.04f, 0.55f);
 
         Cube(t, "WallNear", -0.4f, 1.8f, -2.6f, 6.6f, 3.6f, 0.2f, wall);
@@ -260,7 +263,7 @@ static class Stage12OpeningSets
 
         // הכוס ביד: הציר שלה לאורך X- של היד
         var hand = Find(t, "HandR");
-        var g = Tumbler(hand, "Tumbler", 0.030f, -0.053f, -0.019f, wallGlass, thick, whisky, 1f, out var liquid);
+        var g = Tumbler(hand, "Tumbler", 0.030f, -0.073f, -0.024f, wallGlass, thick, whisky, 1f, out var liquid);
         g.localRotation = Quaternion.Euler(0f, 0f, 90f);
         var ice = Glass("Open_Ice", 0.9f, 0.96f, 1f, 0.4f);
         var c1 = Cube(liquid, "Ice", 0.010f, 0.076f, 0.006f, 0.024f, 0.024f, 0.024f, ice, 25f);
@@ -276,7 +279,7 @@ static class Stage12OpeningSets
         Place(t, "GlassTilt", 0.215f, 1.405f, 1.225f, -30f, 70f, -90f);
         Place(t, "Waiter", 1.62f, 0f, 2.75f, 0f, 230f, 0f);
         FirstPerson(Find(t, "Actor"));
-        Tune(Find(t, "Actor"), 8f, 12f, 33f);
+        Tune(Find(t, "Actor"), 8f, 12f, 24f);
         return t;
     }
 
@@ -306,7 +309,7 @@ static class Stage12OpeningSets
         foreach (float z in new[] { -0.8f, -5.6f }) Cube(t, "GatePost", -9.5f, 0.9f, z, 0.5f, 1.8f, 0.5f, brick);
         var board = Flat("Open_SignBoard", 0.23f, 0.23f, 0.20f, 0.1f);
                 Cube(t, "SignBoard", -9.29f, 1.08f, 1.45f, 0.04f, 1.05f, 2.35f, board);
-        Sign(t, "DRIVE HOME\n<b>SAFELY</b>", -9.26f, 1.08f, 1.45f, 0f, 270f, 0.31f, new Color(0.004f, 0.004f, 0.01f));
+        Sign(t, "DRIVE HOME\n<b>SAFELY</b>", -9.26f, 1.08f, 1.45f, 0f, 270f, 0.225f, new Color(0.004f, 0.004f, 0.01f));
         // שכנים בחניה
         Put(t, "Cars/hatchback-sports", -6.4f, 0f, -7.2f, 84f, 1.85f, 1.4f, 4.2f);
         Put(t, "Cars/suv", -6.2f, 0f, 5.4f, 93f, 1.95f, 1.75f, 4.4f);
@@ -521,6 +524,7 @@ static class Stage12OpeningSets
         drive.startZ = 5.4f;
         drive.cabin = Cabin(parent, true);
         drive.cabin.engineAt = drive.cabin.wipersAt = -20.3f;
+        drive.beams = Find(drive.cabin.transform, "Front").GetComponentsInChildren<Light>(true);
         drive.rain = Piece(parent, "Drive_Rain");
         drive.lamps = new Transform[9];
         for (int i = 0; i < drive.lamps.Length; i++) drive.lamps[i] = Piece(parent, "Lamp_Light");
@@ -532,7 +536,7 @@ static class Stage12OpeningSets
             var c = Piece(parent, car);
             if (speed < 0f) c.localRotation = Quaternion.Euler(0f, 180f, 0f);
             c.localPosition = new Vector3(x, 0f, z);
-            list.Add(new OpeningDrive.Mover { car = c, x = x, z = z, speed = speed });
+            list.Add(new OpeningDrive.Mover { car = c, lights = speed > 0f ? c.GetComponent<DriveCar>() : null, x = x, z = z, speed = speed });
         }
         Add("Traffic_Taxi", -3.2f, 61.5f, 9f);
         Add("Traffic_Van", 0f, 42f, 20f);

@@ -173,10 +173,13 @@ public static class Stage12OpeningBuilder
         drive.jerkAt = RoadSeconds + 1.1f;
         drive.hitAt = RoadSeconds + HitAt;
         s.lids = Keys(0f, 1f, SnapAt, 1f, SnapAt + 0.08f, 0f, HitAt, 0f, HitAt + 0.001f, 1f);
-        s.exposure = Keys(0f, 0f, HitAt - 0.55f, 0f, HitAt, 3f);
+        s.exposure = Keys(0f, 0f, HitAt - 0.5f, 0f, HitAt, 1.1f);
+        s.glareFrom = drive.other.transform;
+        s.glare = Keys(0f, 0.35f, HitAt - 0.9f, 0.45f, HitAt, 1.35f);
+        s.glareFill = Keys(0f, 0f, HitAt - 0.28f, 0f, HitAt, 0.3f);
         s.view = new[]
         {
-            Head(0f, 18f, 1f), Head(SnapAt - 0.05f, 14f, 1f), View(SnapAt + 0.12f, -0.38f, 1.21f, -0.02f, -2f, 1f, 50f), View(1.0f, -0.38f, 1.21f, 0f, -2f, 2f, 43f), View(1.5f, -0.38f, 1.20f, 0.03f, 3f, 0f, 58f),
+            Head(0f, 18f, 1f), Head(SnapAt - 0.05f, 14f, 1f), View(SnapAt + 0.12f, -0.38f, 1.21f, -0.02f, 3f, 0f, 58f), View(1.05f, -0.38f, 1.21f, -0.02f, 4f, 0f, 54f), View(1.5f, -0.38f, 1.20f, 0.0f, 6f, 0f, 60f),
             View(1.88f, -0.37f, 1.20f, 0.0f, 2f, -72f, 60f), View(HitAt, -0.36f, 1.20f, 0.0f, 4f, -88f, 56f),
         };
         Once("horn", 0f);
@@ -207,7 +210,7 @@ public static class Stage12OpeningBuilder
         s.parts = new[] { go };
         s.motions = new OpeningMotion[0];
         s.view = new OpeningScene.ViewKey[0];
-        s.lids = s.blur = s.sway = s.exposure = new OpeningScene.Key[0];
+        s.lids = s.blur = s.sway = s.exposure = s.glare = s.glareFill = new OpeningScene.Key[0];
         s.cues = new VignetteSet.Cue[0];
         scenes.Add(s);
         return s;
@@ -242,6 +245,15 @@ public static class Stage12OpeningBuilder
         var canvas = Canvas();
         var opening = root.AddComponent<OpeningSequence>();
         var so = new SerializedObject(opening);
+        // ראשון ב-Canvas: מתחת לכתוביות
+        var lids = new GameObject("Lids", typeof(RectTransform)).AddComponent<RawImage>();
+        lids.transform.SetParent(canvas, false);
+        lids.rectTransform.anchorMin = Vector2.zero;
+        lids.rectTransform.anchorMax = Vector2.one;
+        lids.rectTransform.offsetMin = lids.rectTransform.offsetMax = Vector2.zero;
+        lids.raycastTarget = false;
+        lids.material = LidMaterial();
+        so.FindProperty("lids").objectReferenceValue = lids;
         so.FindProperty("look").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NightProfile>(Root + "/Nights/Night7_Accident.asset");
         so.FindProperty("captionText").objectReferenceValue = Label(canvas, "Caption", 44f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400f, 160f));
         so.FindProperty("promptText").objectReferenceValue = Label(canvas, "SkipPrompt", 30f, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-60f, 50f), new Vector2(800f, 60f), "Press again to skip");
@@ -286,6 +298,14 @@ public static class Stage12OpeningBuilder
         Object.DestroyImmediate(root);
         AssetDatabase.SaveAssets();
         Wire();
+    }
+
+    static Material LidMaterial()
+    {
+        const string path = Root + "/Materials/Open_EyeLids.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m == null) { m = new Material(AssetDatabase.LoadAssetAtPath<Shader>(Root + "/Shaders/EyeLids.shader")); AssetDatabase.CreateAsset(m, path); }
+        return m;
     }
 
     // מה שכבר שובץ ב-prefab הקודם, לפי שם

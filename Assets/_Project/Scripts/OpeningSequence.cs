@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 // סרט הפתיחה (שלב 12): משרד, בר, מכונית, כביש, פגיעה, חושך. רק אחרי New Game (GameSession.TakeOpening).
 // NightManager יוצר אותו, מחכה ל-Play, ומיד טוען את לילה 1. שעון אחד מזיז הכול, בזמן מוקטן: Pause עובד לבד.
@@ -37,12 +38,16 @@ public class OpeningSequence : MonoBehaviour
     [SerializeField] Sound[] sounds;
     [SerializeField] Caption[] captions;
     [SerializeField] TMP_Text captionText, promptText;
+    [SerializeField] RawImage lids;                     // Awakening/EyeLids. העפעפיים הרכים של הסרט, במקום אלה של IntroSequence
     [SerializeField] float promptSeconds = 3f;          // כמה זמן הלחיצה השנייה עוד מדלגת
 
     const float MaxStep = 0.1f;                         // פריים כבד לא מקפיץ את הסרט
     const float KeysFrom = 0.6f;                        // ה-Enter של New Game לא נחשב
     const float SoundFade = 0.4f, SkipFade = 0.25f, EndFade = 0.7f, NearClip = 0.03f, Reflections = 0.08f;
 
+    static readonly int ClosedId = Shader.PropertyToID("_Closed"), LampsId = Shader.PropertyToID("_Lamps"), GlareId = Shader.PropertyToID("_Glare");
+
+    Material lidMaterial;
     NightManager nm;
     Camera cam;
     Volume lens;
@@ -69,6 +74,8 @@ public class OpeningSequence : MonoBehaviour
     void Awake()
     {
         captionText.alpha = promptText.alpha = 0f;
+        lids.material = lidMaterial = new Material(lids.material);
+        lidMaterial.SetFloat(ClosedId, 1f);
         foreach (var s in scenes) foreach (var p in s.parts) p.SetActive(false);
     }
 
@@ -76,10 +83,16 @@ public class OpeningSequence : MonoBehaviour
     {
         nm = manager;
         ApplyLook();
-        // שני פריימים בעיניים עצומות: הטעינה לא נבלעת בתוך הסרט
-        Show(0);
+        SetEyes(1f);
+        nm.Intro.SetEyes(0f);           // מכאן העפעפיים של הסרט מכסים
+        // מחממים כל סצנה פריים אחד בעיניים עצומות: ככה המעברים לא נתקעים
+        for (int i = scenes.Length - 1; i >= 0; i--)
+        {
+            Show(i);
+            scenes[i].Evaluate(0f, 0f, cam);
+            yield return null;
+        }
         Tick();
-        yield return null;
         yield return null;
 
         float length = Length;
@@ -92,6 +105,7 @@ public class OpeningSequence : MonoBehaviour
         }
 
         Debug.Log($"Opening: {(Skipping ? "skipped" : "finished")} at {Clock:0.0}");
+        nm.Intro.CloseEyes();           // שחור גם אחרי שהסרט נעלם
         SetEyes(1f);
         captionText.alpha = promptText.alpha = 0f;
         StopSounds();
@@ -109,6 +123,7 @@ public class OpeningSequence : MonoBehaviour
         var s = scenes[i];
         s.Evaluate(t, Clock, cam);
         SetEyes(OpeningScene.At(s.lids, t));
+        Glare(s, t);
         Blur(OpeningScene.At(s.blur, t));
         color.postExposure.Override(baseExposure + OpeningScene.At(s.exposure, t));
         PlaySounds();
@@ -125,7 +140,19 @@ public class OpeningSequence : MonoBehaviour
         foreach (var p in on) p.SetActive(true);
     }
 
-    void SetEyes(float closed) => nm.Intro.SetEyes(Lids = closed);
+    void SetEyes(float closed) => lidMaterial.SetFloat(ClosedId, Lids = closed);
+
+    // הפנסים של מי שפוגע בנו: שני כתמים שגדלים ככל שהוא קרוב, ובסוף כל המסך
+    void Glare(OpeningScene s, float t)
+    {
+        float amount = s.glareFrom != null && s.glareFrom.gameObject.activeInHierarchy ? OpeningScene.At(s.glare, t) : 0f;
+        if (amount <= 0f) { lidMaterial.SetVector(GlareId, new Vector4(0f, 1f, 0f, 1f)); return; }
+        Vector3 a = s.glareFrom.TransformPoint(new Vector3(-0.64f, 0.7f, 2.2f)), b = s.glareFrom.TransformPoint(new Vector3(0.64f, 0.7f, 2.2f));
+        Vector3 p = cam.WorldToViewportPoint(a), q = cam.WorldToViewportPoint(b);
+        float far = Mathf.Max(0.8f, Vector3.Distance(cam.transform.position, (a + b) * 0.5f));
+        lidMaterial.SetVector(LampsId, new Vector4(p.x, p.y, q.x, q.y));
+        lidMaterial.SetVector(GlareId, new Vector4(amount, 0.62f / far, OpeningScene.At(s.glareFill, t), cam.aspect));
+    }
 
     // ---------- דילוג: לחיצה ראשונה מראה את ההודעה, השנייה מדלגת ----------
 
@@ -271,6 +298,7 @@ public class OpeningSequence : MonoBehaviour
     void OnDestroy()
     {
         Restore();
+        Destroy(lidMaterial);
         if (lens != null && lens.sharedProfile != null) Destroy(lens.sharedProfile);    // נוצר בזמן ריצה
     }
 

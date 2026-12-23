@@ -9,6 +9,7 @@ public class OpeningDrive : OpeningMotion
     public class Mover
     {
         public Transform car;
+        public DriveCar lights;         // ריק = ממול
         public float x, z, speed;       // המקום בזמן 0. מהירות שלילית = ממול
     }
 
@@ -16,6 +17,8 @@ public class OpeningDrive : OpeningMotion
     public Transform rain;
     public Transform[] lamps;           // אורות אמיתיים שעוברים מפנס לפנס
     public Mover[] traffic;
+    public Light[] beams;               // הפנסים שלנו
+    public float beamPower = 260f;
 
     [Header("Our car")]
     public OpeningScene.Key[] path;     // x לפי הזמן
@@ -52,6 +55,19 @@ public class OpeningDrive : OpeningMotion
         cabin.Steer = Mathf.Clamp(yaw * 1.4f + turn * 0.9f, -75f, 75f) + jerk * 95f;
 
         foreach (var m in traffic) m.car.localPosition = new Vector3(m.x, 0f, m.z + m.speed * t);
+
+        // מכונית או מעקה קרובים: הפנסים נחלשים, אחרת הם שורפים את התמונה (כמו RedLight עם הפנים שלו)
+        float dim = Mathf.Lerp(1f, 0.16f, Mathf.SmoothStep(0f, 1f, (Mathf.Abs(x) - 2.4f) / 1.8f));
+        foreach (var m in traffic)
+        {
+            float ahead = m.z + m.speed * t - z;
+            if (m.lights != null) m.lights.Brake(ahead > 0f && ahead < 17f);    // בולם מולנו
+            if (ahead < 0f || ahead > 45f) continue;
+            float near = Mathf.InverseLerp(45f, 12f, ahead) * (1f - Mathf.SmoothStep(0f, 1f, (Mathf.Abs(m.x - x) - 3.5f) / 3f));
+            dim = Mathf.Min(dim, Mathf.Lerp(1f, 0.07f, near));
+        }
+        foreach (var b in beams) b.intensity = beamPower * dim;
+
         rain.localPosition = new Vector3(x, 13f, z + 14f + speed * 0.6f);
 
         int first = Mathf.CeilToInt((z - 14f) / lampGap);
