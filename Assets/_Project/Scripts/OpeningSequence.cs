@@ -41,7 +41,7 @@ public class OpeningSequence : MonoBehaviour
 
     const float MaxStep = 0.1f;                         // פריים כבד לא מקפיץ את הסרט
     const float KeysFrom = 0.6f;                        // ה-Enter של New Game לא נחשב
-    const float SoundFade = 0.4f, SkipFade = 0.25f, NearClip = 0.03f, Reflections = 0.08f;
+    const float SoundFade = 0.4f, SkipFade = 0.25f, EndFade = 0.7f, NearClip = 0.03f, Reflections = 0.08f;
 
     NightManager nm;
     Camera cam;
@@ -145,7 +145,7 @@ public class OpeningSequence : MonoBehaviour
     {
         Skipping = true;
         armedUntil = -1f;
-        captionText.alpha = 0f;
+        captionText.alpha = promptText.alpha = 0f;
         float from = Lids;
         for (float t = 0f; t < SkipFade; t += Time.deltaTime)
         {
@@ -184,7 +184,7 @@ public class OpeningSequence : MonoBehaviour
             // לולאה נכנסת ויוצאת ברכות. צליל בודד מתחיל מיד, במלוא העוצמה
             float level = s.loop ? Mathf.Clamp01((Clock - s.at) / SoundFade) : 1f;
             if (s.loop && s.end > s.at) level = Mathf.Min(level, Mathf.Clamp01((s.end - Clock) / 0.1f));
-            s.source.volume = s.volume * level * soundLevel;
+            s.source.volume = s.volume * level * soundLevel * Mathf.Clamp01((Length - Clock) / EndFade);
         }
     }
 
@@ -204,7 +204,7 @@ public class OpeningSequence : MonoBehaviour
             float t = Clock - c.at;
             if (t < 0f || t > c.seconds || HasClip(c.sound)) continue;
             captionText.text = c.text;
-            captionText.alpha = Mathf.Clamp01(Mathf.Min(t / 0.4f, (c.seconds - t) / 0.5f));
+            captionText.alpha = Mathf.Clamp01(Mathf.Min(t / 0.6f, (c.seconds - t) / 0.7f));
         }
         promptText.alpha = SkipArmed ? Mathf.Clamp01((armedUntil - Clock) / 0.4f) : 0f;
     }

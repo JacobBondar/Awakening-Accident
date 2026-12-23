@@ -384,6 +384,60 @@ public static class Stage12Checks
 
     static IEnumerator NewGameFromPause() { GameSession.LoadMainMenu(); yield return Until(() => InMenu, 10f, "menu"); yield return NewGame(); }
 
+    // ---------- Handover: כל פריים, פיקסלים, מהכתובית האחרונה (או מהדילוג) ועד שלילה 1 מתחיל ----------
+
+    // Handover "<שם> [דילוג בזמן]" מהתפריט. "Handover direct": לילה 1 בלי הסרט, להשוואה
+    static void Handover(string arg) { var r = Runner("Stage12Handover"); r.StartCoroutine(RunHandover(arg.Split(' '), r.gameObject)); }
+
+    static IEnumerator RunHandover(string[] p, GameObject go)
+    {
+        string name = p[0];
+        bool direct = name == "direct";
+        if (direct) GameSession.LoadGame(0);
+        else
+        {
+            yield return NewGame();
+            if (p.Length > 1)
+            {
+                Op.Seek(F(p[1])); yield return null; yield return null;
+                yield return Press(Key.Space);
+                Keys(Key.Space);
+            }
+            else { Op.Seek(Op.Length - 3.6f); yield return null; yield return null; }
+        }
+        var csv = new List<string> { "time,since_year,year,opening,max_outside_text,mean" };
+        float yearAt = -1f, end = Time.realtimeSinceStartup + 30f; int lit = 0, frames = 0, shots = 0; bool skipping = false; float nextShot = 0f;
+        var eof = new WaitForEndOfFrame();
+        while (Time.realtimeSinceStartup < end)
+        {
+            yield return eof;
+            if (Nm == null) continue;
+            if (!skipping && !direct && p.Length > 1) { if (Op != null && !Op.Skipping) continue; Keys(); skipping = true; }
+            var tex = ScreenCapture.CaptureScreenshotAsTexture();
+            var px = tex.GetPixels32(); int w = tex.width, h = tex.height, max = 0; double sum = 0;
+            // הכתובית והשנה במרכז: בפריימים השחורים רק הן מותרות
+            for (int y = 0; y < h; y += 2)
+                for (int x = 0; x < w; x += 2)
+                {
+                    var c = px[y * w + x]; int v = Mathf.Max(c.r, Mathf.Max(c.g, c.b)); sum += v;
+                    if (v > max && !(Mathf.Abs(y - h / 2) < h * 0.09f && Mathf.Abs(x - w / 2) < w * 0.25f)) max = v;
+                }
+            if (Year != "" && yearAt < 0f) yearAt = Time.time;
+            bool dark = yearAt < 0f || Year != "";
+            // בדילוג: העיניים נעצמות ברבע שנייה, ורק מהרגע שהן עצומות הכול חייב להיות שחור
+            if (dark && Op != null && Op.Lids < 1f) dark = false;
+            if (dark) { frames++; if (max > 0) lit++; }
+            float since = yearAt < 0f ? -1f : Time.time - yearAt;
+            csv.Add($"{Time.time:0.000},{since:0.000},{Year},{(Op != null ? Op.Clock.ToString("0.00") : "-")},{max},{sum / (w * h / 4):0.00}");
+            if (Time.time >= nextShot) { nextShot = Time.time + 0.25f; File.WriteAllBytes($"{Dir}ho_{name}_{shots++:000}.jpg", tex.EncodeToJPG(80)); }
+            Object.Destroy(tex);
+            if (since > 5.5f) break;
+        }
+        File.WriteAllLines($"{Dir}ho_{name}.csv", csv);
+        Log($"HANDOVER {name}: {csv.Count - 1} frames, {frames} that must be black, {lit} with a lit pixel outside the text");
+        Object.Destroy(go);
+    }
+
     // Watch: מהתפריט, כל הסרט בלי לגעת, וצילום מצב בלילה 1
     static void Watch(string name)
     {

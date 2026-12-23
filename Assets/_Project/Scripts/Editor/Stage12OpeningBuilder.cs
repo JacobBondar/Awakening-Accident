@@ -19,7 +19,7 @@ public static class Stage12OpeningBuilder
     const string ScenePath = Root + "/Scenes/Game.unity";
 
     // אורך כל סצנה. הזמנים בתוך סצנה הם מתחילת הסצנה, והצלילים והכתוביות נרשמים בה ומומרים לזמן הסרט
-    const float OfficeSeconds = 10f, BarSeconds = 12f, CarSeconds = 8f, RoadSeconds = 15f, CrashSeconds = 4f, DarkSeconds = 9f;
+    const float OfficeSeconds = 10f, BarSeconds = 12f, CarSeconds = 8f, RoadSeconds = 15f, CrashSeconds = 4f, DarkSeconds = 9.6f;
 
     static GameObject root;
     static List<OpeningScene> scenes;
@@ -189,9 +189,10 @@ public static class Stage12OpeningBuilder
     {
         var s = Scene("6 Dark", DarkSeconds);
         s.lids = Keys(0f, 1f);
-        Once("screams", 0.6f); Text("[screams]", "screams", 0.6f, 1.8f);
-        Once("sirens", 2.6f); Text("[sirens]", "sirens", 2.6f, 2.2f);
-        Once("babyCry", 5.8f); Text("[a baby is crying]", "babyCry", 5.8f, 2.6f);
+        // רעש, רעש, שקט ארוך של ממש, ורק אז התינוק
+        Once("screams", 0.4f); Text("[screams]", "screams", 0.4f, 1.9f);
+        Once("sirens", 2.4f); Text("[sirens]", "sirens", 2.4f, 2.2f);
+        Once("babyCry", 6.3f); Text("[a baby is crying]", "babyCry", 6.3f, 2.8f);
         End(s);
     }
 
@@ -244,6 +245,11 @@ public static class Stage12OpeningBuilder
         so.FindProperty("look").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NightProfile>(Root + "/Nights/Night7_Accident.asset");
         so.FindProperty("captionText").objectReferenceValue = Label(canvas, "Caption", 44f, TextAlignmentOptions.Center, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1400f, 160f));
         so.FindProperty("promptText").objectReferenceValue = Label(canvas, "SkipPrompt", 30f, TextAlignmentOptions.BottomRight, new Vector2(1f, 0f), new Vector2(-60f, 50f), new Vector2(800f, 60f), "Press again to skip");
+
+        var caption = (TMP_Text)so.FindProperty("captionText").objectReferenceValue;
+        caption.fontStyle = FontStyles.Italic;
+        caption.characterSpacing = 6f;
+        caption.color = new Color(0.78f, 0.78f, 0.76f);
 
         var list = so.FindProperty("scenes");
         list.arraySize = scenes.Count;
