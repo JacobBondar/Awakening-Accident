@@ -48,6 +48,8 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 - `SmokeTest.cs`: with the switch `-openingtest <folder>` the exe presses New Game, takes screenshots of the opening and quits; it leaves no save if there was none. Without the switch nothing changes.
 - The video is recorded by `Stage12Checks.Record` with a custom bit rate (80 Mbps limit). With the preset High the picture broke into blocks at the crash. `Recordings/Opening.mp4` is git-ignored. Video time = opening time + up to 0.1 s.
 
+- The Windows build makes Unity rewrite `_SrcBlend` of the glass materials (also `Vig_Glass` of Night 7) and old unused colours of `Hero_Shirt_Grey` and `Lane_LampGlow`. These changes are not wanted and were put back with `git checkout -- Assets/_Project/Materials`; expect them after every build. Night 7 in the new exe was compared with the screenshot of the Stage 11 exe at the same moment.
+
 ## Fallbacks used
 - The car interior, desk items, bottles and glasses are built in code from simple shapes.
 
