@@ -54,6 +54,12 @@ public static class Stage12Checks
         if (o == null) return "no opening";
         var cam = Nm.PlayerCamera.transform;
         string anims = string.Join(",", o.GetComponentsInChildren<Animator>().Select(a => a.GetCurrentAnimatorStateInfo(0).normalizedTime.ToString("0.000")));
+        // איפה הידיים בפועל, אחרי ה-IK
+        foreach (var b in o.GetComponentsInChildren<FirstPersonBody>())
+        {
+            var a = b.GetComponentInChildren<Animator>();
+            anims += $" hands {a.GetBoneTransform(HumanBodyBones.LeftHand).position:0.0000} {a.GetBoneTransform(HumanBodyBones.RightIndexIntermediate).position:0.0000}";
+        }
         return $"clock {o.Clock:0.000} scene {o.SceneIndex + 1} cam {cam.position:0.0000} {cam.eulerAngles:0.000} lids {LidScale:0.000} year '{Year}' caption '{o.CaptionNow}' {o.CaptionAlpha:0.000} armed {o.SkipArmed} anims [{anims}]";
     }
 
@@ -74,6 +80,68 @@ public static class Stage12Checks
             Log($"film {n:000} {State()}");
             ScreenCapture.CaptureScreenshot($"{Dir}{p[0]}_{n++:000}.png");
         });
+    }
+
+    // Stills "<שם> <שעון> <שעון> ...": קופץ לכל רגע, מחכה שהגוף יתייצב, ומצלם. מהיר יותר מ-Film
+    static void Stills(string arg)
+    {
+        var p = arg.Split(' ');
+        int i = 1, wait = -1;
+        Stage11Sampler r = null;
+        r = Runner("Stage12Stills", () =>
+        {
+            if (Op == null) return;
+            if (i >= p.Length) { Log($"stills {p[0]} done"); Object.Destroy(r.gameObject); return; }
+            float at = F(p[i]);
+            if (Op.Clock < at - 0.15f) { Op.Seek(at - 0.15f); return; }
+            if (Op.Clock < at) return;
+            if (wait < 0) wait = 3;
+            if (--wait > 0) return;
+            wait = -1;
+            Log($"still {i} {State()}");
+            ScreenCapture.CaptureScreenshot($"{Dir}{p[0]}_{i++:000}.png");
+        });
+    }
+
+    // Probe "<שם> <x y z> <pitch yaw fov>": צילום מנקודה אחרת, ביחס לעוגן של הסצנה, בלי עפעפיים
+    static void Probe(string arg)
+    {
+        var p = arg.Split(' ');
+        var scenes = (OpeningScene[])Field(Op, "scenes");
+        var s = scenes[Op.SceneIndex];
+        var root = s.frame != null ? s.frame : s.transform;
+        var cam = Nm.PlayerCamera.GetComponent<Camera>();
+        Vector3 pos = cam.transform.position; var rot = cam.transform.rotation; float fov = cam.fieldOfView; var target = cam.targetTexture;
+        cam.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(F(p[1]), F(p[2]), F(p[3]))), root.rotation * Quaternion.Euler(F(p[4]), F(p[5]), 0f));
+        cam.fieldOfView = F(p[6]);
+        var rt = RenderTexture.GetTemporary(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        cam.targetTexture = rt; cam.Render(); cam.targetTexture = target;
+        cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov;
+        RenderTexture.active = rt;
+        var tex = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); tex.Apply();
+        RenderTexture.active = null; RenderTexture.ReleaseTemporary(rt);
+        File.WriteAllBytes($"{Dir}{p[0]}.png", tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+    }
+
+    // איפה הראש והידיים יצאו בפועל, ביחס לעוגן
+    static void Bones()
+    {
+        var s = ((OpeningScene[])Field(Op, "scenes"))[Op.SceneIndex];
+        var root = s.frame != null ? s.frame : s.transform;
+        foreach (var b in s.GetComponentsInChildren<FirstPersonBody>())
+        {
+            var a = b.GetComponentInChildren<Animator>();
+            string P(HumanBodyBones k) => $"{k} {root.InverseTransformPoint(a.GetBoneTransform(k).position):0.000}";
+            Log($"bones {P(HumanBodyBones.Head)} {P(HumanBodyBones.Neck)} {P(HumanBodyBones.LeftHand)} {P(HumanBodyBones.RightHand)} {P(HumanBodyBones.Hips)}");
+        }
+    }
+
+    // FastPlay on/off: בלי טעינת קוד מחדש בכל כניסה ל-Play. רק בזמן העבודה, ומחזירים בסוף
+    static void FastPlay(string arg)
+    {
+        EditorSettings.enterPlayModeOptions = arg == "on" ? EnterPlayModeOptions.DisableDomainReload : EnterPlayModeOptions.None;
     }
 
     // ---------- צילום מצב: האם לילה 1 זהה אחרי הסרט ----------

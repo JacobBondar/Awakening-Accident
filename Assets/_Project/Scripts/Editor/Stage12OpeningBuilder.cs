@@ -51,43 +51,85 @@ public static class Stage12OpeningBuilder
 
     // ---------- הסצנות ----------
 
+    // הראש: ישוב 1.29, עומד 1.66. קודם על הידיים והדפים, מרים מבט אל המסך, אל השעון, וקם. הגוף יוצא מהתמונה לפני שהוא קם
     static void Office()
     {
         var s = Scene("1 Office", OfficeSeconds);
-        s.lids = Keys(0f, 1f, 0.8f, 1f, 1.5f, 0f, 3.2f, 0f, 3.3f, 1f, 3.45f, 0f, 9.5f, 0f, 9.95f, 1f);
-        s.view = new[] { View(0f, 0f, 1.2f, 0f, 35f, 90f, 60f), View(3.5f, 0f, 1.2f, 0f, 15f, 90f, 60f), View(5f, 0f, 1.2f, 0f, -8f, 35f, 60f), View(6.5f, 0f, 1.2f, 0f, 20f, 90f, 60f), View(9.4f, 0f, 1.65f, 0f, 10f, 90f, 60f) };
-        Placeholder(s, 0.3f, 0.5f, 0.8f);
+        var t = Stage12OpeningSets.Office(s.transform);
+        s.lids = Keys(0f, 1f, 0.5f, 1f, 0.9f, 0.45f, 1.05f, 0.6f, 1.45f, 0f, 4.0f, 0f, 4.12f, 1f, 4.3f, 0f, 9.4f, 0f, 9.9f, 1f);
+        s.view = new[]
+        {
+            View(0f, -0.13f, 1.27f, 0f, 41f, 90f, 60f), View(2.4f, -0.13f, 1.27f, 0f, 39f, 90f, 60f),
+            View(3.4f, -0.12f, 1.29f, 0f, 17f, 90f, 58f), View(4.1f, -0.12f, 1.29f, 0f, 16f, 89f, 58f),
+            View(5.1f, -0.12f, 1.30f, 0f, -9f, 27f, 46f), View(6.3f, -0.12f, 1.30f, 0f, -10f, 25f, 44f),
+            View(7.3f, -0.10f, 1.28f, 0f, 20f, 82f, 58f), View(7.7f, -0.05f, 1.27f, 0f, 14f, 88f, 58f),
+            View(9.3f, -0.10f, 1.66f, -0.05f, 4f, 97f, 60f), View(10f, -0.10f, 1.66f, -0.08f, 3f, 104f, 60f),
+        };
+        s.cues = new[] { Hide(t, "Actor", 8.3f) };
         Loop("officeHum", 0f, OfficeSeconds);
-        Once("chairMove", 7.5f);
+        Once("chairMove", 7.7f);
         End(s);
     }
 
+    // שלוש כוסות. בין אחת לשנייה עפעוף ארוך, ואז יש עוד ריקות על הדלפק
     static void Bar()
     {
         var s = Scene("2 Bar", BarSeconds);
-        s.lids = Keys(0f, 1f, 0.5f, 0f, 4.1f, 0f, 4.4f, 1f, 4.8f, 1f, 5.2f, 0f, 7.8f, 0f, 8.2f, 1f, 8.7f, 1f, 9.2f, 0f, 10.9f, 0f, 11.5f, 1f);
-        s.blur = Keys(0f, 0.1f, 4.4f, 0.1f, 4.8f, 0.35f, 8.2f, 0.35f, 8.7f, 0.65f);
-        s.sway = Keys(0f, 0.3f, 4.8f, 1.2f, 8.7f, 3f);
-        s.view = new[] { View(0f, 0f, 1.45f, 0f, 20f, 90f, 60f), View(4f, 0f, 1.45f, 0f, -5f, 90f, 60f), View(8f, 0f, 1.45f, 0f, 20f, 85f, 60f), View(12f, 0f, 1.4f, 0f, 5f, 95f, 60f) };
-        Placeholder(s, 0.9f, 0.45f, 0.2f);
+        var t = Stage12OpeningSets.Bar(s.transform, out var glass);
+        s.motions = new OpeningMotion[] { glass };
+        glass.level = Keys(0f, 1f, 2.4f, 1f, 3.2f, 0.25f, 4.45f, 0.25f, 4.5f, 1f, 6.5f, 1f, 7.2f, 0.2f, 8.4f, 0.2f, 8.45f, 1f, 10.2f, 1f, 10.9f, 0f);
+        s.lids = Keys(0f, 1f, 0.55f, 0f, 4.05f, 0f, 4.35f, 1f, 4.8f, 1f, 5.15f, 0f, 7.9f, 0.05f, 8.25f, 1f, 8.7f, 1f, 9.15f, 0.1f, 10.9f, 0.2f, 11.5f, 1f);
+        s.blur = Keys(0f, 0.04f, 4.4f, 0.06f, 4.8f, 0.36f, 8.3f, 0.4f, 8.7f, 0.85f);
+        s.sway = Keys(0f, 0.3f, 4.8f, 1.3f, 8.7f, 3f);
+        s.view = new[]
+        {
+            View(0f, 0.02f, 1.52f, 1.25f, 34f, 92f, 58f), View(1.1f, 0.02f, 1.52f, 1.25f, 30f, 92f, 58f),
+            View(2.3f, 0.02f, 1.53f, 1.25f, 18f, 90f, 58f), View(2.9f, 0.00f, 1.53f, 1.25f, 6f, 90f, 58f), View(3.3f, 0.00f, 1.53f, 1.25f, 5f, 90f, 58f),
+            View(4.3f, 0.02f, 1.52f, 1.25f, 16f, 78f, 58f), View(5.2f, 0.03f, 1.51f, 1.25f, 30f, 88f, 58f),
+            View(6.3f, 0.02f, 1.52f, 1.25f, 17f, 91f, 58f), View(6.9f, 0.00f, 1.52f, 1.25f, 4f, 91f, 58f), View(7.2f, 0.00f, 1.52f, 1.25f, 3f, 91f, 58f),
+            View(8.2f, 0.03f, 1.50f, 1.25f, 18f, 70f, 58f, 3f), View(9.0f, 0.04f, 1.48f, 1.25f, 34f, 86f, 58f, -2f),
+            View(10.1f, 0.02f, 1.50f, 1.25f, 16f, 92f, 58f, 2f), View(10.6f, 0.00f, 1.50f, 1.25f, 1f, 92f, 58f, 3f), View(12f, 0.03f, 1.45f, 1.25f, 22f, 98f, 58f, 7f),
+        };
+        s.cues = new[]
+        {
+            Move(t, "HandR", "GlassDown", "GlassMouth", 1.2f, 1.1f), Move(t, "HandR", "GlassMouth", "GlassTilt", 2.3f, 0.7f), Move(t, "HandR", "GlassTilt", "GlassDown", 3.2f, 1.0f),
+            Show(t, "Empty1", 4.45f),
+            Move(t, "HandR", "GlassDown", "GlassMouth", 5.3f, 1.0f), Move(t, "HandR", "GlassMouth", "GlassTilt", 6.3f, 0.7f), Move(t, "HandR", "GlassTilt", "GlassDown", 7.2f, 0.9f),
+            Show(t, "Empty2", 8.4f), Show(t, "Empty3", 8.4f), Show(t, "Empty4", 8.4f),
+            Move(t, "HandR", "GlassDown", "GlassMouth", 9.2f, 0.9f), Move(t, "HandR", "GlassMouth", "GlassTilt", 10.1f, 0.6f), Move(t, "HandR", "GlassTilt", "GlassDown", 10.9f, 0.8f),
+        };
         Loop("barCrowd", 0f, BarSeconds);
-        Once("drink", 1.8f); Once("glassDown", 4f);
-        Once("drink2", 5.8f); Once("glassDown2", 7.8f);
-        Once("drink3", 9.6f); Once("glassDown3", 11.2f);
+        Once("drink", 2.5f); Once("glassDown", 4.15f);
+        Once("drink2", 6.5f); Once("glassDown2", 8.05f);
+        Once("drink3", 10.2f); Once("glassDown3", 11.6f);
         End(s);
     }
 
+    // יושב רגע, נאנח, מתניע, והפנסים מגלים את היציאה
     static void Car()
     {
         var s = Scene("3 Car", CarSeconds);
-        s.lids = Keys(0f, 1f, 0.6f, 0f, 3.4f, 0f, 3.7f, 1f, 4f, 1f, 4.4f, 0f, 7f, 0f, 7.5f, 1f);
-        s.blur = Keys(0f, 0.35f);
-        s.sway = Keys(0f, 1.2f);
-        s.view = new[] { View(0f, 0f, 1.2f, 0f, 5f, 90f, 60f), View(1.5f, 0f, 1.2f, 0f, 5f, 90f, 60f), View(3.5f, 0f, 1.15f, 0f, 11f, 90f, 60f), View(8f, 0f, 1.17f, 0f, 6f, 90f, 60f) };
-        Placeholder(s, 0.2f, 0.25f, 0.5f);
+        var t = Stage12OpeningSets.CarPark(s.transform);
+        var cabin = Stage12OpeningSets.Cabin(Stage12OpeningSets.Find(t, "CarAt"));
+        cabin.engineAt = 4.5f;
+        cabin.wipersAt = 5.0f;
+        cabin.steer = Keys(0f, 0f);
+        s.frame = cabin.body;
+        s.motions = new OpeningMotion[] { cabin };
+        Stage12OpeningSets.Find(cabin.transform, "Front").gameObject.SetActive(false);
+        s.lids = Keys(0f, 1f, 0.6f, 0f, 3.4f, 0f, 3.65f, 1f, 3.95f, 1f, 4.3f, 0f, 7.2f, 0f, 7.7f, 1f);
+        s.blur = Keys(0f, 0.22f);
+        s.sway = Keys(0f, 1f);
+        s.view = new[]
+        {
+            View(0f, -0.38f, 1.20f, -0.02f, 13f, 3f, 66f), View(1.4f, -0.38f, 1.21f, -0.02f, 9f, 2f, 66f),
+            View(1.9f, -0.38f, 1.225f, -0.03f, 6f, 1f, 66f), View(3.4f, -0.38f, 1.17f, 0f, 20f, 3f, 66f),
+            View(4.5f, -0.38f, 1.17f, 0f, 19f, 5f, 66f), View(5.7f, -0.38f, 1.20f, -0.02f, 9f, 3f, 66f), View(8f, -0.38f, 1.20f, -0.02f, 5f, 2f, 66f),
+        };
+        s.cues = new[] { Show(cabin.transform, "Front", 5.8f) };
         Loop("rain", 0f, CarSeconds + RoadSeconds + 2.6f, 0.7f);
         Once("sigh", 1.5f);
-        Once("engineStart", 4.5f);
+        Once("engineStart", 4.4f);
         Loop("engineLoop", 5.5f, CarSeconds + RoadSeconds + 2.6f, 0.6f);
         End(s);
     }
@@ -165,6 +207,14 @@ public static class Stage12OpeningBuilder
     // yaw 90 = +X, הכיוון שאליו הוא פונה במשרד ובבר
     static OpeningScene.ViewKey View(float at, float x, float y, float z, float pitch, float yaw, float fov, float roll = 0f) =>
         new OpeningScene.ViewKey { at = at, pos = new Vector3(x, y, z), pitch = pitch, yaw = yaw, roll = roll, fov = fov };
+
+    static VignetteSet.Cue Move(Transform root, string target, string from, string to, float at, float seconds) => new VignetteSet.Cue
+    {
+        act = VignetteSet.Act.Move, target = Stage12OpeningSets.Find(root, target), from = Stage12OpeningSets.Find(root, from), to = Stage12OpeningSets.Find(root, to), at = at, seconds = seconds,
+    };
+
+    static VignetteSet.Cue Show(Transform root, string target, float at) => new VignetteSet.Cue { act = VignetteSet.Act.Show, target = Stage12OpeningSets.Find(root, target), at = at };
+    static VignetteSet.Cue Hide(Transform root, string target, float at) => new VignetteSet.Cue { act = VignetteSet.Act.Hide, target = Stage12OpeningSets.Find(root, target), at = at };
 
     static void Once(string name, float at, float volume = 1f) => sounds.Add((name, start + at, 0f, false, volume));
     static void Loop(string name, float from, float to, float volume = 0.8f) => sounds.Add((name, start + from, start + to, true, volume));

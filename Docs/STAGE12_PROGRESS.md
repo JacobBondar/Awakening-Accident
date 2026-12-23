@@ -5,7 +5,7 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 | ID | Task | Status | How it was tested |
 |---|---|---|---|
 | 1 | Skeleton: New Game flag, clock, scenes, skip, Pause, hand-over | done (placeholder scenes) | Play mode, real key events, from the main menu (`Stage12Checks`): watched to the end twice, 58 s at 1x. In each of the 6 scenes: first key shows the prompt, Esc freezes clock, camera, lids and caption, Resume with Enter does not skip, second key (Space, Enter, E) goes to 1977, keys during the year do nothing. Prompt expiry, Esc and Space in one frame, Restart Night, Main Menu, Continue (saves of 1977 and 2002), Play in Game.unity (no opening), Debug item. Night 1 state (volume, fog, sun, ambient, reflections, camera, lids, flash, audio, player) after watch, 6 skips, Restart and Continue is the same as a direct start. Sounds tested with temporary beeps: timing, loops, Pause, caption hides, skip silences. 0 errors from the game. Not tested: a Windows build, main menu keys with a gamepad or mouse |
-| 2 | Office, bar and parked car | not done | |
+| 2 | Office, bar and parked car | done | Play mode: stills and a strip every 0.4 s of 0-30 s looked at, fixed over 5 rounds; watched once at 1x with a shot every second. No hole in the sets, no face, hair, neck or shadow of him. Pause: hand bones stay on the same position (bar, car). `Matrix` again: 54 checks, 0 failed, Night 1 the same after every way out. Builder run many times in a row, twice without changes. Worst frame 153 ms, while the eyes are shut or at the start. No Night 7 prefab, material or mesh changed (git status). Not tested: a Windows build |
 | 3 | Road and crash | not done | |
 | 4 | Dark, captions, "1977" | not done | |
 | 5 | Polish: blur, sway, light, timing | not done | |
@@ -21,19 +21,29 @@ Branch: `stage-12-opening`, from `main` at aab6a81 (same as origin/main, clean t
 - Three drinks have three separate sound fields (`drink`, `drink2`, `drink3`, the same for `glassDown`); the same clip can go in all three. The horn stays silent when it is empty (no generated horn).
 - `VignetteSet`: the cue loop moved into a static `RunCues`, same code, so the opening uses it too.
 
+- Office, bar and car park are copies of the Night 7 vignettes (unpacked by the builder) with more detail: `Stage12OpeningSets`, shapes in `Stage12OpeningProps`, meshes in `Opening_Meshes.asset`, own materials `Open_*`. Night 7 assets are only read.
+- First person: `VignetteActor` + `FirstPersonBody` (head scaled away, hair off, no shadows). The hands looked right up close, so they stay in the picture: on the desk, on the glass, on the wheel. The body is switched off when he gets up, after it left the picture.
+- The car has its own interior (`Cabin` in the builder, `OpeningCabin`: wheel, engine shake, gauges, wipers), because the Kenney car is a closed shell. The mirrors are black, nothing is reflected.
+- `RainGlass.shader`: drops on the windows that the wipers really clear. It runs on the opening's clock, so Pause freezes it.
+- The bar has 3 drinks; the empties appear while his eyes are shut. Blur 0.04, 0.36, 0.85 and sway 0.3, 1.3, 3 degrees.
+- The headlights light a wall with a sign: DRIVE HOME SAFELY. The radio shows 23:18 (the office clock shows 21:47).
+- The blur is a simpler lens than in the hospital ending: that one was too strong at low values.
+
 ## Fallbacks used
+- The car interior, desk items, bottles and glasses are built in code from simple shapes.
 
 ## Assets added
+- Prefabs/Opening, Materials/Open_*, Shaders/RainGlass.shader (made in the project; furniture and cars are the Kenney models that were already there). Nothing was downloaded.
 
 ## Empty audio slots
 On `Prefabs/Opening/Opening` (OpeningSequence, `sounds`), seconds from the start of the opening. The builder keeps clips that are assigned.
 - Loops: `officeHum` 0-10, `barCrowd` 10-22, `rain` 22-47.6, `engineLoop` 27.5-47.6
-- Office: `chairMove` 7.5. Bar: `drink` 11.8, `glassDown` 14, `drink2` 15.8, `glassDown2` 17.8, `drink3` 19.6, `glassDown3` 21.2
-- Car: `sigh` 23.5, `engineStart` 26.5. Crash: `horn` 45, `tireScreech` 45.9, `crash` 47.6
+- Office: `chairMove` 7.7. Bar: `drink` 12.5, `glassDown` 14.2, `drink2` 16.5, `glassDown2` 18.1, `drink3` 20.2, `glassDown3` 21.6
+- Car: `sigh` 23.5, `engineStart` 26.4. Crash: `horn` 45, `tireScreech` 45.9, `crash` 47.6
 - Dark: `screams` 49.6, `sirens` 51.6, `babyCry` 54.8 (their captions disappear when the clip is assigned)
 
 ## Notes for a resumed run
 - Jacob's save before testing: `AA_LastNight`=5, `AA_LastYear`=2023 (editor). Restore it at the end with `call Stage11Finish.Save 5 2023`, delete `Logs/autopilot/enabled`, then `call Stage11Finish.Reload`.
 
 ## Next step
-Task 2: replace the placeholders of scenes 1 to 3 in `Stage12OpeningBuilder` (menu Stage 12 > Build Opening). Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.
+Task 3: the road and the crash. `Stage12OpeningSets.Cabin` is ready to be used again (set `engineAt` and `wipersAt` below 0, `steer` for the wheel). Build with the menu Stage 12 > Build Opening. For quick work: `Stage12Checks.FastPlay on` (put it back with off), `Stills`, `Probe`, `Bones`. Checks: `Stage12Checks` Film, Watch, Matrix, Sounds, Snapshot, Seek, Now.

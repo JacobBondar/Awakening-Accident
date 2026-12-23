@@ -245,18 +245,14 @@ public class OpeningSequence : MonoBehaviour
         lens.sharedProfile = profile;
     }
 
-    // אותה נוסחה כמו ב-EndingSequence.Focus: הטשטוש של נקודה במרחק BlurAt, וממנו מרחק הפוקוס. ככה הוא עולה בהדרגה
+    // עדשה שמתארכת לאט: ב-0 הכול חד, ב-1 נשארות צורות וכתמי אור. הפוקוס בערך באורך היד, ומתקרב עם השתייה
     void Blur(float k)
     {
         dof.active = k > 0.001f;
         if (!dof.active) return;
-        const float n = 2f, BlurAt = 1.2f, Most = 60f;
-        float f = Mathf.Lerp(0.02f, 0.1f, Mathf.Sqrt(k));   // עדשה קצרה בהתחלה, כדי שגם הרקע ייטשטש לאט
-        float c = f * f / n / 0.024f * 100f;
-        float blur = Most * k;
-        dof.focusDistance.Override(Mathf.Max((c + blur * f) / (blur + c / BlurAt), f + 0.02f));
-        dof.focalLength.Override(f * 1000f);
-        dof.aperture.Override(n);
+        dof.focalLength.Override(45f * Mathf.Sqrt(k));
+        dof.focusDistance.Override(1f - 0.35f * k);
+        dof.aperture.Override(2f);
     }
 
     // מה ש-LoadNight לא מאפס בעצמו. מותר לקרוא פעמיים
