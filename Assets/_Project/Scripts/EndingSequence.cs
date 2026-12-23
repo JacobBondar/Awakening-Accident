@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // הסוף (שלב 8). NightManager מפעיל את Play() אחרי הקו השטוח של ליל 7 (המסך כבר שחור).
 // בונה את Level_Hospital, מכבה את השחקן, ומציב את המצלמה במבט מהמיטה אל התקרה.
 // עיניים נפתחות לאט (IntroSequence, זמנים כפולים), Depth of Field מטשטוש מלא לחד ב-5 שנ',
-// צפצוף מוניטור 880Hz כל 0.85 שנ', ושני ההורים (X Bot ו-Y Bot בגוון מבוגר) ליד המיטה.
+// צפצוף מוניטור 880Hz כל 0.85 שנ', והאישה והבן ליד המיטה.
 // אחר כך "AWAKENING ACCIDENT" על שחור, קרדיטים, וחזרה לתפריט הראשי (השמירה נמחקת).
 public class EndingSequence : MonoBehaviour
 {
@@ -18,13 +18,13 @@ public class EndingSequence : MonoBehaviour
     [SerializeField] Color sunColor = new Color(0.9f, 0.95f, 1f);
     [SerializeField] float sunIntensity = 0.35f;
     [SerializeField] float cameraFov = 60f;
-    [SerializeField] float parentsAnimSpeed = 0.45f;    // ההורים מנופפים לאט: "בוקר טוב"
+    [SerializeField] float parentsAnimSpeed = 0.45f;    // תנועה איטית של האישה והבן
 
     [Header("Timing (seconds)")]
     [SerializeField] float darkSeconds = 2f;            // שחור עם צפצוף, לפני שהעיניים נפתחות
     [SerializeField] float eyeSlowdown = 2f;            // זמני הפתיחה של IntroSequence, כפול 2
     [SerializeField] float focusSeconds = 5f;           // טשטוש מלא -> חד
-    [SerializeField] float holdSeconds = 4f;            // מסתכלים על ההורים
+    [SerializeField] float holdSeconds = 4f;            // מסתכלים על האישה והבן
     [SerializeField] float fadeSeconds = 2f;            // לשחור
     [SerializeField] float titleSeconds = 4f;
     [SerializeField] float creditsSecondsPerLine = 0.7f;
@@ -41,7 +41,7 @@ public class EndingSequence : MonoBehaviour
     [SerializeField] TMP_Text creditsText;
     [SerializeField] TextAsset creditsFile;             // Assets/_Project/Text/Credits.txt. ריק = השדה credits
     [SerializeField, TextArea(6, 20)] string credits =
-        "AWAKENING ACCIDENT\n\nA game by\nTeam member 1\nTeam member 2\nTeam member 3\nTeam member 4\n\nMusic: (team)\n\n" +
+        "AWAKENING ACCIDENT\n\nA game by\nJacob Bondar\nShelly Chausovsky\nAlon Liberman\n\nMusic: (team)\n\n" +
         "Art: Kenney (CC0), Mixamo\nMade with Unity";
 
     public bool Playing { get; private set; }
@@ -83,7 +83,7 @@ public class EndingSequence : MonoBehaviour
         foreach (var a in room.GetComponentsInChildren<Animator>())
         {
             a.speed = parentsAnimSpeed;
-            a.Play(0, 0, Random.value); // שני ההורים לא באותו רגע של התנועה
+            a.Play(0, 0, Random.value); // השניים לא באותו רגע של התנועה
         }
 
         // מצלמה קבועה מהמיטה אל התקרה
@@ -169,7 +169,7 @@ public class EndingSequence : MonoBehaviour
     // (blur = 200 * (1-k)^1.5, ביחידות של אחוז מגובה החיישן), וממנה מחשבים את מרחק הפוקוס:
     // blur = (f^2 / N) / (P - f) * (1 - P/d)  =>  P = (c + blur*f) / (blur + c/d).
     // כך הטשטוש יורד בהדרגה לאורך כל 5 השניות, ולא נעלם בבת אחת (הקשר בין P לטשטוש הוא היפרבולי).
-    // בסוף הצמצם נסגר (N עד 16), כדי שגם ההורים, שקרובים יותר מהתקרה, יהיו חדים
+    // בסוף הצמצם נסגר (N עד 16), כדי שגם האישה והבן, שקרובים יותר מהתקרה, יהיו חדים
     void Focus(DepthOfField dof, float k)
     {
         if (dof == null) return;

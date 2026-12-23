@@ -285,7 +285,7 @@ public static class Phase8Builder
     {
         if (AssetDatabase.LoadAssetAtPath<TextAsset>(CreditsPath) != null) return; // לא דורסים עריכות של הצוות
         File.WriteAllText(CreditsPath,
-            "AWAKENING ACCIDENT\n\nA game by\nTeam member 1\nTeam member 2\nTeam member 3\nTeam member 4\n\n" +
+            "AWAKENING ACCIDENT\n\nA game by\nJacob Bondar\nShelly Chausovsky\nAlon Liberman\n\n" +
             "Music: (team)\n\nArt: Kenney (CC0), Mixamo\nMade with Unity\n\nThank you for playing\n");
         AssetDatabase.ImportAsset(CreditsPath);
     }

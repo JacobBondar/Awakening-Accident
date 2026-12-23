@@ -120,6 +120,8 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - F: Every night has a fixed seed in its NightProfile, so every new game has the same levels.
 - F: Checks: Stage11Finish (Full, Menus, Drives, Prefs, Exe), Stage11Camera (Watch, Spin), Stage11Night6Checks.Map.
 
+- After review (Jacob asked): the hospital shows the wife (crying) and the son instead of the X Bot and Y Bot parents (Stage11HospitalBuilder, menu Stage 11 > Build Hospital Family; do not run Phase 8 after it). Credits name Jacob Bondar, Shelly Chausovsky and Alon Liberman. Checked in Play mode with Debug: Play Ending. Images/ holds the review pictures of every night.
+
 ## Fallbacks used
 - N7: Street lamps, signals, buildings, glasses, bottles, neon signs and the bar are built in code from simple shapes.
 - N3: Sandbags, duffel bags, tents, truck, crates, barrels, fences, gate, flag, phone booth and road works are built in code from simple shapes.
@@ -162,6 +164,7 @@ Branch: `stage-11-nights`. Status: done / partial / not done / not tested.
 - Mode_House prefab (HouseMode): `lines` (one `clip` for every fight line), `memoryPickup`, `floorCreak`, `clockTick` (loop). The builder keeps what is assigned here
 
 ## Assets no longer referenced
+- Hospital: Prefabs/Art/XBot_Waving, YBot_Waving, Materials/Parent_Old_*
 - Art/Mixamo/Characters/YoungMan_Remy.fbx (and textures, materials)
 - Art/Mixamo/Characters/Kid_Timmy.fbx as a character (still needed: its avatar is the source for all animation clips)
 - Night 1: TileKits/Kit_Park (only its materials and trees are read by the builder), Prefabs/Art/Goal_Parents, Edge_Hedge1-3, Prefabs/Hero/Hero_Baby; Level_Night1 is still in the levelPrefab field but is not used
