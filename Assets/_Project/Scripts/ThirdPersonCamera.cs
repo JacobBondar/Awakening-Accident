@@ -2,11 +2,12 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 // מצלמה מאחורי הכתף. מתקרבת בהדרגה לפני שקיר נכנס מאחוריה (מסתכלת קדימה לפי הסיבוב וההליכה), ומתרחקת לאט אחרי שהוא נעלם.
 // רק אם המצלמה עצמה כבר הייתה נכנסת לקיר או מאחוריו היא מתקרבת מיד.
 // גובה הציר הוא הקרקע האחרונה של השחקן, לא הדמות: בקפיצה המצלמה לא עולה, ולכן לא נתקעת בתקרה ולא עושה Zoom.
-// שיחים, גזעים ומחסומים (LevelProps) לא מזיזים את המצלמה. מה שעומד ממש ביניהם מוסתר.
+// שיחים, גזעים ומחסומים (LevelProps) לא מזיזים את המצלמה. מה שעומד ממש ביניהם נעשה שקוף למחצה.
 public class ThirdPersonCamera : MonoBehaviour
 {
     [SerializeField] Transform target;          // CameraTarget של השחקן
@@ -34,10 +35,16 @@ public class ThirdPersonCamera : MonoBehaviour
     ThirdPersonController controller;
     int propsMask;
     readonly RaycastHit[] hits = new RaycastHit[16];
-    readonly List<Renderer> hidden = new List<Renderer>();
+    const float PropAlpha = 0.45f, PropFade = 0.2f;                 // כמה רואים אביזר שמסתיר את השחקן, ותוך כמה שניות
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), SurfaceId = Shader.PropertyToID("_Surface");
+    class FadedProp { public Renderer renderer; public Material[] original; public float alpha = 1f; public bool blocking, swapped; }
+    readonly List<FadedProp> faded = new List<FadedProp>();
+    readonly Dictionary<Material, Material> seeThrough = new Dictionary<Material, Material>();
+    MaterialPropertyBlock block;
 
     void Awake()
     {
+        block = new MaterialPropertyBlock();
         int props = LayerMask.NameToLayer("LevelProps");
         propsMask = props >= 0 ? 1 << props : 0;
         if (target) controller = target.GetComponentInParent<ThirdPersonController>();
@@ -126,7 +133,7 @@ public class ThirdPersonCamera : MonoBehaviour
         Vector3 pos = shoulder + back * currentDistance;
         if (shake > 0f && Time.timeScale > 0f) pos += Random.insideUnitSphere * shake; // בלי רעידה ב-Pause
         transform.SetPositionAndRotation(pos, rot);
-        HideProps(pos, origin);
+        FadeProps(pos, origin, dt);
     }
 
     float Room(Vector3 from, Vector3 back, float radius, float want) =>
@@ -172,26 +179,83 @@ public class ThirdPersonCamera : MonoBehaviour
         return shoulderNow;
     }
 
-    void HideProps(Vector3 camPos, Vector3 look)
+    // מה שעומד בין המצלמה לשחקן נעשה שקוף למחצה בהדרגה, ולא נעלם: רואים גם אותו וגם את הדמות
+    void FadeProps(Vector3 camPos, Vector3 look, float dt)
     {
-        ShowHidden();
-        if (propsMask == 0) return;
+        foreach (var f in faded) f.blocking = false;
         Vector3 d = look - camPos;
-        int n = Physics.SphereCastNonAlloc(camPos - d.normalized * 0.3f, 0.2f, d.normalized, hits, d.magnitude - 0.2f, propsMask, QueryTriggerInteraction.Ignore);
+        int n = propsMask == 0 ? 0 : Physics.SphereCastNonAlloc(camPos - d.normalized * 0.3f, 0.2f, d.normalized, hits, d.magnitude - 0.2f, propsMask, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
             foreach (var r in hits[i].collider.GetComponentsInChildren<Renderer>())
             {
-                if (r.forceRenderingOff) continue;
-                r.forceRenderingOff = true;
-                hidden.Add(r);
+                var f = faded.Find(x => x.renderer == r);
+                if (f == null) faded.Add(f = new FadedProp { renderer = r, original = r.sharedMaterials });
+                f.blocking = true;
             }
+
+        for (int i = faded.Count - 1; i >= 0; i--)
+        {
+            var f = faded[i];
+            if (!f.renderer) { faded.RemoveAt(i); continue; } // השלב נבנה מחדש
+            f.alpha = Mathf.MoveTowards(f.alpha, f.blocking ? PropAlpha : 1f, dt * (1f - PropAlpha) / PropFade);
+            if (f.alpha >= 1f && !f.blocking) { Restore(f); faded.RemoveAt(i); }
+            else Apply(f);
+        }
     }
 
-    void ShowHidden()
+    void Apply(FadedProp f)
     {
-        foreach (var r in hidden) if (r) r.forceRenderingOff = false;
-        hidden.Clear();
+        if (!f.swapped)
+        {
+            f.renderer.sharedMaterials = System.Array.ConvertAll(f.original, SeeThrough);
+            f.swapped = true;
+        }
+        for (int i = 0; i < f.original.Length; i++)
+        {
+            if (!CanFade(f.original[i])) continue;
+            Color c = f.original[i].GetColor(BaseColorId);
+            c.a = f.alpha;
+            block.SetColor(BaseColorId, c);
+            f.renderer.SetPropertyBlock(block, i);
+        }
     }
 
-    void OnDisable() => ShowHidden();
+    static void Restore(FadedProp f)
+    {
+        if (!f.renderer || !f.swapped) return;
+        for (int i = 0; i < f.original.Length; i++) f.renderer.SetPropertyBlock(null, i);
+        f.renderer.sharedMaterials = f.original;
+    }
+
+    // רק URP Lit/Unlit אטום. זכוכית וחומרים מיוחדים נשארים כמו שהם
+    static bool CanFade(Material m) => m && m.HasProperty(BaseColorId) && m.HasProperty(SurfaceId) && m.GetFloat(SurfaceId) < 0.5f;
+
+    // עותק שקוף אחד לכל חומר. ZWrite דולק, כדי שלא יראו את החלקים הפנימיים של המודל
+    Material SeeThrough(Material m)
+    {
+        if (!CanFade(m)) return m;
+        if (seeThrough.TryGetValue(m, out var t)) return t;
+        t = new Material(m) { name = m.name + " (see-through)" };
+        t.SetFloat(SurfaceId, 1f);
+        t.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        t.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        t.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        t.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        t.SetFloat("_ZWrite", 1f);
+        t.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        t.SetOverrideTag("RenderType", "Transparent");
+        t.renderQueue = (int)RenderQueue.Transparent;
+        return seeThrough[m] = t;
+    }
+
+    void OnDisable()
+    {
+        foreach (var f in faded) Restore(f);
+        faded.Clear();
+    }
+
+    void OnDestroy()
+    {
+        foreach (var m in seeThrough.Values) Destroy(m); // נוצרו בזמן ריצה
+    }
 }
