@@ -123,6 +123,7 @@ public class EndingSequence : MonoBehaviour
         LogAudio();
 
         yield return new WaitForSeconds(darkSeconds);
+        yield return ShadersReady();
 
         // עיניים נפתחות לאט, והפוקוס חוזר במקביל
         Debug.Log($"EndingSequence: eyes opening ({IntroSequence.OpenSeconds(eyeSlowdown):0.0}s), focus {focusSeconds}s to {focusDistance:0.00}m");
@@ -163,6 +164,23 @@ public class EndingSequence : MonoBehaviour
         yield return new WaitForSeconds(1f);
 
         ReturnToMainMenu();
+    }
+
+    // רק בעורך: בפעם הראשונה Unity מהדר ברקע את ה-Shaders של החדר (אין כאן ערפל, ולכן הם לא הודרו בלילות),
+    // ועד שהוא מסיים כל החדר תכלת. נשארים בשחור עם הצפצוף עד שהם מוכנים. בבילד הכול כבר מהודר
+    static IEnumerator ShadersReady()
+    {
+#if UNITY_EDITOR
+        float start = Time.realtimeSinceStartup;
+        for (int ready = 0; ready < 5 && Time.realtimeSinceStartup - start < 60f;)
+        {
+            ready = UnityEditor.ShaderUtil.anythingCompiling ? 0 : ready + 1;
+            yield return null;
+        }
+        Debug.Log($"EndingSequence: shaders ready after {Time.realtimeSinceStartup - start:0.0}s");
+#else
+        yield break;
+#endif
     }
 
     // 0 = טשטוש מלא, 1 = חד. Bokeh עם עדשה של 100 מ"מ. כמות הטשטוש של התקרה נקבעת מראש
